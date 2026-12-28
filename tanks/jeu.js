@@ -21,7 +21,7 @@ function dessinTank(couleur, taille) { const c = el("canvas", { class: "mon-tank
 
 /* ---------- Accueil ---------- */
 function accueil() {
-  montrer(Accueil.creer({ teinte: "#4a5530", photo: "../commun/photos/tanks.jpg", film: { src: "../commun/scenes/tank", bruits: [[1, "tir"]] }, nom: "Bataille de tanks", phrase: "L'arène est sur la TV, ton téléphone est la manette.", detail: `Jusqu'à ${MAX} joueurs, avec une TV`,
+  montrer(Accueil.creer({ teinte: "#4a5530", photo: "../commun/photos/tanks.jpg", film: { src: "../commun/scenes/tank", net: true, bruits: [[1, "tir"]] }, nom: "Bataille de tanks", phrase: "L'arène est sur la TV, ton téléphone est la manette.", detail: `Jusqu'à ${MAX} joueurs, avec une TV`,
     boutons: [{ icone: "chacun", texte: "Jouer", detail: "Un téléphone chacun", action: jouer, fort: true }, Essai.bouton({ tv: true })],
     liens: [{ texte: "Comment jouer", action: regles }, { texte: "Sur la TV", action: () => aideTV() }] }));
 }
