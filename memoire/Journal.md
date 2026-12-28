@@ -1,5 +1,8 @@
 # Journal
 
+## 2026-12-28
+- Le propriétaire de la copie confirme que l'appli est à lui : la question de la licence ne bloque plus la mise en ligne. Restent GitHub Pages et le projet Firebase (voir `MISE-EN-LIGNE.md`).
+
 ## 2026-12-27
 - L'app a une copie sur un second compte GitHub, à une nouvelle adresse. L'ancienne reste en ligne, sans changement.
 - [[Soirée]] : un seul salon d'un jeu à l'autre, bouton Rejoindre avec scan, code de secours du compte, volumes, filtres du menu.
