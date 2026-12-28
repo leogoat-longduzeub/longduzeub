@@ -303,6 +303,58 @@ class Proche:
             fr = R(5) * exp(-(s - a) * 7) * sin((s - a) * 60) if s > a else 0; e.location = m; e.rotation_euler = (-vit).to_track_quat("Z", "X").to_euler(); e.rotation_euler.x += fr; e.scale = (1.0,) * 3
         f = s - 1.92; k = exp(-f / .55) if f > 0 else 0; l = monde(E, (0, -.42, 0)); P["halo"](.8 * k, l, .55 + .5 * (1 - exp(-max(0, f) / .05))); P["lampe"](60 * k, l + Vector((0, -.4, 0))); q = P["ray"]; q.location = l; q.scale = (max(.001, (1 - exp(-max(0, f) / .06)) * (.45 + .55 * k)),) * 3; q.rotation_euler.y = .5 * max(0, f); [montrer(o, f > 0) for o in famille(q)]
 
+# ---------- Qui de nous : tout accuse le pion en or, mais l'or passe sur un de ceux qui cherchaient avec les autres ----------
+@scene("qui-de-nous", 2.8, 1.50, .11)
+class Qui:
+    T = 1.50        # la surprise
+    def teinte(c, z):   # une matière mi-couleur mi-or : l'or occupe tout ce qui est sous la limite (ou au-dessus)
+        m = bpy.data.materials.new("or"); m.use_nodes = True; n, l = m.node_tree.nodes, m.node_tree.links; b = n["Principled BSDF"]; b.name = "a"
+        def regle(b, h, ru, me, co): i = b.inputs; i["Base Color"].default_value = studio.lin(h); i["Roughness"].default_value = ru; i["Metallic"].default_value = me; i["Coat Weight"].default_value = co; i["Coat Roughness"].default_value = .08
+        g = n.new("ShaderNodeBsdfPrincipled"); regle(b, c, .3, 0, .5); regle(g, "#d9a55a", .22, 1, 0)
+        a = n.new("ShaderNodeAttribute"); a.attribute_name = "haut"; ra = n.new("ShaderNodeMapRange"); mi = n.new("ShaderNodeMixShader"); l.new(a.outputs["Fac"], ra.inputs[0])
+        l.new(ra.outputs[0], mi.inputs[0]); l.new(b.outputs[0], mi.inputs[1]); l.new(g.outputs[0], mi.inputs[2])
+        d = n.new("ShaderNodeMath"); d.operation = "MULTIPLY_ADD"; d.inputs[1].default_value = -2; d.inputs[2].default_value = 1; q = n.new("ShaderNodeMath"); q.operation = "POWER"; q.inputs[1].default_value = 2; k = n.new("ShaderNodeMath"); k.operation = "SUBTRACT"; k.inputs[0].default_value = 1; f = n.new("ShaderNodeMath"); f.operation = "MULTIPLY"
+        l.new(ra.outputs[0], d.inputs[0]); l.new(d.outputs[0], q.inputs[0]); l.new(q.outputs[0], k.inputs[1]); l.new(k.outputs[0], f.inputs[0])
+        em = n.new("ShaderNodeEmission"); em.inputs[0].default_value = studio.lin("#ffb13d"); l.new(f.outputs[0], em.inputs[1]); ad = n.new("ShaderNodeAddShader"); l.new(mi.outputs[0], ad.inputs[0]); l.new(em.outputs[0], ad.inputs[1]); l.new(ad.outputs[0], n["Material Output"].inputs[0])
+        def limite(z, feu=0): ra.inputs[1].default_value = z + .10; ra.inputs[2].default_value = z - .10; f.inputs[1].default_value = feu
+        limite(z); return m, limite
+    def plie(o, r, ax, ay):   # le pion se courbe comme du caoutchouc, le pied reste posé
+        A = math.hypot(ax, ay); d = (ax / A, ay / A) if A > 1e-6 else (1, 0); sp = []; x = z = 0
+        for k in range(131): sp.append((x, z)); w = A * doux(k / 100, .12, .85); x += sin(w) * .01; z += cos(w) * .01
+        co = []
+        for vx, vy, vz in r:
+            w = A * doux(vz, .12, .85); k = min(129, int(vz * 100)); u = vz * 100 - k; sx = sp[k][0] + (sp[k + 1][0] - sp[k][0]) * u; sz = sp[k][1] + (sp[k + 1][1] - sp[k][1]) * u
+            h = vx * d[0] + vy * d[1]; t = -vx * d[1] + vy * d[0]; H = sx + h * cos(w); co += (H * d[0] - t * d[1], H * d[1] + t * d[0], sz - h * sin(w))
+        o.data.vertices.foreach_set("co", co); o.data.update(); return Vector((sp[100][0] * d[0], sp[100][0] * d[1], sp[100][1])), A * d[0]   # le centre de la tête et son inclinaison
+    def monte(c):
+        studio.qui(c); O = list(studio.O); P["E"] = O[-1]; P["pions"] = []
+        for i, o in enumerate(O[:3]):
+            r = [tuple(v.co) for v in o.data.vertices]; at = o.data.attributes.new("haut", "FLOAT", "POINT"); at.data.foreach_set("value", [v[2] for v in r])
+            m, lim = Qui.teinte(c, 2 if i == 2 else -1); o.data.materials.clear(); o.data.materials.append(m); P["pions"].append((o, r, o.location.copy(), lim))
+        P["q"] = O[3]; P["q0"] = O[3].location.copy(); studio.txt("!", 1.25, .17, (0, 0, 0), IV(), .04); P["x"] = O2 = studio.O.pop(); O2.parent = P["E"]
+        m = mat("#fff3da", .4); lueur(m, "#fff3da", 1.2); P["traits"] = []
+        for i in (0, 2):
+            for a in ((-38, 0, 38) if i == 0 else (-8, 28, 64)):
+                cyl(.033, .24, (0, 0, 0), m, bev=.03); o = studio.O.pop(); o.parent = P["E"]; o.rotation_euler = (0, R(a), 0); P["traits"].append((i, a, o))
+        P["halo"] = halo("#ffcf6a", 1.3, .2); P["lampe"] = lampe("#ffcf6a", .3)
+    def pose(s, t):
+        T = Qui.T; f = max(0, s - T); g, d, o = P["pions"]; saut = sin(pi * min(1, f / .56)); peur = 1 - exp(-f / .05)
+        # gauche : curieux, regarde d'un côté puis de l'autre
+        ax = .62 * doux(s, .14, .46) - .98 * doux(s, .62, .92) + .72 * doux(s, 1.04, 1.30); ay = -.30 * doux(s, .14, .46)
+        # droite : fait pareil, puis se redresse l'air de rien
+        bx = -.60 * doux(s, .22, .54) + .92 * doux(s, .70, 1.0) - .32 * doux(s, 1.12, 1.36); by = -.28 * doux(s, .22, .54) + .28 * doux(s, 1.12, 1.36)
+        non = .13 * sin((s - .4) * 15) * doux(s, .36, .5) * (1 - doux(s, .95, 1.15))      # l'accusé : « pas moi »
+        for (p, r, l, lim), x, y, h, ec, dep in ((g, ax * (1 - peur) - .26 * peur, ay * (1 - peur) + .10 * peur, .40 * saut, peur, (-.04, .02)), (o, non * (1 - peur) - .44 * peur, .0, .46 * saut, peur, (-.16, -.06)), (d, bx, by, 0, 0, (0, 0))):
+            P["tete", p.name] = Qui.plie(p, r, x, y); q = 1 + .10 * ec * saut; p.location = l + Vector((dep[0] * min(1, f / .3), dep[1] * min(1, f / .3), h)); p.scale = (1.12 / math.sqrt(q), 1.12 / math.sqrt(q), 1.12 * q)
+        u = doux(s, 1.12, 1.42); o[3](1.45 - 1.65 * u, 1.0 * sin(pi * u)); v = doux(s, 1.26, 1.52); d[3](-.2 + 1.65 * v, 1.2 * sin(pi * v))
+        k = 1 + .13 * rebond(s, T - .06, .34, 4, 1.2); d[0].scale = (1.12 * k,) * 3; d[0].rotation_euler.z = 0
+        # le « ? » saute au-dessus du vrai coupable et devient « ! »
+        a, w = P["q"], P["x"]; m = doux(s, 1.22, 1.54); l = melange(P["q0"], (.95, .30, 2.36), m) + Vector((0, 0, .32 * sin(pi * m))); a.location = l; w.location = l; to = pi * m; montrer(a, m < .5); montrer(w, m >= .5)
+        a.rotation_euler = (pi / 2, .16 * sin(s * 7) * doux(s, .1, .3) * (1 - m), to); w.rotation_euler = (pi / 2, 0, to - pi); w.scale = (1 + .22 * peur * exp(-f * 6),) * 3
+        for i, an, q in P["traits"]:
+            p = P["pions"][i][0]; e = doux(f, .02, .12); montrer(q, f > .02); c, b = P["tete", p.name]; b += R(an); q.location = p.location + Vector(a * b for a, b in zip(c, p.scale)) + Vector((sin(b), 0, cos(b))) * (.42 + .16 * e); q.rotation_euler = (0, b, 0); q.scale = (1, 1, max(.01, e))
+        c = monde(P["E"], (.95, .30, 1.2)); h = v * (.35 + .65 * exp(-f / .2)); P["halo"](.30 * h, c + Vector((0, .9, 0)), 1.5); P["lampe"](45 * h, c + Vector((-.3, -1.3, .5)))
+
 if __name__ == "__main__":
     large = "large" in sys.argv; nom, larg, qual = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]); g = next(x for x in studio.G if x[0] == nom); S, duree, cle, lent = SCENES[nom]
     studio.render(nom, S.monte, g[2], g[3], 40, 87, 1)
