@@ -16,7 +16,7 @@ convert out/undercover.png -quality 88 -interlace Plane undercover.jpg
 Un film d'une seconde par jeu, `commun/tours/<jeu>.webm`, même cadrage que la photo. `index.html` le pose sur la photo pendant le tour.
 
 ```bash
-python tour.py undercover            # 32 images, 80 s par jeu ; sans nom : les 15 jeux, 20 min
+python tour.py undercover            # 64 images (60 par seconde), 160 s par jeu ; sans nom : les 15 jeux, 40 min
 bash film.sh /chemin/commun/tours undercover
 ```
 

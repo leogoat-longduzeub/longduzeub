@@ -5,7 +5,7 @@ from math import pi
 from mathutils import Vector, Matrix
 import studio
 
-LARGEUR, HAUTEUR, IMAGES, QUALITE = 336, 728, 32, 14      # même cadrage que les photos (690 × 1495)
+LARGEUR, HAUTEUR, IMAGES, QUALITE = 336, 728, 64, 14      # même cadrage que les photos (690 × 1495)
 BAS = .67                                                 # part de l'image gardée, depuis le haut
 FIXES = {"loup-garou": 1}                                 # derniers objets qui ne tournent pas : la lune
 
