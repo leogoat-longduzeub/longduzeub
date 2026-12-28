@@ -119,7 +119,7 @@ def pose(t):
     for o in famille(F): montrer(o, ec)
     P["lo"].location = m0 + d0 * .25; P["li"].energy = 260 * exp(-f / .045) if tir else 0
     # caméra : la photo, puis un pas en arrière vers la cible
-    u = doux(s, .02, .72); cam = bpy.context.scene.camera; p = Vector((0, -9.4, 2.9)).lerp(Vector((.66, -12.4, 3.70)), u); v = Vector((0, 0, 1.35)).lerp(Vector((.90, 0, 1.30)), u); p += (v - p).normalized() * .25 * doux(t, TIR + .1, DUREE)
+    u = doux(s, .02, .72); cam = bpy.context.scene.camera; p = Vector((0, -9.4, 2.9)).lerp(Vector((.46, -12.5, 3.72)), u); v = Vector((0, 0, 1.35)).lerp(Vector((.70, 0, 1.30)), u); p += (v - p).normalized() * .25 * doux(t, TIR + .1, DUREE)
     cam.location = p; cam.rotation_euler = (v - p).to_track_quat("-Z", "Y").to_euler()
     return s, f
 
