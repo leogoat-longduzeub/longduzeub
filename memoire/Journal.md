@@ -1,6 +1,7 @@
 # Journal
 
 ## 2026-12-28
+- Scène du Bon ordre en ligne : les 15 jeux ont leur scène. Suite : base Firebase à créer par l'utilisateur (parties à plusieurs téléphones et TV), haute résolution sur son PC.
 - Scène de Course de fous en ligne : deux coups de volant, pneus qui crissent, puis le choc. Image finale nette sur ordinateur.
 - Fugitif refait en ligne : épingle droite au centre du trou, gyrophares rouge et bleu, sirène. Clignotement gardé sous trois éclats par seconde.
 - Scène de Fugitif en ligne : l'épingle se cache, puis la lumière la surprend.

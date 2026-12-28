@@ -18,7 +18,7 @@ Demande du 2026-12-28 : au clic sur un jeu, son objet joue une petite scène de 
 | Petit bac | la vue recule ; les cubes roulent sur le côté, face par face ; A et B servent, C s'en va ; d'autres arrivent et écrivent LONG DU ZEUB, comme le nom de l'appli | en ligne |
 | Course | coup de volant à gauche, à droite, pneus qui crissent, puis gros choc : le volant part en arrière (vers le joueur) | en ligne |
 | Fugitif | la planque : une lumière cherche, l'épingle se cache dans le sol, ressort regarder, et la lumière revient sur elle ; gyrophares rouge et bleu en haut, sirène | en ligne |
-| Bon ordre | les anneaux sautent, retombent dans le désordre, puis se rangent du plus grand au plus petit | en cours |
+| Bon ordre | les anneaux sautent, retombent dans le désordre, puis se rangent du plus grand au plus petit | en ligne |
 
 **Sur iPhone** (signalé le 2026-12-28 : « elle marche pas sur téléphone ») : une vidéo n'est pas chargée avant `play()`, donc ne jamais attendre `loadeddata` pour la lancer. En économie d'énergie, elle part au premier toucher. Avec « Réduire les animations », seule la photo s'affiche. Correction testée en imitant l'iPhone, pas encore confirmée sur un vrai.
 
@@ -26,6 +26,6 @@ Demande du 2026-12-28 : au clic sur un jeu, son objet joue une petite scène de 
 
 **Netteté** (demandé le 2026-12-28 : flou, surtout sur ordinateur) : la première et la dernière image de chaque scène sont refaites pour l'ordinateur à la qualité de la photo du jeu, pas en 4K. Le téléphone reste comme il est : l'utilisateur le trouve bien. `source/objets-3d/nettes.sh` puis `nettes.py`, et `net: true` dans `film` du jeu. Le mouvement reste en plus petite qualité.
 
-**Fugitif** (choisi le 2026-12-28) : la planque. Une lumière cherche, l'épingle s'enfonce dans le sol, ressort pour regarder, et la lumière revient d'un coup sur elle. **Le bon ordre** : les anneaux sautent, retombent dans le désordre, puis se rangent du plus grand au plus petit ; arrêt quand la boule se pose. Scripts faits, calcul en cours, pas encore en ligne.
+**Fugitif** (choisi le 2026-12-28) : la planque. Une lumière cherche, l'épingle s'enfonce dans le sol, ressort pour regarder, et la lumière revient d'un coup sur elle. **Le bon ordre** : les anneaux sautent, retombent dans le désordre, puis se rangent du plus grand au plus petit ; arrêt quand la boule se pose.
 
 **Haute résolution : plus tard, sur le PC de l'utilisateur** (décidé le 2026-12-28 ; il a une RTX 3070 Ti). À faire là-bas : les images nettes (`nettes.sh`) et, si possible, tout le mouvement en net. Si le PC ne suffit pas, le faire dans le cloud. En attendant, les scènes sortent en qualité normale.
