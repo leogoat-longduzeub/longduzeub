@@ -23,3 +23,5 @@ Demande du 2026-12-28 : au clic sur un jeu, son objet joue une petite scène de 
 **Sur iPhone** (signalé le 2026-12-28 : « elle marche pas sur téléphone ») : une vidéo n'est pas chargée avant `play()`, donc ne jamais attendre `loadeddata` pour la lancer. En économie d'énergie, elle part au premier toucher. Avec « Réduire les animations », seule la photo s'affiche. Correction testée en imitant l'iPhone, pas encore confirmée sur un vrai.
 
 **Sons** : `pneus.mp3` et `choc.mp3` sont faits par `source/sons/accident.py`. Un bruit de scène doit être dans la liste `BRUITS` de `commun/sons.js`, au début : sinon il se charge trop tard et reste muet la première fois.
+
+**Netteté** (demandé le 2026-12-28 : flou, surtout sur ordinateur) : la première et la dernière image de chaque scène sont refaites à la qualité de la photo du jeu, pas en 4K. `source/objets-3d/nettes.sh` puis `nettes.py`, et `net: true` dans `film` du jeu. Le mouvement reste en plus petite qualité.

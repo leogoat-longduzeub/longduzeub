@@ -17,7 +17,7 @@ header.haut h1{letter-spacing:-.02em}
 /* L'accueil d'un jeu avec sa photo : Accueil.creer({ photo, nom, … }) */
 .ac-photo{position:fixed;z-index:-1;inset:0;overflow:hidden;background:var(--teinte)}
 .ac-photo img,.ac-photo video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 28%;transform:translateY(-3%) scale(1.07);pointer-events:none}
-.ac-photo video{opacity:0;transition:opacity .12s}.ac-photo video.vu{opacity:1}
+.ac-photo video,.ac-photo img.fin{opacity:0;transition:opacity .12s}.ac-photo img.fin{transition-duration:.25s}.ac-photo video.vu,.ac-photo img.fin.vu{opacity:1}
 main.page:has(.ac-photo){position:relative;z-index:0}
 main.page:has(.ac-photo) .haut h1{opacity:0}
 .ac.ac-studio{justify-content:flex-end}
@@ -36,7 +36,7 @@ main.page:has(.ac-photo) .haut h1{opacity:0}
 .ac-studio .ac-liens button{background:none;color:#fffd;font-family:inherit;font-weight:500}
 .ac-studio :is(.ac-phrase,.ac-detail,.ac-btn,.ac-liens){animation:none}
 .ac-panneau{animation:ac-panneau .55s var(--ease) both}
-.ac-photo.entre img{animation:ac-recule .7s var(--ease) both}
+.ac-photo.entre img:not(.fin){animation:ac-recule .7s var(--ease) both}
 @keyframes ac-panneau{from{transform:translateY(105%)}}
 @keyframes ac-recule{from{transform:none}}
 @media(max-height:700px){.ac-panneau{margin-top:96px}.ac-prise{padding-bottom:12px}.ac-studio .ac-btn{min-height:58px}}

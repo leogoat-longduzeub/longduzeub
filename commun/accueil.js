@@ -42,7 +42,10 @@ const Accueil = (() => {
 
   const vus = new Set();
   // La scène commence comme la photo et finit figée en pleine action. Au retour d'une partie, on montre directement la fin.
-  function jouerFilm(cadre, { src, bruits = [] }) {
+  // « net » : la première et la dernière image existent à la même netteté que la photo du jeu (NOM-debut.jpg, NOM-fin.jpg) ; la dernière se pose sur le film quand il s'arrête.
+  function jouerFilm(cadre, { src, bruits = [], net }) {
+    let fin; if (net) { fin = faire("img", "fin"); fin.alt = ""; fin.draggable = false; fin.src = src + "-fin.jpg"; }
+    if (fin && !calme.matches && vus.has(src)) { fin.classList.add("vu"); return cadre.append(fin); }
     if (calme.matches) return; const v = faire("video"); v.muted = true; v.setAttribute("muted", ""); v.playsInline = true; v.preload = "auto"; v.disablePictureInPicture = true; v.setAttribute("aria-hidden", "true"); v.tabIndex = -1;
     for (const t of ["mp4", "webm"]) { const s = faire("source"); s.src = `${src}.${t}`; s.type = "video/" + t; v.append(s); }
     const deja = vus.has(src), reste = [...bruits];
@@ -52,11 +55,11 @@ const Accueil = (() => {
     v.addEventListener("playing", () => { vus.add(src); for (const g of ["touchend", "click"]) removeEventListener(g, lancer, true); if (deja) v.currentTime = Math.max(0, v.duration - .01); else v.classList.add("vu"); }, { once: true });
     if (deja) v.addEventListener("seeked", () => v.classList.add("vu"), { once: true });
     if (!deja) (function suivre() { if (!v.isConnected && v.currentTime) return; while (reste.length && v.currentTime >= reste[0][0]) Sons.jouer(reste.shift()[1], { volume: .7 }); if (reste.length) requestAnimationFrame(suivre); })();
-    cadre.append(v);
+    cadre.append(v); if (fin) { cadre.append(fin); v.addEventListener("ended", () => (fin.decode ? fin.decode() : Promise.resolve()).then(() => fin.classList.add("vu")).catch(() => {}), { once: true }); }
   }
   function studio({ teinte, photo, film, nom, phrase, detail, boutons = [], liens = [] }) {
     // Sur un écran large, une scène a sa propre image, qui remplit tout l'écran : aucun bord ne se voit.
-    const large = film && matchMedia("(min-aspect-ratio:3/4)").matches; if (large) { film = { ...film, src: film.src + "-large" }; photo = film.src + ".jpg"; }
+    const large = film && matchMedia("(min-aspect-ratio:3/4)").matches; if (large) { film = { ...film, src: film.src + "-large" }; photo = film.src + ".jpg"; } if (film?.net) photo = film.src + "-debut.jpg";
     const image = faire("img"); image.src = photo; image.alt = ""; image.draggable = false;
     const prise = faire("div", "ac-prise", faire("h2", "", nom), faire("p", "ac-phrase", phrase)); if (detail) prise.append(faire("p", "ac-detail", detail));
     const panneau = faire("div", "ac-panneau", prise, faire("div", "ac-boutons", ...boutonsDe(boutons, e => e)), faire("div", "ac-liens", ...liensDe(liens)));
