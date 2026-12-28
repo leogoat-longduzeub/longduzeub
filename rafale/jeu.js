@@ -18,7 +18,7 @@ const rate = e => { console.warn(e); signaler(Salon.phrase?.(e) ?? "Pas de conne
 
 /* ---------- Accueil ---------- */
 function accueil() {
-  montrer(JEU, Accueil.creer({ teinte: "#b07a08", photo: "../commun/photos/rafale.jpg", nom: "Mini-jeux en rafale", phrase: "Des défis de quelques secondes. Le dernier est éliminé !", detail: `De ${MIN} à ${MAX} joueurs, avec une TV`,
+  montrer(JEU, Accueil.creer({ teinte: "#b07a08", photo: "../commun/photos/rafale.jpg", film: { src: "../commun/scenes/rafale", bruits: [[.35, "tonnerre"]] }, nom: "Mini-jeux en rafale", phrase: "Des défis de quelques secondes. Le dernier est éliminé !", detail: `De ${MIN} à ${MAX} joueurs, avec une TV`,
     boutons: [{ icone: "chacun", texte: "Jouer sur la TV", detail: "Un téléphone chacun", action: jouer, fort: true }, { icone: "seul", texte: "S'entraîner", detail: "Seul, sans TV", action: entrainement }, Essai.bouton({ tv: true })],
     liens: [{ texte: "Comment jouer", action: regles }] }));
 }

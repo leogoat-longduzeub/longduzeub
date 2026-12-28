@@ -11,7 +11,7 @@ Demande du 2026-12-28 : au clic sur un jeu, son objet joue une petite scène de 
 | Loup-garou | ouvre la gueule, grandes dents pointues caricaturales, yeux acérés avec une fente, prêt à mordre | fait |
 | Mission secrète | la lettre s'ouvre, contenu illisible dans une lumière | fait |
 | Tueur | la dague tombe du ciel et se plante dans le sol | fait |
-| Rafale | l'éclair frétille, mini-éclairs bleus | en cours |
+| Rafale | l'éclair frétille, mini-éclairs bleus | fait |
 | Le plus proche gagne | la cible recule, 3 fléchettes : une loin, une plus près, une au centre sur l'or, avec un « ting » | en cours |
 | Fugitif | pas encore évoqué | à demander |
 | Qui de nous, Petit bac, Bon ordre, Course, Dessin | « on y reviendra plus tard » | en attente |
