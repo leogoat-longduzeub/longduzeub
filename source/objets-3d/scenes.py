@@ -422,6 +422,20 @@ class Bac:
         else: y, z, _ = Bac.roule(p - 2); y += 1; z += 0
         A.location = (a0.x + (.5 * Bac.PAS - a0.x) * v, a0.y + y + (Bac.RANG - 2 - a0.y) * v, z); A.rotation_euler = (-g, 0, ra * (1 - doux(s, .10, .22)))
 
+# ---------- Course : coup de volant à gauche, coup de volant à droite, puis le choc : le volant part en arrière, vers le conducteur ----------
+@scene("course", 2.5, 1.20, .10)
+class Course:
+    T = 1.20     # le choc
+    def monte(c): studio.course(c); E = studio.O[-1]; P.update(E=E, loc=E.location.copy(), rot=E.rotation_euler.to_quaternion())
+    def pose(s, t):
+        f = max(0, s - Course.T); k = 1 - exp(-f / .075); tr = exp(-f * 6) * (f > 0); glisse = max(0, sin(pi * doux(s, .16, .56))) + doux(s, .60, .80) * (f == 0)
+        tour = R(-82) * rebond(s, .12, .34, 5, .7) * (1 - doux(s, .52, .60)) + (R(-82) * doux(s, .52, .60) + R(180) * rebond(s, .54, .36, 5, .7) if s > .52 else 0)
+        vib = R(1.6) * glisse * sin(s * 118); x = .10 * doux(s, .14, .40) - .24 * doux(s, .56, .90)
+        E = P["E"]; E.rotation_mode = "QUATERNION"; pench = Euler((R(-33) * k + R(6) * tr * sin(f * 70), R(3) * tr * sin(f * 88), R(16) * k - R(7) * doux(s, .14, .40) * (1 - k) + R(13) * doux(s, .56, .90) * (1 - k))).to_quaternion()
+        E.rotation_quaternion = pench @ P["rot"] @ Euler((0, tour + vib + R(24) * k, 0)).to_quaternion()
+        E.location = P["loc"] + Vector((x * (1 - k) + .03 * tr * sin(f * 95), -2.65 * k, .36 * k + .015 * glisse * sin(s * 131) + .05 * tr * sin(f * 80)))
+        e = R(.5) * tr; camera((.10 * tr * sin(f * 75), -9.4, 2.9 + .08 * tr * sin(f * 92 + 1)), (.10 * tr * sin(f * 60), 0, 1.35 + .10 * tr * cos(f * 83)))
+
 if __name__ == "__main__":
     large = "large" in sys.argv; nom, larg, qual = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]); g = next(x for x in studio.G if x[0] == nom); S, duree, cle, lent = SCENES[nom]
     studio.render(nom, S.monte, g[2], g[3], 40, 87, 1)

@@ -16,7 +16,10 @@ Demande du 2026-12-28 : au clic sur un jeu, son objet joue une petite scène de 
 | Qui de nous | le pion en or a l'air coupable, les autres se penchent pour l'observer ; l'or passe en cachette sur un de ceux qui cherchaient ; les deux autres sursautent ; ralenti comme le tank | fait |
 | Dessin | le crayon dessine deux gros cercles fermés avec un simple point décentré vers le bas dans chacun, sans sourire | fait |
 | Petit bac | la vue recule ; les cubes roulent sur le côté, face par face ; A et B servent, C s'en va ; d'autres arrivent et écrivent LONG DU ZEUB, comme le nom de l'appli | en cours |
+| Course | coup de volant à gauche, à droite, pneus qui crissent, puis gros choc : le volant part en arrière (vers le joueur) | en cours |
 | Fugitif | pas encore évoqué | à demander |
-| Bon ordre, Course | « on y reviendra plus tard » | en attente |
+| Bon ordre | « on y reviendra plus tard » | en attente |
 
 **Sur iPhone** (signalé le 2026-12-28 : « elle marche pas sur téléphone ») : une vidéo n'est pas chargée avant `play()`, donc ne jamais attendre `loadeddata` pour la lancer. En économie d'énergie, elle part au premier toucher. Avec « Réduire les animations », seule la photo s'affiche. Correction testée en imitant l'iPhone, pas encore confirmée sur un vrai.
+
+**Sons** : `pneus.mp3` et `choc.mp3` sont faits par `source/sons/accident.py`. Un bruit de scène doit être dans la liste `BRUITS` de `commun/sons.js`, au début : sinon il se charge trop tard et reste muet la première fois.
