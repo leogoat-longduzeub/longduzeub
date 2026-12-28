@@ -24,4 +24,4 @@ Demande du 2026-12-28 : au clic sur un jeu, son objet joue une petite scène de 
 
 **Sons** : `pneus.mp3` et `choc.mp3` sont faits par `source/sons/accident.py`. Un bruit de scène doit être dans la liste `BRUITS` de `commun/sons.js`, au début : sinon il se charge trop tard et reste muet la première fois.
 
-**Netteté** (demandé le 2026-12-28 : flou, surtout sur ordinateur) : la première et la dernière image de chaque scène sont refaites à la qualité de la photo du jeu, pas en 4K. `source/objets-3d/nettes.sh` puis `nettes.py`, et `net: true` dans `film` du jeu. Le mouvement reste en plus petite qualité.
+**Netteté** (demandé le 2026-12-28 : flou, surtout sur ordinateur) : la première et la dernière image de chaque scène sont refaites pour l'ordinateur à la qualité de la photo du jeu, pas en 4K. Le téléphone reste comme il est : l'utilisateur le trouve bien. `source/objets-3d/nettes.sh` puis `nettes.py`, et `net: true` dans `film` du jeu. Le mouvement reste en plus petite qualité.

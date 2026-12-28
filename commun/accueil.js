@@ -42,7 +42,7 @@ const Accueil = (() => {
 
   const vus = new Set();
   // La scène commence comme la photo et finit figée en pleine action. Au retour d'une partie, on montre directement la fin.
-  // « net » : la première et la dernière image existent à la même netteté que la photo du jeu (NOM-debut.jpg, NOM-fin.jpg) ; la dernière se pose sur le film quand il s'arrête.
+  // « net » : sur grand écran, la première et la dernière image existent à la même netteté que la photo du jeu (NOM-large-debut.jpg, NOM-large-fin.jpg) ; la dernière se pose sur le film quand il s'arrête.
   function jouerFilm(cadre, { src, bruits = [], net }) {
     let fin; if (net) { fin = faire("img", "fin"); fin.alt = ""; fin.draggable = false; fin.src = src + "-fin.jpg"; }
     if (fin && !calme.matches && vus.has(src)) { fin.classList.add("vu"); return cadre.append(fin); }
@@ -59,7 +59,7 @@ const Accueil = (() => {
   }
   function studio({ teinte, photo, film, nom, phrase, detail, boutons = [], liens = [] }) {
     // Sur un écran large, une scène a sa propre image, qui remplit tout l'écran : aucun bord ne se voit.
-    const large = film && matchMedia("(min-aspect-ratio:3/4)").matches; if (large) { film = { ...film, src: film.src + "-large" }; photo = film.src + ".jpg"; } if (film?.net) photo = film.src + "-debut.jpg";
+    const large = film && matchMedia("(min-aspect-ratio:3/4)").matches; if (large) { film = { ...film, src: film.src + "-large" }; photo = film.src + (film.net ? "-debut.jpg" : ".jpg"); } else if (film) film = { ...film, net: false };
     const image = faire("img"); image.src = photo; image.alt = ""; image.draggable = false;
     const prise = faire("div", "ac-prise", faire("h2", "", nom), faire("p", "ac-phrase", phrase)); if (detail) prise.append(faire("p", "ac-detail", detail));
     const panneau = faire("div", "ac-panneau", prise, faire("div", "ac-boutons", ...boutonsDe(boutons, e => e)), faire("div", "ac-liens", ...liensDe(liens)));
