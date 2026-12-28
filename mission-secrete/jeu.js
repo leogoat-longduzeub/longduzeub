@@ -40,7 +40,7 @@ function signaler(t) { bulle?.remove(); const b = bulle = document.createElement
 
 function accueil() {
   montrer("");
-  scene.append(Accueil.creer({ teinte: "#7c1c1c", photo: "../commun/photos/mission-secrete.jpg", nom: "Mission secrète", phrase: "Trois missions secrètes, toute la soirée. Ne te fais pas griller.", detail: `De ${MIN} à ${MAX} joueurs`,
+  scene.append(Accueil.creer({ teinte: "#7c1c1c", photo: "../commun/photos/mission-secrete.jpg", film: { src: "../commun/scenes/mission-secrete", bruits: [[.6, "papier"], [.95, "revele"]] }, nom: "Mission secrète", phrase: "Trois missions secrètes, toute la soirée. Ne te fais pas griller.", detail: `De ${MIN} à ${MAX} joueurs`,
     boutons: [{ icone: "chacun", texte: "Jouer", detail: "Un téléphone chacun", action: enligne, fort: true }, Essai.bouton()],
     liens: [{ texte: "Comment jouer", action: regles }] }));
 }
