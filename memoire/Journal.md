@@ -1,6 +1,7 @@
 # Journal
 
 ## 2026-12-28
+- Scène de Petit bac en ligne : les cubes roulent et écrivent LONG DU ZEUB. Sur ordinateur, sa première et sa dernière image sont nettes.
 - [[Scènes d'accueil]] : Undercover, Loup-garou, Braquage, Chasse photo, Mission secrète, Tueur, Rafale et Le plus proche gagne jouent leur scène au clic.
 - Scène de Qui de nous : l'or passe du faux coupable au vrai.
 - Scène de Dessin : le crayon trace deux cercles fermés, un point vers le bas dans chacun.

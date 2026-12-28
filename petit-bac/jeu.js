@@ -31,7 +31,7 @@ function montrer(nom, ...contenu) { titre.textContent = nom; scene.replaceChildr
 
 /* ---------- Accueil ---------- */
 function accueil() {
-  montrer(JEU, Accueil.creer({ teinte: "#1d5b47", photo: "../commun/photos/petit-bac.jpg", film: { src: "../commun/scenes/petit-bac", bruits: [[.26, "brique"], [.56, "brique"], [.82, "brique"], [1.10, "brique"], [1.44, "brique"], [1.72, "brique"]] }, nom: "Petit bac express", phrase: "Une lettre, des thèmes débiles, et le groupe juge.", detail: `De ${MIN} à ${MAX} joueurs`,
+  montrer(JEU, Accueil.creer({ teinte: "#1d5b47", photo: "../commun/photos/petit-bac.jpg", film: { src: "../commun/scenes/petit-bac", net: true, bruits: [[.26, "brique"], [.56, "brique"], [.82, "brique"], [1.10, "brique"], [1.44, "brique"], [1.72, "brique"]] }, nom: "Petit bac express", phrase: "Une lettre, des thèmes débiles, et le groupe juge.", detail: `De ${MIN} à ${MAX} joueurs`,
     boutons: [{ icone: "chacun", texte: "Jouer", detail: "Un téléphone chacun", action: jouer, fort: true }, Essai.bouton()],
     liens: [{ texte: "Comment jouer", action: regles }, { texte: MAISON, action: () => maison() }] }));
 }
