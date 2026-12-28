@@ -33,7 +33,7 @@ function montrer(nom, ...contenu) { titre.textContent = nom; scene.replaceChildr
 
 /* ---------- Accueil ---------- */
 function accueil() {
-  montrer(JEU, Accueil.creer({ teinte: "#b27a22", photo: "../commun/photos/chasse-photo.jpg", nom: "Chasse photo", phrase: "Un défi, quelques minutes, une seule photo.", detail: `De ${MIN} à ${MAX} joueurs`,
+  montrer(JEU, Accueil.creer({ teinte: "#b27a22", photo: "../commun/photos/chasse-photo.jpg", film: { src: "../commun/scenes/chasse-photo", bruits: [[.73, "photo"]] }, nom: "Chasse photo", phrase: "Un défi, quelques minutes, une seule photo.", detail: `De ${MIN} à ${MAX} joueurs`,
     boutons: [{ icone: "chacun", texte: "Jouer", detail: "Un téléphone chacun", action: jouer, fort: true }, Essai.bouton()],
     liens: [{ texte: "Comment jouer", action: regles }, { texte: "Nos défis", action: () => maison() }] }));
 }
