@@ -390,6 +390,38 @@ class Dessin:
         for i, o in enumerate(P["points"]):      # les points, posés d'un petit coup de crayon
             q = P["etapes"][i][1] + .12; g = max(.001, rebond(s, q, .22, 4, 1.2) if s > q else 0); montrer(o, s > q); o.scale = (g, .55 * g, g)
 
+# ---------- Petit bac : la vue recule, C s'en va en roulant, d'autres cubes arrivent face par face et écrivent LONG / DU / ZEUB ----------
+@scene("petit-bac", 2.8, 1.70, .12)
+class Bac:
+    PAS, RANG, TOUR = 1.08, 2.5, .11     # écart entre deux cubes, entre deux lignes, durée d'un quart de tour
+    # lettre, colonne, ligne (0 devant), sens du roulement, moment où il s'arrête, couleurs
+    VIENNENT = [("U", .5, 0, 1, .96, 2), ("E", -.5, 0, 1, 1.10, 0), ("Z", -1.5, 0, 1, 1.24, 1), ("D", -.5, 1, 1, 1.20, 2), ("L", -1.5, 2, -1, 1.31, 1), ("O", -.5, 2, -1, 1.44, 0), ("N", .5, 2, -1, 1.57, 2), ("G", 1.5, 2, -1, 1.70, 1)]
+    def roule(p, sens=1):   # p quarts de tour sur l'arête du bas : avancée, hauteur du centre, angle
+        k = math.floor(p); u = p - k; a = (u * u * (1.6 - .6 * u)) * pi / 2; return sens * (k + .5 - .5 * cos(a) + .5 * sin(a)), .5 * cos(a) + .5 * sin(a), sens * (k * pi / 2 + a)
+    def monte(c):
+        studio.bac(c); O = list(studio.O); P["E"] = O[-1]; P["e0"] = O[-1].location.copy(); m, iv, j = O[0].data.materials[0], O[1].data.materials[0], O[6].data.materials[0]; tons = [(m, iv), (iv, m), (j, iv)]; P["neufs"] = []
+        for l, *_, t in Bac.VIENNENT:
+            b = box((1, 1, 1), (0, 0, 0), tons[t][0], .11); x = studio.txt(l, .8, .07, (0, -.52, 0), tons[t][1], .012); e = vide("cube", (0, 0, 0), P["E"]); b.parent = x.parent = e; [montrer(o, False) for o in (b, x)]; P["neufs"].append((e, (b, x)))
+        P["abc"] = [(O[k], O[k].location.copy(), O[k].rotation_euler.z) for k in (2, 5, 8)]
+        x = studio.txt("U", .8, .07, (0, 0, 0), O[1].data.materials[0], .012); q = Matrix.Rotation(pi / 2, 4, "X").inverted() @ Matrix.Translation((0, -.52, 0)) @ Matrix.Rotation(pi / 2, 4, "X"); x.parent = O[2]; x.matrix_local = q; P["autre"] = x      # la face que A montre après trois quarts de tour
+    def pose(s, t):
+        w = doux(s, .16, 1.45); P["E"].location = P["e0"] + Vector((0, -1.7 * w, 0)); camera(melange((0, -9.4, 2.9), (0, -12.7, 9.2), w), melange((0, 0, 1.35), (0, -.35, .75), w))
+        for (l, col, li, sens, a, _), (e, q) in zip(Bac.VIENNENT, P["neufs"]):
+            n = 8; p = n + min(0, (s - a) / Bac.TOUR); [montrer(o, p > 0) for o in q]
+            if p <= 0: continue
+            dx, z, an = Bac.roule(p, sens) if p < n else (sens * n, .5, sens * n * pi / 2); f = max(0, s - a); b = (R(15) * exp(-f * 3) * abs(sin(f * 9)) if l == "G" else R(9) * exp(-f * 9) * abs(sin(f * 16))) if f else 0      # il penche encore un peu en s'arrêtant
+            e.location = (col * Bac.PAS + dx - sens * n + .5 * sens * (1 - cos(b)), li * Bac.RANG, z + .5 * sin(b)); e.rotation_euler = (0, an - sens * n * pi / 2 + sens * b, 0)
+        (A, a0, ra), (B, b0, rb), (C, c0, rc) = P["abc"]
+        # C part à droite, sans revenir
+        d = doux(s, .06, .20); p = max(0, (s - .16) / .10); dx, z, an = Bac.roule(p); C.location = (c0.x + dx, c0.y, z); C.rotation_euler = (0, an, rc * (1 - d)); [montrer(o, p < 9) for o in famille(C)]
+        # B fait un tour complet et prend la dernière place
+        p = max(0, min(4, (s - .30) / .13)); dx, z, an = Bac.roule(p) if p < 4 else (4, .5, 0); v = doux(s, .30, .82); B.location = (b0.x + dx + (1.5 * Bac.PAS - b0.x - 4) * v, b0.y * (1 - v), z); B.rotation_euler = (0, an, rb * (1 - doux(s, .14, .30)))
+        # A bascule derrière, face par face : il montre alors un U
+        p = max(0, min(3, (s - .22) / .17)); montrer(P["autre"], p >= 1); v = doux(s, .22, .73); g = p * pi / 2
+        if p <= 2: y, z = .5 + .5 * sin(g) - .5 * cos(g), 1.02 + .5 * cos(g) + .5 * sin(g)
+        else: y, z, _ = Bac.roule(p - 2); y += 1; z += 0
+        A.location = (a0.x + (.5 * Bac.PAS - a0.x) * v, a0.y + y + (Bac.RANG - 2 - a0.y) * v, z); A.rotation_euler = (-g, 0, ra * (1 - doux(s, .10, .22)))
+
 if __name__ == "__main__":
     large = "large" in sys.argv; nom, larg, qual = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]); g = next(x for x in studio.G if x[0] == nom); S, duree, cle, lent = SCENES[nom]
     studio.render(nom, S.monte, g[2], g[3], 40, 87, 1)
