@@ -396,6 +396,7 @@ class Bac:
     PAS, RANG, TOUR = 1.08, 2.5, .11     # écart entre deux cubes, entre deux lignes, durée d'un quart de tour
     # lettre, colonne, ligne (0 devant), sens du roulement, moment où il s'arrête, couleurs
     VIENNENT = [("U", .5, 0, 1, .96, 2), ("E", -.5, 0, 1, 1.10, 0), ("Z", -1.5, 0, 1, 1.24, 1), ("D", -.5, 1, 1, 1.20, 2), ("L", -1.5, 2, -1, 1.31, 1), ("O", -.5, 2, -1, 1.44, 0), ("N", .5, 2, -1, 1.57, 2), ("G", 1.5, 2, -1, 1.70, 1)]
+    def loin(q): return q + .16 * max(0, q - 5) ** 2     # hors du téléphone, ça va plus vite : sur grand écran, tout entre et sort par les bords
     def roule(p, sens=1):   # p quarts de tour sur l'arête du bas : avancée, hauteur du centre, angle
         k = math.floor(p); u = p - k; a = (u * u * (1.6 - .6 * u)) * pi / 2; return sens * (k + .5 - .5 * cos(a) + .5 * sin(a)), .5 * cos(a) + .5 * sin(a), sens * (k * pi / 2 + a)
     def monte(c):
@@ -407,13 +408,12 @@ class Bac:
     def pose(s, t):
         w = doux(s, .16, 1.45); P["E"].location = P["e0"] + Vector((0, -1.7 * w, 0)); camera(melange((0, -9.4, 2.9), (0, -12.7, 9.2), w), melange((0, 0, 1.35), (0, -.35, .75), w))
         for (l, col, li, sens, a, _), (e, q) in zip(Bac.VIENNENT, P["neufs"]):
-            n = 8; p = n + min(0, (s - a) / Bac.TOUR); [montrer(o, p > 0) for o in q]
-            if p <= 0: continue
+            n = 40; p = n - Bac.loin(max(0, (a - s) / Bac.TOUR)); [montrer(o, True) for o in q]
             dx, z, an = Bac.roule(p, sens) if p < n else (sens * n, .5, sens * n * pi / 2); f = max(0, s - a); b = (R(15) * exp(-f * 3) * abs(sin(f * 9)) if l == "G" else R(9) * exp(-f * 9) * abs(sin(f * 16))) if f else 0      # il penche encore un peu en s'arrêtant
             e.location = (col * Bac.PAS + dx - sens * n + .5 * sens * (1 - cos(b)), li * Bac.RANG, z + .5 * sin(b)); e.rotation_euler = (0, an - sens * n * pi / 2 + sens * b, 0)
         (A, a0, ra), (B, b0, rb), (C, c0, rc) = P["abc"]
         # C part à droite, sans revenir
-        d = doux(s, .06, .20); p = max(0, (s - .16) / .10); dx, z, an = Bac.roule(p); C.location = (c0.x + dx, c0.y, z); C.rotation_euler = (0, an, rc * (1 - d)); [montrer(o, p < 9) for o in famille(C)]
+        d = doux(s, .06, .20); p = Bac.loin(max(0, (s - .16) / .10)); dx, z, an = Bac.roule(p); C.location = (c0.x + dx, c0.y, z); C.rotation_euler = (0, an, rc * (1 - d))
         # B fait un tour complet et prend la dernière place
         p = max(0, min(4, (s - .30) / .13)); dx, z, an = Bac.roule(p) if p < 4 else (4, .5, 0); v = doux(s, .30, .82); B.location = (b0.x + dx + (1.5 * Bac.PAS - b0.x - 4) * v, b0.y * (1 - v), z); B.rotation_euler = (0, an, rb * (1 - doux(s, .14, .30)))
         # A bascule derrière, face par face : il montre alors un U
