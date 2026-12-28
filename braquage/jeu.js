@@ -38,7 +38,7 @@ function choixUnivers(classe, apres) {
 
 /* ---------- Accueil ---------- */
 function accueil() {
-  const page = Accueil.creer({ teinte: "#173f70", photo: "../commun/photos/braquage.jpg", nom: "Braquage", phrase: "Ouvrez le coffre ensemble avant l'arrivée de la police.", detail: `De ${MIN} à ${MAX} joueurs, ${Object.keys(UNIVERS).length} univers`,
+  const page = Accueil.creer({ teinte: "#173f70", photo: "../commun/photos/braquage.jpg", film: { src: "../commun/scenes/braquage", bruits: [[.12, "coffre"], [1.15, "piece"]] }, nom: "Braquage", phrase: "Ouvrez le coffre ensemble avant l'arrivée de la police.", detail: `De ${MIN} à ${MAX} joueurs, ${Object.keys(UNIVERS).length} univers`,
     boutons: [{ icone: "chacun", texte: "Jouer", detail: "Un téléphone chacun", action: jouer, fort: true }, Essai.bouton({ tv: true })],
     liens: [{ texte: "Comment jouer", action: regles }, { texte: "Sur la TV", action: () => aideTV() }] });
   page.classList.add("avec-affiches"); page.querySelector(".ac-boutons").before(el("div", { class: "choix" }, el("h2", {}, "Choisis ton univers"), choixUnivers("rail")));

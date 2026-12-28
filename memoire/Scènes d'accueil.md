@@ -5,10 +5,10 @@ Demande du 2026-12-28 : au clic sur un jeu, son objet joue une petite scène de 
 | Jeu | Scène demandée | État |
 |---|---|---|
 | Tanks | cible qui bouge, tir, tremblement, trappe dorée et vapeur, obus et fumée, ralenti | fait |
-| Undercover | les lunettes baissent, ombre d'un personnage malicieux, on ne voit que les yeux, clin d'œil | en cours |
+| Undercover | les lunettes baissent, ombre d'un personnage malicieux, on ne voit que les yeux, clin d'œil | fait |
 | Chasse photo | l'appareil prend une photo : clic, flash | en cours |
-| Braquage | le coffre s'entrouvre sur des pièces d'or | en cours |
-| Loup-garou | ouvre la gueule, grandes dents pointues caricaturales, yeux acérés avec une fente, prêt à mordre | en cours |
+| Braquage | le coffre s'entrouvre sur des pièces d'or | fait |
+| Loup-garou | ouvre la gueule, grandes dents pointues caricaturales, yeux acérés avec une fente, prêt à mordre | fait |
 | Mission secrète | la lettre s'ouvre, contenu illisible dans une lumière | en cours |
 | Tueur | la dague tombe du ciel et se plante dans le sol | en cours |
 | Rafale | l'éclair frétille, mini-éclairs bleus | en cours |
