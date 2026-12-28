@@ -1,0 +1,60 @@
+/* Course de fous, écran TV. 1rem = 1 % de la largeur (../tele/tv.css). Pas de grid, de gap ni de variables. */
+#tv canvas{position:absolute;left:0;top:0;width:100%;height:100%}
+#bandeau{position:absolute;left:0;right:0;top:0;height:5.25rem;background:#18191c}
+#rangs{position:absolute;left:3rem;top:.75rem}
+.rang{position:absolute;left:0;top:0;width:10.1rem;height:3.75rem;border-radius:1.1rem;background:#2f3237;overflow:hidden;white-space:nowrap;-webkit-transition:-webkit-transform .35s;transition:transform .35s}
+.rang .no{position:absolute;left:0;top:0;width:2.3rem;height:100%;font-weight:800;font-size:2rem;line-height:3.75rem;text-align:center;color:#141618}
+.rang .tete{position:absolute;left:2.6rem;top:.5rem;width:2.75rem;height:2.75rem}
+.rang .nom{position:absolute;left:5.6rem;right:.3rem;top:0;overflow:hidden;font-weight:600;font-size:1.8rem;line-height:3.75rem}
+.rang .obj{position:absolute;right:.35rem;top:.65rem;width:2.4rem;height:2.4rem}
+.rang.fini{background:#52555a}
+.tete{border-radius:50%;overflow:hidden;background-size:cover;background-position:center;font-weight:700;text-align:center;color:#141618}
+#tour{position:absolute;right:3rem;top:.75rem;width:10rem;font-weight:700;font-size:2.3rem;line-height:3.75rem;text-align:right}
+#chrono{display:none;position:absolute;left:50%;bottom:2.5rem;width:44rem;margin-left:-22rem;padding:.8rem 2rem;border-radius:1.6rem;background:#18191c;font-weight:600;font-size:2.4rem;text-align:center}
+#compte{display:none;position:absolute;left:0;right:0;top:17rem;font-weight:800;font-size:19rem;line-height:22rem;text-align:center;color:#fff;text-shadow:0 .7rem 0 #18191c,0 0 2rem #18191c}
+#compte.bat{-webkit-animation:bat .8s both;animation:bat .8s both}#compte.mots{font-size:13rem}
+@-webkit-keyframes bat{0%{-webkit-transform:scale(1.7);opacity:0}25%{-webkit-transform:scale(1);opacity:1}80%{opacity:1}100%{-webkit-transform:scale(.9);opacity:.0}}
+@keyframes bat{0%{transform:scale(1.7);opacity:0}25%{transform:scale(1);opacity:1}80%{opacity:1}100%{transform:scale(.9);opacity:0}}
+#folie{display:none;position:absolute;left:50%;top:0;width:60rem;height:6.6rem;margin-left:-30rem;border-radius:0 0 2.2rem 2.2rem;background:#caced5;color:#18191c;box-shadow:0 .5rem 0 #b4600a}
+#folie.vu{display:block;-webkit-animation:tombe .45s cubic-bezier(.3,1.5,.5,1) both;animation:tombe .45s cubic-bezier(.3,1.5,.5,1) both}
+#folie img{position:absolute;left:2rem;top:.6rem;width:5.4rem;height:5.4rem}
+#folie div{position:absolute;left:8.6rem;right:2rem;top:0}
+#folie b{float:left;font-weight:800;font-size:3.4rem;line-height:6.4rem;white-space:nowrap}#folie span{float:right;font-weight:600;font-size:2.4rem;line-height:6.4rem}
+@-webkit-keyframes tombe{from{-webkit-transform:translateY(-20rem)}}
+@keyframes tombe{from{transform:translateY(-20rem)}}
+#panneau{display:none;position:absolute;left:0;right:0;top:0;bottom:0;background:rgba(18,20,23,.8)}
+#panneau .boite{position:absolute;left:50%;top:50%;width:88rem;height:47rem;margin:-23.5rem 0 0 -44rem}
+#panneau h1{margin:0;font-weight:800;font-size:5rem;line-height:5.6rem}
+#panneau h2{margin:0;font-weight:600;font-size:2.6rem;line-height:3.4rem;color:#d4d5d8}
+.gauche{position:absolute;left:0;top:0;bottom:0;width:50rem}
+.gauche .logo{display:block;width:15rem;height:15rem;margin:0 0 1rem -1rem}
+.gauche .venus{position:absolute;left:0;right:0;bottom:0}
+.droite{position:absolute;right:0;top:0;bottom:0;width:34rem;padding:4.5rem 0;border-radius:3rem;background:#242629;text-align:center}
+.droite .carre{width:23rem;height:23rem;margin:0 auto 1.5rem;padding:1.5rem;border-radius:2rem;background:#fff}
+.droite .carre svg{display:block;width:20rem;height:20rem}
+.droite p{margin:0;font-size:2rem;color:#d4d5d8}.droite b{display:block;font-weight:800;font-size:5.2rem;line-height:6.2rem;letter-spacing:.1em;margin-right:-.1em}
+.joueur{display:inline-block;width:11.5rem;margin:0 1rem 0 0;vertical-align:top;text-align:center}
+.joueur .tete{width:8rem;height:8rem;margin:0 auto .5rem;font-size:4.2rem;line-height:7rem;border:.5rem solid #fff}
+.joueur .n{overflow:hidden;height:2.7rem;font-weight:600;font-size:2rem;line-height:2.7rem;white-space:nowrap;text-overflow:ellipsis}
+.joueur .e{height:2.6rem;font-size:1.8rem;line-height:2.6rem;color:#caccce}.joueur .e.oui{color:#6df08f;font-weight:700}
+.petits .joueur{width:9.8rem;margin:0 1rem 1rem 0}.petits .tete{width:6rem;height:6rem;font-size:3rem;line-height:5rem}
+.centre{text-align:center}.centre .joueur{margin:0 .8rem 1.5rem}.centre .grille{margin-top:4rem}
+.tab{position:absolute;left:0;right:0;top:11rem}
+.ligne{position:absolute;width:43rem;height:7.6rem;border-radius:1.8rem;background:#2f3237}
+.ligne .no{position:absolute;left:0;width:5rem;font-weight:800;font-size:3.2rem;line-height:7.6rem;text-align:center}
+.ligne .tete{position:absolute;left:5.2rem;top:1.2rem;width:5.2rem;height:5.2rem;font-size:2.8rem;line-height:4.5rem;border:.35rem solid #fff}
+.ligne .n{position:absolute;left:11.8rem;width:16.5rem;overflow:hidden;font-weight:600;font-size:2.7rem;line-height:7.6rem;white-space:nowrap;text-overflow:ellipsis}
+.ligne .p{position:absolute;right:1.8rem;font-weight:700;font-size:2.7rem;line-height:7.6rem}.ligne .g{margin-right:1.2rem;color:#ffd75e}
+.podium{position:absolute;left:0;right:0;bottom:0;height:38rem}
+.marche{position:absolute;bottom:0;width:24rem;border-radius:2rem 2rem 0 0;text-align:center;-webkit-animation:pousse .7s cubic-bezier(.3,1.3,.5,1) both;animation:pousse .7s cubic-bezier(.3,1.3,.5,1) both}
+.marche .haut{position:absolute;left:0;right:0;bottom:100%;padding-bottom:1rem}
+.marche .tete{width:9rem;height:9rem;margin:0 auto .5rem;border:.6rem solid #fff;font-size:4.8rem;line-height:7.8rem}
+.marche .n{overflow:hidden;font-weight:700;font-size:2.8rem;line-height:3.4rem;white-space:nowrap;text-overflow:ellipsis}.marche .pt{font-size:2.2rem;line-height:2.8rem;color:#e7e8e9}
+.marche .gros{font-weight:800;font-size:7rem;line-height:9rem;color:#18191c}
+@-webkit-keyframes pousse{from{-webkit-transform:translateY(40rem)}}
+@keyframes pousse{from{transform:translateY(40rem)}}
+#reseau{display:none;position:absolute;left:0;right:0;bottom:0;padding:1rem;background:#8f2a3c;font-weight:600;font-size:2.2rem;text-align:center}
+.enjeu{display:inline-block;margin-top:1.6rem;padding:1rem 2.6rem;border-radius:1.8rem;background:#caced5;color:#18191c}.enjeu b{display:block;font-weight:800;font-size:2.8rem;line-height:3.6rem}.enjeu span{font-weight:600;font-size:2rem}
+.centre .enjeu+.grille{margin-top:2.4rem}
+.ligne .court{width:14rem}.ligne .t{position:absolute;right:8.4rem;font-weight:600;font-size:2.4rem;line-height:7.6rem;color:#d4d5d8}
+#folie b,#folie span{overflow:hidden;white-space:nowrap}

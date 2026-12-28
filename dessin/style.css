@@ -1,0 +1,74 @@
+/* Dessin en direct. Les bases (marges, en-tête, .btn, .champ, .liste) viennent de ../commun/base.css. */
+:root{--teinte:#33457f;--nuit:#0a1020;--carte:#1b233b;--actif:#303d66;--doux:#bfc7dc;--clair:#bacdfe}
+main.page:has(>#scene){display:flex;flex-direction:column;height:100vh;height:100dvh;padding-bottom:max(12px,var(--bas))}
+#scene{flex:1;min-height:0;display:flex;flex-direction:column;gap:12px}
+#scene>*,#fenetre>*{margin:0}
+main.libre:has(>#scene){height:auto;min-height:100vh;min-height:100dvh}
+h2{margin:0;font-size:24px;font-weight:700;line-height:1.2;overflow-wrap:anywhere;text-wrap:balance}
+p{margin:0}
+button{touch-action:manipulation;-webkit-user-select:none;user-select:none}
+.doux{color:var(--doux)}
+.bas{display:grid;gap:4px;margin-top:auto!important;text-align:center}
+.vide{display:grid;justify-items:center;gap:16px;margin:auto!important;text-align:center}
+.vide .logo{width:130px;height:130px}
+.av{display:block;flex:none;width:44px;height:44px}.av .rond{width:100%;height:100%}
+.av.geant{width:148px;height:148px}.av.geant .rond{font-size:64px}
+.bulle{position:fixed;z-index:60;left:16px;right:16px;bottom:calc(90px + var(--bas));margin:auto;max-width:420px;padding:12px 16px;border-radius:16px;background:#8f2a3c;text-align:center}
+/* Options de l'hôte */
+.options{display:grid;gap:10px}.options h2{font-size:18px}.options h2:not(:first-child){margin-top:8px}
+.puces{display:flex;gap:8px}
+.puce{flex:1;min-height:48px;padding:8px 6px;border:2px solid transparent;border-radius:24px;background:var(--carte);color:var(--doux);cursor:pointer}
+.puce[aria-pressed=true]{border-color:var(--clair);background:var(--actif);color:#fff}
+/* Choix du mot */
+.mots{flex:1;display:grid;grid-auto-rows:minmax(0,1fr);gap:12px;max-height:480px}
+.mots button{display:grid;align-content:center;gap:4px;padding:12px 20px;border:0;border-radius:24px;background:#fff;color:var(--nuit);text-align:center;cursor:pointer;transition:transform .12s}
+.mots button:active{transform:scale(.97)}
+.mots b{font-size:30px;font-weight:700;line-height:1.1;overflow-wrap:anywhere}.mots span{color:var(--actif);font-size:16px}
+.chrono{text-align:center;color:var(--doux);font-variant-numeric:tabular-nums}
+/* Le dessinateur */
+.atelier{flex:1;min-height:0;display:flex;flex-direction:column;gap:12px}
+.mot{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.mot b{font-size:28px;font-weight:700;line-height:1.1;overflow-wrap:anywhere}
+.mot span{flex:none;min-width:58px;padding:6px 10px;border-radius:14px;background:var(--carte);font-size:22px;font-weight:700;text-align:center;font-variant-numeric:tabular-nums}
+.mot span.vite{background:#b3223c}
+.papier{position:relative;width:100%;aspect-ratio:6/5;border-radius:18px;overflow:hidden;background:#fff}
+.papier canvas{display:block;width:100%;height:100%;touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;cursor:crosshair}
+.papier.fige canvas{opacity:.6}
+.outils{flex:1;display:grid;align-content:space-evenly;gap:10px;min-height:0}
+.couleurs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px 8px;justify-items:center}
+.couleurs button{position:relative;display:grid;place-items:center;width:48px;height:48px;padding:0;border:3px solid #fff4;border-radius:50%;cursor:pointer}
+.couleurs button[aria-pressed=true]{outline:4px solid #fff;outline-offset:2px}
+.gestes{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.gestes button{display:grid;place-items:center;height:52px;padding:0;border:0;border-radius:16px;background:var(--carte);color:#fff;cursor:pointer}
+.gestes button[aria-pressed=true]{background:#fff;color:var(--nuit)}
+.gestes i{display:block;border-radius:50%;background:currentColor}
+.juge{flex:1;display:grid;align-content:center;gap:14px;text-align:center}
+.juge h2{font-size:26px}.juge .duo{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.juge .btn{min-height:84px;font-size:24px;border-radius:24px}.juge .oui{background:#1c8a4b}.juge .non{background:#b3223c}
+/* Le buzzer */
+.zone{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;text-align:center}
+.zone p{min-height:2.7em;font-size:19px;max-width:320px}
+.buzzer{position:relative;flex:none;width:min(300px,82vw,48vh);aspect-ratio:1;padding:0 0 6%;border:0;border-radius:50%;background:radial-gradient(circle at 35% 24%,color-mix(in srgb,var(--c) 45%,#fff),var(--c) 48%,color-mix(in srgb,var(--c) 70%,#000));box-shadow:0 18px 0 color-mix(in srgb,var(--c) 45%,#000),0 30px 34px #0008,0 0 0 16px var(--nuit);color:#fff;font-size:44px;font-weight:800;line-height:1.05;cursor:pointer;transition:transform .05s,box-shadow .05s;touch-action:none;-webkit-touch-callout:none}
+.buzzer.bas-presse{transform:translateY(12px);box-shadow:0 6px 0 color-mix(in srgb,var(--c) 45%,#000),0 12px 16px #0008,0 -12px 0 16px var(--nuit)}
+.buzzer:disabled{background:var(--actif);box-shadow:0 18px 0 var(--carte),0 0 0 16px var(--nuit);color:#fffffff0;cursor:default}
+.buzzer.moi:disabled{background:var(--c);color:#fff}
+.zone .points{color:var(--doux);font-size:17px;min-height:0}
+/* Fin */
+.final div{flex:1}.final b{display:block;font-weight:600;font-size:17px;overflow-wrap:anywhere}.final strong{flex:none;font-size:20px}.final .gagnant{background:var(--actif)}
+#fenetre{width:min(440px,calc(100vw - 32px));max-height:calc(100dvh - 60px - var(--haut) - var(--bas));overflow:auto;padding:20px;border:0;border-radius:24px;background:var(--carte);color:#fff}
+#fenetre::backdrop{background:color-mix(in srgb,var(--nuit) 80%,#0000)}
+#fenetre[open]{display:grid;gap:14px}
+#fenetre .btn:not(.fort){background:var(--carte)}
+/* Téléphone couché : la feuille à gauche, les outils à droite. */
+@media(orientation:landscape) and (max-height:560px){
+main.dessine{max-width:none;padding-top:calc(8px + var(--haut))}main.dessine>header{display:none}
+main.dessine .atelier{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:8px 18px}
+main.dessine .papier{grid-row:1/3;width:auto;height:calc(100vh - 20px - var(--haut) - max(12px,var(--bas)));height:calc(100dvh - 20px - var(--haut) - max(12px,var(--bas)))}
+.zone{gap:12px}.zone p{min-height:0}.buzzer{width:min(46vh,220px);font-size:32px}.mots{grid-auto-flow:column}}
+@media(max-height:620px) and (orientation:portrait){.couleurs button{width:42px;height:42px}.gestes button{height:44px}.papier{width:auto;height:44vh;margin:0 auto!important}}
+@media(prefers-reduced-motion:reduce){.buzzer,.mots button{transition:none}}
+.etat-tv{margin:0 0 14px!important;padding:14px 16px;border-radius:18px;background:var(--actif);line-height:1.35;overflow-wrap:anywhere}.etat-tv.ok{background:#1b4d38}
+
+/* Partie d'essai avec des bots */
+.dit{font-size:28px;font-weight:700;line-height:1.2}
+.ecrire{display:grid;gap:12px;width:100%}

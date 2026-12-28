@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Longduzeub, jeux TV</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111113">
+<link rel="icon" href="../icone-192.png">
+<link rel="stylesheet" href="../commun/base.css">
+<style>.liste a{display:flex;align-items:center;gap:14px;width:100%;color:#fff;text-decoration:none;font-size:19px;font-weight:600}.liste img{width:52px;height:52px}#mot{text-align:center}</style>
+</head>
+<body>
+<main class="page">
+<header class="haut"><h1>Jeux sur la TV</h1></header>
+<p id="mot" role="status">Connexion à la TV…</p>
+<ul class="liste" id="jeux"></ul>
+</main>
+<script src="../reglages.js"></script>
+<script src="../compte.js"></script>
+<script src="ecrans.js"></script>
+<script>
+// Ouverte par l'appareil photo d'un téléphone : rejoint la partie de la TV, ou laisse choisir le jeu si personne ne l'a encore ouverte.
+(async () => {
+  const mot = document.getElementById("mot"), code = (new URLSearchParams(location.search).get("code") ?? "").toUpperCase();
+  const jeux = ECRANS.filter(e => e.page), aller = e => location.replace(`${e.page}?code=${code}`);
+  if (!/^[A-HJ-NP-Z2-9]{6}$/.test(code)) { mot.textContent = "Ce lien n'est pas complet. Scanne encore le carré affiché sur la TV."; return; }
+  try {
+    const { db, f } = await Compte.connecter(), d = await f.getDoc(f.doc(db, "salons", code)), v = d.exists() && d.data();
+    if (v && v.expire.toMillis() > Date.now()) { const e = ECRANS.find(e => e.jeu === v.jeu); location.replace(`${e?.page ?? `../${encodeURIComponent(v.jeu)}/`}?code=${code}`); return; }
+  } catch { mot.textContent = "Pas de connexion. Vérifie ton réseau, puis recharge la page."; return; }
+  if (jeux.length === 1) return aller(jeux[0]);
+  mot.textContent = jeux.length ? "À quoi jouez-vous ?" : "Ouvre d'abord un jeu TV depuis l'app.";
+  for (const e of jeux) { const li = document.createElement("li"), a = document.createElement("a"), i = new Image(); i.src = e.logo; i.alt = ""; a.href = `${e.page}?code=${code}`; a.append(i, e.nom); li.append(a); document.getElementById("jeux").append(li); }
+})();
+</script>
+</body>
+</html>

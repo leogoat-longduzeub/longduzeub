@@ -1,0 +1,118 @@
+/* Passe de combat et classement. Chargé aussi par les jeux : tout est préfixé. */
+[class*=" contour-"]{position:relative;overflow:visible!important}
+[class*=" contour-"]>img{display:block;width:100%;height:100%;border-radius:50%;object-fit:cover}
+[class*=" contour-"]::after{content:"";position:absolute;inset:-25%;background:var(--contour) center/contain no-repeat;pointer-events:none}
+.contour-neon{--contour:url("images/neon.svg")}
+.contour-perles{--contour:url("images/perles.svg")}
+.contour-pions{--contour:url("images/pions.svg")}
+.contour-radar{--contour:url("images/radar.svg")}
+.contour-ronces{--contour:url("images/ronces.svg")}
+.contour-oreilles{--contour:url("images/oreilles.svg")}
+.contour-lauriers{--contour:url("images/lauriers.svg")}
+.contour-flammes{--contour:url("images/flammes.svg")}
+.contour-couronne{--contour:url("images/couronne.svg")}
+.contour-fond{--contour:url("images/fond.svg")}
+.passe-avatar{display:inline-grid;flex:none;width:var(--t);height:var(--t)}
+.passe-avatar>.rond{display:grid;place-items:center;border-radius:50%;background-color:var(--teinte);color:#fff;font-weight:600;width:var(--t)!important;height:var(--t)!important;margin:0!important;font-size:calc(var(--t)*.42)!important}
+.passe-ligne{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.passe-ligne b{font-size:18px;font-weight:600}
+.passe-barre{height:12px;margin-top:8px;border-radius:6px;background:#0005;overflow:hidden}
+.passe-barre i{display:block;height:100%;border-radius:6px;background:#fff;transition:width .9s cubic-bezier(.2,.8,.2,1)}
+.passe-bilan{padding:16px;border-radius:20px;background:var(--carte);color:#fff;text-align:left}
+.passe-bilan p{margin:16px 0 8px;font-weight:600}
+.passe-gains{display:flex;gap:10px}
+.passe-gains>div{flex:1 1 0;min-width:0;display:grid;justify-items:center;gap:6px;text-align:center;font-size:14px}
+.passe-titre{margin:6px 0 16px;font-size:28px;font-weight:700;line-height:1.1}
+.passe-aide{margin:14px 0;color:var(--doux)}
+.passe-haut{padding:20px;border-radius:22px;background:var(--carte) center/cover}
+.passe-haut .passe-ligne{margin-top:22px}
+.passe-qui{display:flex;align-items:center;gap:26px;padding:8px 0 0 12px}
+.passe-qui>div{min-width:0}
+.passe-qui b{display:block;font-size:22px;font-weight:600;line-height:1.2;overflow-wrap:anywhere}
+.passe-grille{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.passe-grille .large{grid-column:1/-1}
+.passe-grille button{position:relative;display:flex;flex-direction:column;align-items:center;width:100%;height:100%;padding:12px 6px;border:0;border-radius:22px;background:var(--carte);color:#fff;font:inherit;text-align:center;cursor:pointer}
+.passe-grille .large button{flex-direction:row;gap:10px;padding:14px 18px 14px 40px;text-align:left;background:var(--actif)}
+.passe-grille .porte{box-shadow:inset 0 0 0 2px #fff}
+.passe-grille .porte small{color:#fff}
+.passe-grille .ferme .passe-apercu{opacity:.45}
+.passe-niveau{position:absolute;left:10px;top:8px;display:flex;align-items:center;gap:3px;font-weight:600;font-size:15px}
+.passe-niveau svg{width:14px;height:14px;opacity:.75}
+.passe-nom b{display:block;font-size:15px;font-weight:600;line-height:1.2}
+.passe-nom small{display:block;margin-top:2px;font-size:13px;line-height:1.2;color:var(--doux)}
+.passe-grille .large small{color:var(--doux)}
+.passe-grille .large b{font-size:19px}
+.passe-apercu{display:grid;place-items:center;width:100%;height:92px;margin:8px 0}
+.large .passe-apercu{width:110px;flex:none}
+.passe-apercu>img{height:78px;max-width:100%;filter:drop-shadow(0 4px 4px #0006)}
+.passe-apercu.fond>img{width:84px;height:52px;object-fit:cover;border-radius:10px}
+.passe-apercu.titre b{padding:8px 12px;border-radius:16px;background:linear-gradient(160deg,#f3dca4,#c79a4b);color:#2a1c06;font-size:14px;font-weight:600;line-height:1.15}
+.passe-apercu.grand{height:210px}
+.passe-apercu.grand>img{height:190px}
+.passe-apercu.grand.fond>img{width:100%;height:96px;border-radius:16px}
+.passe-apercu.grand.titre b{font-size:24px;padding:12px 20px}
+.passe-fenetre{width:min(400px,calc(100vw - 32px));max-height:calc(100dvh - 60px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));overflow:auto;padding:20px;border:0;border-radius:24px;background:var(--carte);color:#fff;font:400 16px/1.4 "Host Grotesk",system-ui,sans-serif;text-align:center}
+.passe-fenetre::backdrop{background:#000b}
+.passe-fenetre h2{margin:8px 0 2px;font-size:22px;font-weight:600;overflow-wrap:anywhere}
+.passe-fenetre h3{margin:20px 0 10px;font-size:18px;font-weight:600}
+.passe-fenetre p{margin:4px 0;color:var(--doux)}
+.passe-manque{margin-top:12px!important;color:#fff!important}
+.passe-fort,.passe-fermer{display:block;width:100%;margin-top:16px;padding:14px;border:0;border-radius:26px;background:#fff;color:#111;font:600 17px/1.2 "Host Grotesk",system-ui,sans-serif;text-align:center;text-decoration:none;cursor:pointer}
+.passe-fermer{margin-top:10px;background:var(--actif);color:#fff}
+.passe-grille button:focus-visible,.passe-fort:focus-visible,.passe-fermer:focus-visible,[class^=cl-] button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+/* Classement */
+.cl-filtres{display:flex;gap:8px;margin:0 -16px 8px;padding:0 16px 4px;overflow-x:auto;scrollbar-width:none}
+.cl-filtres::-webkit-scrollbar{display:none}
+.cl-filtres button{flex:none;min-height:44px;padding:0 16px;border:0;border-radius:22px;background:var(--carte);color:var(--doux);font:inherit;cursor:pointer}
+.cl-filtres [aria-pressed=true]{background:#fff;color:#111;font-weight:600}
+.cl-podium{list-style:none;display:grid;grid-template-columns:1fr 1.15fr 1fr;align-items:end;gap:8px;margin:0 0 18px;padding:30px 0 0}
+.cl-podium .p1{grid-column:2;grid-row:1}.cl-podium .p2{grid-column:1;grid-row:1}.cl-podium .p3{grid-column:3;grid-row:1}
+.cl-podium button{display:flex;flex-direction:column;align-items:center;width:100%;padding:0;border:0;background:none;color:#fff;font:inherit;cursor:pointer}
+.cl-podium b{max-width:100%;margin-top:18px;font-weight:600;line-height:1.2;overflow-wrap:anywhere}
+.cl-podium small{font-size:14px;color:var(--doux)}
+.cl-marche{display:flex;justify-content:center;width:100%;margin-top:10px;padding-top:0;border-radius:16px 16px 6px 6px;background:var(--carte)}
+.cl-marche svg{width:44px;margin-top:-2px}
+.p1 .cl-marche{height:112px;background:var(--actif)}.p1 .cl-marche svg{width:58px}
+.p2 .cl-marche{height:86px}.p3 .cl-marche{height:66px}
+.cl-tableau,.cl-tableau thead,.cl-tableau tbody{display:block}
+.cl-tableau tr{display:grid;grid-template-columns:30px minmax(0,1fr) 62px 54px;align-items:center;padding-right:8px}
+.cl-tableau th{padding:0 0 8px;font-size:14px;font-weight:400;color:var(--doux);text-align:center}
+.cl-tableau th:first-child{overflow:hidden;text-overflow:clip;color:transparent}
+.cl-tableau th:nth-child(2){text-align:left}
+.cl-tableau td{padding:0;text-align:center;font-variant-numeric:tabular-nums}
+.cl-tableau td:nth-child(3){font-size:20px;font-weight:700}
+.cl-tableau tbody tr{margin-bottom:8px;border-radius:22px;background:var(--carte) center/cover;text-shadow:0 1px 3px #0008}
+.cl-tableau .toi{box-shadow:inset 0 0 0 2px #fff}
+.cl-tableau td:first-child{padding-left:8px;font-weight:600}
+.cl-tableau td button{display:flex;align-items:center;gap:18px;width:100%;min-height:68px;padding:8px 4px 8px 16px;border:0;background:none;color:inherit;font:inherit;text-align:left;text-shadow:inherit;cursor:pointer}
+.cl-tableau td button>span:last-child{min-width:0}
+.cl-tableau td b{display:block;font-weight:600;line-height:1.2;overflow-wrap:anywhere}
+.cl-tableau td small{display:block;font-size:13.5px;line-height:1.25;color:var(--doux)}
+#classement h2{margin:28px 0 12px;font-size:20px;font-weight:600}
+.cl-medailles{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 10px;text-align:center}
+.cl-medailles svg{display:block;height:76px;margin:0 auto 6px}
+.cl-medailles b{display:block;font-size:15px;font-weight:600;line-height:1.2}
+.cl-medailles small{display:block;margin-top:3px;font-size:13px;line-height:1.25;color:var(--doux)}
+.cl-medailles .ferme b{color:var(--doux)}
+.cl-fiche{display:grid;justify-items:center;margin:-20px -20px 14px;padding:38px 20px 16px;background:#33335480 center/cover;text-shadow:0 1px 3px #0009}
+.cl-fiche h2{margin-top:22px}
+@media(prefers-reduced-motion:reduce){.passe-barre i{transition:none}}
+@media(max-width:359px){.cl-tableau tr{grid-template-columns:26px minmax(0,1fr) 60px}.cl-tableau tr>:nth-child(4){display:none}}
+
+/* Défis de la semaine, ouverture d'une récompense, soirées */
+.passe-semaine{margin:20px 0}.passe-semaine h2,.cl-soirees h2{margin:0;font-size:20px;font-weight:600}.passe-semaine .passe-aide{margin:4px 0 12px}
+.passe-defis{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.passe-defis li{display:flex;align-items:center;gap:12px;min-height:64px;padding:10px 16px;border-radius:20px;background:var(--carte)}
+.passe-defis div{flex:1;min-width:0}.passe-defis b{display:block;font-size:17px;font-weight:600;line-height:1.25}.passe-defis small{color:var(--doux);font-size:15px}.passe-defis span{white-space:nowrap;font-weight:600}
+.passe-defis .fait{background:#fff;color:#111}.passe-defis .fait small{color:#444}
+.passe-bilan .passe-defi{margin:12px 0 0}
+.passe-ouverture{width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:24px;border:0;background:var(--nuit);color:#fff;text-align:center;font:400 17px/1.4 "Host Grotesk",system-ui,sans-serif}
+.passe-ouverture[open]{display:grid;place-items:center}.passe-ouverture>div{width:100%;max-width:380px}
+.passe-ouverture small{font-size:18px;font-weight:600}.passe-ouverture h2{margin:0;font-size:36px;line-height:1.1;font-weight:600;letter-spacing:-.03em}.passe-ouverture p{margin:8px 0 24px;color:var(--doux)}
+.passe-ouverture .passe-apercu{height:280px;animation:passe-ouvre .9s cubic-bezier(.2,1.5,.4,1) both}.passe-ouverture h2,.passe-ouverture p{animation:passe-monte .5s .45s both}
+.passe-apercu.dessin>img{object-fit:contain}
+@keyframes passe-ouvre{from{transform:scale(.2) rotate(-25deg);opacity:0}}@keyframes passe-monte{from{transform:translateY(20px);opacity:0}}
+@media(prefers-reduced-motion:reduce){.passe-ouverture *{animation:none!important}}
+.cl-medailles .objet{position:relative;display:block;width:64px;height:76px;margin:0 auto 6px}.cl-medailles .objet svg{margin:0}.cl-medailles .objet img{position:absolute;left:14px;top:30px;width:36px;height:36px;object-fit:contain}.cl-medailles .ferme .objet img{filter:grayscale(1);opacity:.45}
+.cl-soirees{margin-top:28px}.cl-soirees ul{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}.cl-soirees li{padding:14px 16px;border-radius:20px;background:var(--carte)}.cl-soirees b{display:block;font-weight:600;font-size:17px}.cl-soirees small{display:block;color:var(--doux);font-size:15px;line-height:1.35}
+.cl-face{list-style:none;margin:0;padding:0;text-align:left}.cl-face li{padding:8px 0;color:#fff}

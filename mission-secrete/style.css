@@ -1,0 +1,73 @@
+/* Mission secrète. Les bases (marges, en-tête, .btn, .champ) viennent de ../commun/base.css. */
+:root{--teinte:#7c1c1c;--nuit:#210706;--carte:#3d1715;--actif:#692825;--doux:#e0beba;--clair:#febab3}
+main.page:has(>#scene){display:flex;flex-direction:column;min-height:100vh;min-height:100dvh;padding-bottom:0}
+#scene{flex:1;display:flex;flex-direction:column;gap:14px}
+#scene>*,#scene p,#fenetre p{margin:0}
+#scene h2,#fenetre h2,.options-salon h2{margin:0;font-size:20px;font-weight:600;line-height:1.25;overflow-wrap:anywhere}
+#scene>h2:not(:first-child),.options-salon h2:not(:first-child),#fenetre h2:not(:first-child){margin-top:14px}
+#scene ul,#scene ol:not(.etapes),#fenetre ul{list-style:none;margin:0;padding:0}
+button{touch-action:manipulation}
+small{font-size:14px;color:var(--doux)}
+.doux{color:var(--doux)}.centre{text-align:center}
+.bas{position:sticky;z-index:3;bottom:0;display:grid;gap:8px;margin-top:auto!important;padding:18px 0 max(12px,var(--bas));background:linear-gradient(#0000,var(--nuit) 18px);text-align:center;color:var(--doux)}
+.bulle{position:fixed;z-index:60;left:16px;right:16px;bottom:calc(90px + var(--bas));margin:auto;max-width:420px;padding:12px 16px;border-radius:16px;background:var(--actif);color:#fff;text-align:center}
+.av{display:block;flex:none;width:40px;height:40px}
+.av .rond{width:100%;height:100%;font-size:18px}
+.av.geant{width:112px;height:112px}.av.geant .rond{font-size:48px}
+.rangee{display:flex;flex-wrap:wrap;gap:12px;padding:6px}
+/* Accueil et attente */
+.attente{flex:1;display:grid;place-content:center;justify-items:center;gap:16px;text-align:center;color:var(--doux)}
+.attente img{width:120px}
+.puces{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.puces button{min-height:44px;padding:8px 16px;border:0;border-radius:22px;background:var(--carte);color:var(--doux);cursor:pointer}
+.puces button[aria-pressed=true]{background:var(--actif);box-shadow:inset 0 0 0 2px var(--clair);color:#fff}
+/* Partie */
+.bandeau{display:grid;grid-template-columns:1fr 1fr;border-radius:20px;background:var(--carte)}
+.bandeau div{display:grid;justify-items:center;padding:10px}
+.bandeau b{font-size:26px;font-weight:600;line-height:1.2;font-variant-numeric:tabular-nums}
+.alerte-carte{display:grid;gap:12px;padding:16px;border-radius:20px;background:var(--actif);overflow-wrap:anywhere}
+.alerte-carte.rouge{background:var(--actif)}.alerte-carte.rouge .btn{background:#fff;color:var(--actif)}
+.tete{display:flex;align-items:center;gap:12px}
+.duo{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:10px}
+.missions{display:grid;gap:10px}
+.pli{display:flex;align-items:center;gap:14px;width:100%;min-height:76px;padding:8px 16px 8px 12px;border:0;border-radius:20px;background:var(--carte);text-align:left;cursor:pointer;transition:transform .12s}
+.pli:active{transform:scale(.98)}.pli:disabled{opacity:.5}
+.pli img{flex:none;width:60px;height:60px}
+.pli span{display:grid}.pli b{font-size:18px;font-weight:600}
+.lue{display:grid;gap:10px}
+.papier{display:grid;gap:8px;width:100%;padding:18px 18px 14px;border:0;border-radius:10px;background:#f3ece0;color:#2b0d0b;text-align:left;cursor:pointer;transform-origin:top}
+.neuve .papier{animation:deplie .22s ease-out}
+.papier b{font-size:22px;font-weight:600;line-height:1.25;overflow-wrap:anywhere}
+.papier small,.papier i{color:#7c1c1c;font-style:normal;font-size:14px}.papier small{font-weight:600}
+@keyframes deplie{from{transform:scaleY(.55);opacity:.4}}
+.scores{display:grid;gap:8px}
+.scores li,.dossier summary{display:flex;align-items:center;gap:12px;min-height:60px;padding:8px 16px 8px 12px;border-radius:18px;background:var(--carte)}
+.scores div,.dossier summary div{flex:1;display:grid}.scores b,.dossier summary b{font-weight:600;overflow-wrap:anywhere}
+.scores strong,.dossier strong{font-size:22px;font-weight:600;font-variant-numeric:tabular-nums}
+.journal,.suivi ul{display:grid;gap:10px}
+.journal li,.suivi li{display:flex;justify-content:space-between;gap:12px;overflow-wrap:anywhere;color:var(--doux)}
+.journal b{color:#fff;font-weight:600}.journal em,.suivi em{flex:none;font-style:normal;font-weight:600;color:var(--clair)}
+.suivi{border-radius:18px;background:var(--carte)}
+.suivi summary{min-height:48px;padding:12px 16px;cursor:pointer}
+.suivi ul{padding:0 16px 14px!important}.suivi li div{display:grid}.suivi li b{font-weight:400;color:#fff}
+/* Fenêtre du bas */
+#fenetre{width:min(520px,100vw);max-width:none;max-height:88vh;max-height:88dvh;margin:auto auto 0;padding:0;border:0;border-radius:26px 26px 0 0;background:var(--nuit);color:#fff;overflow-y:auto;overscroll-behavior:contain}
+#fenetre::backdrop{background:color-mix(in srgb,var(--nuit) 80%,#0000)}
+.dedans{display:flex;flex-direction:column;gap:12px;padding:24px 16px 0;overflow-wrap:anywhere}
+.etapes{margin:0;padding-left:22px;display:grid;gap:8px}
+.tuiles{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tuiles button{display:flex;align-items:center;gap:10px;min-height:56px;padding:8px 10px;border:0;border-radius:18px;background:var(--carte);text-align:left;cursor:pointer}
+.tuiles button[aria-pressed=true]{background:var(--actif);box-shadow:inset 0 0 0 2px var(--clair)}
+.tuiles b{font-weight:600;line-height:1.2}
+.aveux{display:grid;gap:8px}
+.aveux button{display:grid;gap:2px;width:100%;padding:12px 16px;border:0;border-radius:16px;background:var(--carte);text-align:left;cursor:pointer}.aveux b{font-weight:400}
+/* Classement */
+.vainqueurs{display:flex;flex-wrap:wrap;justify-content:center;gap:24px;padding:18px 0 4px}
+.vainqueurs img{width:112px}.vainqueurs .rond>img{width:100%}
+#scene h2.gagne{margin-top:0;font-size:28px;font-weight:700;text-align:center}
+#bilan:empty{display:none}
+.dossier summary{list-style:none;cursor:pointer}.dossier summary::-webkit-details-marker{display:none}
+.dossier ul{display:grid;gap:12px;padding:12px 16px 6px!important}
+.dossier li{display:grid;padding-left:12px;border-left:3px solid var(--actif)}.dossier li b{font-weight:400}
+.dossier li.reussie{border-color:#5fd38a}.dossier li.grillee{border-color:#ff6b78}.dossier li.refusee{border-color:#ff9d5c}
+@media(prefers-reduced-motion:reduce){.neuve .papier{animation:none}}

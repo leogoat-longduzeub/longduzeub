@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Longduzeub</title>
+<meta name="claude:search" content="App de jeux entre amis, à ajouter à l'écran d'accueil du téléphone. Un menu où chaque jeu remplit l'écran avec son objet en 3D, une grille de tous les jeux, un classement, un passe de saison et un profil avec photo, pseudo, statistiques et groupe. Launcher, hub de mini-jeux.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#7d1c3a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Longduzeub">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="icone-180.png">
+<link rel="icon" href="icone-192.png">
+<link rel="manifest" href="manifest.json">
+<link rel="preload" href="commun/host-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="commun/base.css">
+<link rel="stylesheet" href="classement/cosmetiques.css">
+<link rel="stylesheet" href="commun/studio.css">
+<style>
+html{min-height:calc(100% + env(safe-area-inset-top,0px));scroll-padding-bottom:var(--barre)} /* la barre touche bien le bas de l'écran une fois l'app installée */
+:root{--barre:calc(60px + max(var(--bas),6px))}
+main{width:100%;margin:0 auto;padding:calc(16px + var(--haut)) max(16px,env(safe-area-inset-right,0px)) calc(16px + var(--barre)) max(16px,env(safe-area-inset-left,0px))}
+.cache{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+/* Menu : un jeu par écran, on glisse de l'un à l'autre */
+#menu{position:fixed;inset:0;max-width:none;padding:0;overflow:hidden;background:#0b0b0d}
+#pages{position:absolute;inset:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;outline:0;touch-action:pan-x}
+#pages::-webkit-scrollbar,#puces::-webkit-scrollbar{display:none}
+.jeu{position:relative;flex:0 0 100%;height:100%;overflow:hidden;scroll-snap-align:start;scroll-snap-stop:always;background:var(--c);touch-action:pan-x}
+.jeu img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 28%;will-change:transform;pointer-events:none}
+.jeu img.logo{inset:14% 18% auto;width:64%;height:34%;object-fit:contain}
+.jeu::after{content:"";position:absolute;inset:45% 0 0;background:linear-gradient(transparent,rgb(0 0 0/.62));pointer-events:none}
+.texte{position:absolute;z-index:1;left:24px;right:24px;bottom:calc(196px + max(var(--bas),16px))}
+.texte h2{margin:0;font-weight:600;font-size:clamp(38px,11.4vw,50px);line-height:1;letter-spacing:-.035em;text-wrap:balance}
+.texte p{margin:12px 0 0;max-width:19em;font-size:18px;line-height:1.35;text-wrap:pretty}
+.texte small{display:block;margin-top:10px;font-size:15px;color:#fffc}
+#entete{position:absolute;z-index:3;inset:0 0 auto;display:flex;align-items:center;padding:calc(10px + var(--haut)) 12px 0 24px}
+#entete h1{flex:1;margin:0;font-weight:600;font-size:20px;letter-spacing:-.03em}
+.pastille{min-height:44px;margin-right:4px;padding:0 18px;border:0;border-radius:22px;background:#0000003d;color:#fff;font:600 16px/1 inherit;font-family:inherit;letter-spacing:-.01em;cursor:pointer}
+.pastille:active{background:#0006}
+.icone{display:grid;place-items:center;width:48px;height:48px;padding:0;border:0;border-radius:50%;background:none;color:#fff;cursor:pointer}
+.icone:active{background:#fff2}
+#socle{position:absolute;z-index:2;inset:auto 0 0;padding-bottom:max(var(--bas),16px)}
+#jouer{width:calc(100% - 48px);min-height:58px;margin:0 24px 22px;border-radius:29px;font-size:18px}
+#jouer:not([href]){opacity:.5}
+#puces{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;padding:4px calc(50% - 26px)}
+.puce{flex:none;position:relative;width:52px;height:52px;padding:0;border:0;border-radius:16px;overflow:hidden;background:var(--c);opacity:.62;transform:scale(.86);transition:transform .35s var(--ease),opacity .25s;cursor:pointer;touch-action:pan-x}
+.puce img,.tuile img{position:absolute;left:0;top:0;width:100%;height:auto;transform-origin:50% 0;pointer-events:none}
+.puce img{transform:scale(1.06) translateY(-9%)}
+.puce[aria-current=true]{opacity:1;transform:none}
+.puce[aria-current=true]::after{content:"";position:absolute;inset:0;border-radius:16px;box-shadow:inset 0 0 0 2px #fff}
+/* Tous les jeux */
+#tous{position:absolute;z-index:6;inset:0;overflow-y:auto;padding:calc(10px + var(--haut)) max(16px,env(safe-area-inset-right,0px)) calc(24px + var(--bas)) max(16px,env(safe-area-inset-left,0px));background:#0b0b0d;opacity:0;visibility:hidden;transform:scale(.97);transition:opacity .3s,transform .45s var(--ease),visibility 0s .45s}
+#tous.vu{opacity:1;visibility:visible;transform:none;transition:opacity .3s,transform .45s var(--ease)}
+#tous header{display:flex;align-items:center;margin:0 -4px 12px 8px}
+#tous h2{flex:1;margin:0;font-weight:600;font-size:30px;letter-spacing:-.03em}
+.filtres{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.filtres>*{display:flex;align-items:center;min-height:46px;border:0;border-radius:23px;background:#1f1f25;color:#fff;font:500 16px/1 inherit;font-family:inherit}
+.filtres>button{padding:0 18px;cursor:pointer}.filtres [aria-pressed=true]{background:#fff;color:#111;font-weight:600}
+.filtres div button{width:46px;height:46px;border:0;border-radius:50%;background:none;color:#fff;font-size:24px;line-height:1;cursor:pointer}.filtres div button:disabled{opacity:.3}.filtres output{min-width:5.4em;text-align:center}
+#aucun{margin:24px 8px;color:var(--doux);font-size:17px}
+#liste{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.tuile{position:relative;display:block;width:100%;aspect-ratio:1/1.26;padding:0;border:0;border-radius:26px;overflow:hidden;background:var(--c);color:#fff;text-align:left;text-decoration:none;cursor:pointer;transition:transform .2s var(--ease)}
+.tuile:active{transform:scale(.97)}
+.tuile img{transform:translateY(-6%)}
+.tuile img.logo,.puce img.logo{left:18%;top:14%;width:64%;transform:none}
+.tuile::after{content:"";position:absolute;inset:55% 0 0;background:linear-gradient(transparent,rgb(0 0 0/.55))}
+.tuile b small{display:block;margin-top:5px;font-weight:400;font-size:14px;letter-spacing:0;color:#fffc}
+.tuile.tire{animation:tire .5s var(--ease)}@keyframes tire{50%{transform:scale(1.08)}}
+.tuile b{position:absolute;z-index:1;left:16px;right:12px;bottom:14px;font-weight:600;font-size:18px;line-height:1.1;letter-spacing:-.02em}
+@media(max-height:720px){.jeu::after{inset:30% 0 0}.texte{bottom:calc(180px + max(var(--bas),16px))}.texte h2{font-size:36px}.texte small{display:none}#jouer{margin-bottom:14px}}
+/* Tablette, ordinateur, téléphone couché : tous les jeux d'un coup */
+@media(min-width:700px),(orientation:landscape){#pages,#socle{display:none}#tous{opacity:1;visibility:visible;transform:none;padding-top:calc(72px + var(--haut));transition:none}#tous header,#b-tous{display:none}#entete{background:linear-gradient(#0b0b0d 70%,transparent);z-index:7}#liste{max-width:1100px;margin:0 auto;grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}}
+/* Onglets */
+nav{position:fixed;z-index:5;left:0;right:0;bottom:0;display:flex;justify-content:center;height:var(--barre);padding:0 max(6px,env(safe-area-inset-right,0px)) max(var(--bas),6px) max(6px,env(safe-area-inset-left,0px));background:#17171b;box-shadow:0 -1px 0 #ffffff14}
+body[data-onglet=menu] nav{display:none}
+nav a{flex:1 1 0;max-width:140px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--doux);font-size:13px;line-height:1.2;text-decoration:none}
+nav a[aria-current]{color:#fff;font-weight:600}
+nav i{display:grid;place-items:center;width:50px;height:28px;border-radius:14px}nav svg{display:block;width:22px;height:22px}
+nav a[aria-current] i{background:#fff;color:#111}
+nav a:focus-visible{outline-offset:-3px}
+/* Rejoindre une partie */
+.feuille{width:100%;max-width:560px;max-height:none;margin:auto auto 0;padding:0;border:0;background:none;color:#fff;overflow:visible}.feuille::backdrop{background:#000a}
+.feuille[open]>div{animation:monte .4s var(--ease)}@keyframes monte{from{transform:translateY(100%)}}
+#qui-liste .btn{width:auto;min-height:44px;font-size:16px;background:#fff;color:#111}#qui-liste li{background:#2c2c34}#qui-liste li>div{flex:1;overflow-wrap:anywhere}#qui-liste small{display:block;color:var(--doux);font-size:15px}
+.feuille>div{display:grid;gap:12px;max-height:92dvh;overflow:auto;padding:26px 20px calc(12px + var(--bas));border-radius:32px 32px 0 0;background:#1b1b20}
+.feuille h2{margin:0 4px;font-weight:600;font-size:30px;line-height:1.1;letter-spacing:-.03em}.feuille p{margin:0 4px;color:var(--doux)}#rj-mot:empty{display:none}#rejoindre #rj-mot{color:#fff}
+#rj-form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px}#rj-form .btn{width:auto;padding:0 24px}#rj-code{height:58px;border-radius:26px;background:#2c2c34;font-size:22px;font-weight:600;letter-spacing:.14em;text-transform:uppercase}
+#rejoindre .btn:not(.fort,.lien){background:#2c2c34}#rj-reprises{display:grid;gap:10px}#rj-reprises:empty{display:none}
+#rj-vue{position:relative;aspect-ratio:1;max-height:50dvh;justify-self:center;width:100%;border-radius:26px;overflow:hidden;background:#000}#rj-vue video{width:100%;height:100%;object-fit:cover}#rj-vue::after{content:"";position:absolute;inset:16%;border-radius:22px;box-shadow:0 0 0 3px #fff,0 0 0 999px #0006}
+/* Un jeu ouvert par-dessus le menu (commun/cadre.js) */
+.cadre{position:fixed;z-index:60;left:0;top:0;width:100%;height:100%;border:0;opacity:0;transition:opacity .16s;background:var(--nuit)}
+.en-cadre{overflow:hidden}.en-cadre>main,.en-cadre>nav{opacity:0;pointer-events:none;transition:opacity .16s}.cadre-pret>main,.cadre-pret>nav{visibility:hidden}
+/* Profil */
+#profil{max-width:520px}
+#profil section{margin-top:28px}
+#profil h2{margin:0 0 12px;font-size:20px;line-height:1.2;font-weight:600}
+#profil p{margin:0;color:var(--doux);font-size:15px}
+.identite{display:grid;gap:14px;padding:22px 16px 16px;border-radius:24px;background:var(--carte)}
+#photo{justify-self:center;margin:14px 0 24px}#photo .rond{width:120px;height:120px;font-size:52px}
+.deux{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.identite .btn,.identite .champ{min-height:48px;height:auto;font-size:16px;background-color:var(--actif);padding:8px 12px}.identite .btn.fort{background:#fff}
+.identite .champ{padding:0 16px}
+.identite .btn.lien{background:none;min-height:36px;margin:-6px 0}
+.btn input[type=file]{position:absolute;width:1px;height:1px;opacity:0}.btn:focus-within{outline:3px solid #fff;outline-offset:2px}
+#profil label.titre{display:block;margin:0 0 -8px;color:var(--doux);font-size:15px}
+#profil form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px}#profil form .btn{width:auto}
+#profil #mot{color:#fff;text-align:center;font-size:16px}#mot:empty{display:none}
+.chiffres{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:10px;text-align:center}
+.chiffres div{padding:14px 4px;border-radius:18px;background:var(--carte)}
+.chiffres b{display:block;font-size:28px;line-height:1.1;font-weight:700}.chiffres span{color:var(--doux);font-size:15px}
+#profil .liste div{flex:1;overflow-wrap:anywhere}#profil .liste small{display:block;color:var(--doux);font-size:15px}#profil .liste li>b{white-space:nowrap;font-weight:600}
+#dehors,#secours-non{display:grid;gap:14px}#profil #secours-mot{margin-top:12px;color:#fff;text-align:center}#secours-mot:empty{display:none}#effacer{margin-top:8px}
+.code{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px;padding:10px 10px 10px 16px;border-radius:18px;background:var(--carte)}
+.code small{color:var(--doux);font-size:15px}.code b{display:block;font-size:20px;letter-spacing:.06em;-webkit-user-select:all;user-select:all}.code .btn{width:auto;min-height:44px;font-size:16px;background:var(--actif)}
+#son,#plante{margin-top:10px}
+.pr-couleurs{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin:12px 0 24px}.pr-couleurs button{aspect-ratio:1;padding:0;border:0;border-radius:50%;cursor:pointer}.pr-couleurs [aria-pressed=true]{box-shadow:0 0 0 3px #0f0f12,0 0 0 6px #fff}
+.pr-sons{display:flex;gap:8px;margin:12px -16px 0;padding:0 16px;overflow-x:auto;scrollbar-width:none}.pr-sons::-webkit-scrollbar{display:none}.pr-sons button{flex:none;min-height:46px;padding:0 18px;border:0;border-radius:23px;background:var(--carte);color:#fff;font:500 16px/1 inherit;font-family:inherit;cursor:pointer}.pr-sons [aria-pressed=true]{background:#fff;color:#111;font-weight:600}
+#moi-plus h2+p{margin-top:-8px}
+.pr-dessins{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.pr-dessins button{position:relative;width:100%;aspect-ratio:1;padding:12%;border:0;border-radius:24px;cursor:pointer}.pr-dessins img{display:block;width:100%;height:100%;object-fit:contain}.pr-dessins .ferme{background:#2c2c34!important}.pr-dessins .ferme img{filter:grayscale(1);opacity:.35}.pr-dessins small{position:absolute;inset:auto 0 8px;color:#fff;font-size:14px;font-weight:600;text-align:center}
+.pr-choix{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:58px;margin-top:8px;padding:8px 16px;border:0;border-radius:20px;background:var(--carte);color:#fff;font:500 17px/1.2 inherit;font-family:inherit;text-align:left;cursor:pointer}.pr-choix i{position:relative;flex:none;width:52px;height:32px;border-radius:16px;background:#0f0f12}.pr-choix i::after{content:"";position:absolute;left:4px;top:4px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .15s}.pr-choix[aria-checked=true] i{background:#fff}.pr-choix[aria-checked=true] i::after{background:#1f1f25;transform:translateX(20px)}
+.pr-panne{height:180px;padding:14px 16px;font-size:14px}.pr-neuf{list-style:none;margin:0 4px;padding:0;display:grid;gap:16px}.pr-neuf b{display:block;font-size:18px;font-weight:600}.pr-neuf span{color:var(--doux)}
+#plus:empty{display:none}#installer{margin-top:20px!important;text-align:center}
+@media(max-width:350px){.identite .btn,#profil form .btn{font-size:15px;padding:8px}}
+@media(prefers-reduced-motion:reduce){.puce,.tuile,#tous,#tous.vu{transition:none}.tuile.tire,.feuille[open]>div{animation:none}}
+</style>
+</head>
+<body>
+<main id="menu">
+<div id="entete"><h1>Longduzeub</h1>
+<button class="pastille" id="b-rejoindre" type="button">Rejoindre</button>
+<button class="icone" id="b-tous" type="button" aria-label="Voir tous les jeux"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="3.500" y="3.500" width="7.200" height="7.200" rx="2.200"/><rect x="13.300" y="3.500" width="7.200" height="7.200" rx="2.200"/><rect x="3.500" y="13.300" width="7.200" height="7.200" rx="2.200"/><rect x="13.300" y="13.300" width="7.200" height="7.200" rx="2.200"/></svg></button>
+<button class="icone" id="b-profil" type="button" aria-label="Profil, classement et passe"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="8" r="4.400"/><path d="M3.800 20.500c.6-4.600 4-6.700 8.200-6.700s7.600 2.100 8.200 6.700z"/></svg></button></div>
+<div id="pages" tabindex="0" aria-label="Les jeux, à faire glisser"></div>
+<div id="socle"><a class="btn fort" id="jouer">Jouer</a><div id="puces"></div></div>
+<section id="tous" aria-label="Tous les jeux"><header><h2>Tous les jeux</h2><button class="icone" id="f-tous" type="button" aria-label="Fermer"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header>
+<div class="filtres"><div role="group" aria-label="Nombre de joueurs"><button id="n-moins" type="button" aria-label="Un joueur de moins">−</button><output id="n-joueurs"></output><button id="n-plus" type="button" aria-label="Un joueur de plus">+</button></div><button id="sans-tv" type="button" aria-pressed="false">Sans TV</button><button id="un-seul" type="button" aria-pressed="false">Un seul téléphone</button><button id="hasard" type="button">Au hasard</button></div>
+<ul id="liste"></ul><p id="aucun" hidden>Aucun jeu pour ce nombre de joueurs. Change le nombre ou enlève un filtre.</p></section>
+</main>
+<dialog class="feuille" id="rejoindre" aria-label="Rejoindre une partie"><div>
+<h2>Rejoindre</h2><p>Le jeu s'ouvre tout seul.</p>
+<form id="rj-form"><input class="champ" id="rj-code" maxlength="7" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="K7PRZM" aria-label="Code de la partie ou de la TV" enterkeyhint="go"><button class="btn fort">Entrer</button></form>
+<p id="rj-mot" role="status"></p><button class="btn" id="rj-tv" type="button" hidden>Ce code est affiché sur la TV</button>
+<div id="rj-vue" hidden><video id="rj-video" muted playsinline></video></div>
+<button class="btn" id="rj-scan" type="button">Scanner le carré</button><div id="rj-reprises"></div>
+<button class="btn lien" id="rj-fermer" type="button">Fermer</button>
+</div></dialog>
+<dialog class="feuille" id="qui" aria-label="Qui es-tu ?"><div><h2>Qui es-tu ?</h2><p>Choisis ton compte. Il reviendra sur ce téléphone avec sa photo, ses statistiques et son passe.</p><ul class="liste" id="qui-liste"></ul><button class="btn lien" id="qui-fermer" type="button">Annuler</button></div></dialog>
+<main id="profil" hidden><h1 class="cache">Profil</h1>
+<div class="identite">
+<div id="photo"></div>
+<div class="deux">
+<label class="btn fort">Prendre une photo<input id="camera" type="file" accept="image/*" capture="user"></label>
+<label class="btn">Choisir une image<input id="galerie" type="file" accept="image/*"></label>
+</div>
+<button class="btn" id="dessins" type="button">Choisir un dessin</button>
+<button class="btn lien" id="sans" type="button">Retirer la photo</button>
+<label class="titre" for="pseudo">Ton pseudo</label>
+<form id="fpseudo"><input class="champ" id="pseudo" maxlength="16" autocomplete="nickname" enterkeyhint="done" required><button class="btn fort">Enregistrer</button></form>
+<p id="mot" role="status"></p>
+</div>
+<section id="moi-plus"></section>
+<section id="plus"></section>
+<section>
+<h2>Mes statistiques</h2>
+<div class="chiffres"><div><b id="p"></b><span>Parties</span></div><div><b id="v"></b><span>Victoires</span></div><div><b id="t"></b><span>Réussite</span></div></div>
+<ul class="liste" id="jeux"></ul>
+</section>
+<section id="groupe" hidden>
+<h2>Le groupe</h2>
+<div id="dehors">
+<p>Crée le groupe une seule fois, puis envoie son code à tes amis. Avec ce code, ils voient ta photo, ton pseudo et tes statistiques.</p>
+<button class="btn fort" id="creer" type="button">Créer le groupe</button>
+<label class="titre" for="code">Ou entre le code reçu</label>
+<form id="fcode"><input class="champ" id="code" maxlength="14" autocomplete="off" autocapitalize="characters" spellcheck="false" required><button class="btn">Rejoindre</button></form>
+</div>
+<div id="dedans">
+<ul class="liste" id="amis"></ul>
+<div class="code"><span><small>Code du groupe</small><b id="lecode"></b></span><button class="btn" id="copier" type="button">Copier</button></div>
+<button class="btn lien" id="quitter" type="button">Quitter le groupe</button>
+</div>
+</section>
+<section id="garder" hidden>
+<h2>Garder mon compte</h2>
+<div id="secours-non">
+<p id="secours-texte">Ton compte est sur ce téléphone. Avec un code de secours, tu le retrouves sur un autre, avec tes victoires et ton passe.</p>
+<button class="btn fort" id="secours-creer" type="button">Créer mon code de secours</button>
+<label class="titre" for="secours-code">Retrouver un compte, avec son code de secours ou le code du groupe</label>
+<form id="fsecours"><input class="champ" id="secours-code" maxlength="14" autocomplete="off" autocapitalize="characters" spellcheck="false" required><button class="btn">Retrouver</button></form>
+</div>
+<div id="secours-oui"><p>Garde ce code pour toi, par exemple dans tes notes. Il rend ton compte sur un nouveau téléphone.</p>
+<div class="code"><span><small>Code de secours</small><b id="lesecours"></b></span><button class="btn" id="secours-copier" type="button">Copier</button></div></div>
+<p id="secours-mot" role="status"></p>
+</section>
+<section id="confort"></section>
+<button class="btn" id="son" type="button">Musique et bruitages</button>
+<button class="btn" id="plante" type="button">Ça a planté</button>
+<button class="btn lien" id="effacer" type="button">Effacer toutes mes données</button>
+<p id="installer" hidden>Pour garder ton compte, installe d'abord l'app : bouton Partager, puis « Sur l'écran d'accueil ».</p>
+</main>
+<nav id="barre" aria-label="Onglets"></nav>
+<script src="jeux.js"></script>
+<script src="commun/sons.js"></script>
+<script src="reglages.js"></script>
+<script src="compte.js"></script>
+<script>
+// Onglets : Onglets.ajouter({id, nom, icone, afficher(el)}) crée un écran entre Menu et Profil. Onglets.profil(fn) remplit un bloc du profil.
+const Onglets=(()=>{
+  const $=i=>document.getElementById(i),tous=[],blocs=[];let actuel=null;
+  function ouvrir(){
+    const o=tous.find(t=>'#'+t.id===location.hash)??tous[0],change=actuel!==o;actuel=o;
+    for(const t of tous){const la=t===o;t.el.hidden=!la;la?t.lien.setAttribute('aria-current','page'):t.lien.removeAttribute('aria-current')}
+    document.body.dataset.onglet=o.id;
+    if(change)scrollTo(0,0);
+    try{o.afficher?.(o.el)}catch(e){console.error(e)}
+  }
+  function ajouter({id,nom,icone,afficher,el}){
+    if(!el){el=$(id)??document.createElement('main');el.id=id;el.hidden=true;$('profil').before(el)}
+    const lien=document.createElement('a'),i=document.createElement('i');lien.href='#'+id;i.innerHTML=icone;lien.append(i,nom);
+    lien.onclick=e=>{e.preventDefault();history.replaceState(null,'','#'+id);ouvrir()};
+    const t={id,el,lien,afficher},p=tous.findIndex(x=>x.id==='profil');
+    if(p<0){tous.push(t);$('barre').append(lien)}else{tous.splice(p,0,t);tous[p+1].lien.before(lien)}
+  }
+  addEventListener('hashchange',ouvrir);
+  return{ajouter,ouvrir,profil:f=>blocs.push(f),blocs:()=>blocs.forEach(f=>{try{f($('plus'))}catch(e){console.error(e)}})};
+})();
+// Menu
+{
+const $=i=>document.getElementById(i),pages=$('pages'),puces=$('puces'),tous=$('tous'),jouer=$('jouer');
+const calme=matchMedia('(prefers-reduced-motion:reduce)'),large=matchMedia('(min-width:700px),(orientation:landscape)'),couleur=document.querySelector('meta[name=theme-color]');
+addEventListener('contextmenu',e=>{if(matchMedia('(pointer:coarse)').matches&&!e.target.closest?.('input,textarea,#lecode,#lesecours'))e.preventDefault()});
+const faire=(nom,classe,...dedans)=>{const e=document.createElement(nom);e.className=classe;if(nom==='button')e.type='button';e.append(...dedans);return e};
+const image=(j,tard)=>{const i=faire('img',j.photo?'':'logo');i.alt='';i.draggable=false;if(tard)i.loading='lazy';i.src=j.photo||j.image;return i};
+const teindre=(e,j)=>{e.style.setProperty('--c',j.teinte||'#3a3a42');return e};
+// La musique du jeu part avec ce toucher, puis le jeu s'ouvre dans un cadre par-dessus le menu.
+function lancer(e,j){
+  if(!j.page||e.metaKey||e.ctrlKey||e.shiftKey||e.button)return;
+  Sons.entrer(j.page);if(self===top){e.preventDefault();Cadre.ouvrir(j.page)}
+}
+JEUX.forEach((j,i)=>{
+  pages.append(teindre(faire('article','jeu',image(j,i>1),faire('div','texte',faire('h2','',j.nom),faire('p','',j.phrase||''),faire('small','',j.page?(j.joueurs||'')+(j.seul?', même sans réseau':''):'À venir'))),j));
+  const p=teindre(faire('button','puce',image(j)),j);p.setAttribute('aria-label',j.nom);p.onclick=()=>aller(i);puces.append(p);
+  const t=teindre(faire(j.page?'a':'button','tuile',image(j),faire('b','',j.nom,faire('small','',j.page?`${j.min} à ${j.max}${j.tv?', avec TV':''}`:'À venir'))),j);if(j.page)t.href=j.page;
+  t.onclick=e=>{if(large.matches)return lancer(e,j);if(e.metaKey||e.ctrlKey||e.shiftKey)return;e.preventDefault();aller(i,false);voirTous(false)};
+  $('liste').append(faire('li','',t));
+});
+// Filtres : combien on est, avec ou sans TV. « Au hasard » tire parmi ce qui reste affiché.
+let combien=0,sansTV=false,seul=false;
+function filtrer(){
+  $('n-joueurs').textContent=combien?`On est ${combien}`:'On est…';$('n-moins').disabled=!combien;$('n-plus').disabled=combien>29;$('sans-tv').setAttribute('aria-pressed',sansTV);$('un-seul').setAttribute('aria-pressed',seul);
+  const l=[...$('liste').children];JEUX.forEach((j,i)=>{l[i].hidden=!!combien&&(combien<j.min||combien>j.max)||sansTV&&!!j.tv||seul&&!j.seul});
+  const reste=l.filter(x=>!x.hidden).length;$('aucun').hidden=!!reste;$('hasard').disabled=!reste;
+}
+$('n-moins').onclick=()=>{combien=combien<2?0:combien-1;filtrer()};$('n-plus').onclick=()=>{combien=combien?combien+1:4;filtrer()};
+$('sans-tv').onclick=()=>{sansTV=!sansTV;filtrer()};
+$('un-seul').onclick=()=>{seul=!seul;filtrer()};
+$('hasard').onclick=async()=>{
+  const l=[...$('liste').children].filter(x=>!x.hidden&&x.firstChild.href);if(!l.length)return;$('hasard').disabled=true;let x;
+  for(let k=calme.matches?5:0;k<6;k++){x=l[Math.floor(Math.random()*l.length)];const t=x.firstChild;x.scrollIntoView({block:'center',behavior:calme.matches?'auto':'smooth'});t.classList.remove('tire');void t.offsetWidth;t.classList.add('tire');Sons.jouer('clic');await new Promise(f=>setTimeout(f,230+k*70))}
+  $('hasard').disabled=false;Sons.jouer('niveau');if(!large.matches){aller([...$('liste').children].indexOf(x),false);voirTous(false)}
+};
+filtrer();
+let ici=-1,prevu=0,depart=0;try{depart=Math.min(JEUX.length-1,+sessionStorage.menu||0)}catch{} // en revenant d'un jeu, on retrouve son écran
+const vues=[...pages.children],points=[...puces.children];
+function suivre(){
+  prevu=0;const w=pages.clientWidth;if(!w)return;const x=pages.scrollLeft/w,n=Math.max(0,Math.min(JEUX.length-1,Math.round(x)));
+  vues.forEach((v,i)=>{const d=x-i;if(Math.abs(d)>1.2)return;
+    v.firstChild.style.transform=calme.matches||!d?'':`translate3d(${d*w*.42}px,0,0) scale(${1+Math.abs(d)*.08})`;
+    v.lastChild.style.transform=calme.matches||!d?'':`translate3d(${-d*w*.22}px,0,0)`});
+  if(n===ici)return;ici=n;const j=JEUX[n];try{sessionStorage.menu=n}catch{}
+  points.forEach((p,i)=>p.setAttribute('aria-current',i===n));
+  if(j.page)jouer.href=j.page;else jouer.removeAttribute('href');jouer.textContent=j.page?'Jouer':'À venir';if(j.teinte)couleur.content=j.teinte;
+  puces.scrollTo({left:points[n].offsetLeft-puces.clientWidth/2+26,behavior:calme.matches?'auto':'smooth'});
+}
+pages.addEventListener('scroll',()=>{prevu||=requestAnimationFrame(suivre)},{passive:true});
+new ResizeObserver(()=>{if(pages.clientWidth){pages.scrollLeft=(ici<0?depart:ici)*pages.clientWidth;suivre()}}).observe(pages);
+function aller(i,doux=true){pages.scrollTo({left:i*pages.clientWidth,behavior:doux&&!calme.matches&&Math.abs(i-ici)<3?'smooth':'instant'})}
+function voirTous(v){tous.classList.toggle('vu',v)}
+jouer.onclick=e=>lancer(e,JEUX[ici]);
+$('b-tous').onclick=()=>voirTous(true);$('f-tous').onclick=()=>voirTous(false);
+$('b-profil').onclick=()=>{location.hash='profil'};
+addEventListener('keydown',e=>{
+  if($('rejoindre').open)return;
+  if(document.body.dataset.onglet!=='menu'||document.body.classList.contains('en-cadre'))return;
+  if(e.key==='Escape')voirTous(false);
+  else if(!large.matches&&!tous.classList.contains('vu')&&/^Arrow(Left|Right)$/.test(e.key)){e.preventDefault();aller(Math.max(0,Math.min(JEUX.length-1,ici+(e.key==='ArrowRight'?1:-1))))}
+});
+}
+// Profil
+{
+const $=id=>document.getElementById(id);
+const dire=t=>{$('mot').textContent=t;if(t)$('mot').scrollIntoView({block:'nearest'})};
+const pl=(n,m)=>`${n} ${m}${n>1?'s':''}`;
+function ligne(avatar,nom,detail,droite){
+  const li=document.createElement('li'),d=document.createElement('div'),s=document.createElement('small'),b=document.createElement('b');
+  d.append(nom);s.textContent=detail;d.append(s);b.textContent=droite;
+  if(avatar)li.append(avatar);li.append(d,b);return li;
+}
+function dessiner(){
+  const m=Compte.moi(),t=Compte.total(m);
+  $('photo').replaceChildren(Compte.avatar(m));
+  $('sans').hidden=!m.photo;
+  $('p').textContent=t.p;$('v').textContent=t.v;$('t').textContent=t.taux===null?'–':t.taux+' %';
+  const l=Compte.parJeu(m).map(([jeu,s])=>ligne(null,jeu,pl(s.p,'partie'),pl(s.v,'victoire')));
+  if(!l.length){const p=document.createElement('p');p.textContent="Tes victoires s'afficheront ici, jeu par jeu, dès ta première partie.";l.push(p)}
+  $('jeux').replaceChildren(...l);
+  $('groupe').hidden=$('garder').hidden=!Compte.partage;$('secours-oui').hidden=!Compte.secours();$('secours-non').hidden=!!Compte.secours();$('lesecours').textContent=Compte.secours().replace(/(.{5})/,'$1-');
+  $('dehors').hidden=!!Compte.groupe();$('dedans').hidden=!Compte.groupe();
+  $('lecode').textContent=Compte.groupe().replace(/(.{5})/,'$1-');
+}
+async function amis(){
+  if(!Compte.partage||!Compte.groupe())return;
+  try{
+    const l=(await Compte.joueurs()).map(j=>({j,t:Compte.total(j)})).sort((a,b)=>b.t.v-a.t.v||b.t.p-a.t.p);
+    $('amis').replaceChildren(...l.map(({j,t})=>ligne(Compte.avatar(j),j.pseudo+(j.toi?' (toi)':''),pl(t.p,'partie')+(t.taux===null?'':`, ${t.taux} % gagnées`),pl(t.v,'victoire'))));
+  }catch{const p=document.createElement('p');p.textContent="Impossible de charger tes amis. Vérifie ta connexion, puis rouvre cette page.";$('amis').replaceChildren(p)}
+}
+async function faire(action,bravo){
+  dire('');
+  try{await action();dessiner();dire(bravo)}
+  catch(e){dessiner();dire(e.code||!/[.]$/.test(e.message)?"Gardé sur ce téléphone, mais pas envoyé au groupe. Vérifie ta connexion.":e.message)}
+  amis();
+}
+for(const id of ['camera','galerie'])$(id).onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)faire(async()=>{const photo=await Compte.reduire(f);Compte.changerStyle({dessin:''});return Compte.modifier({photo})},'Photo enregistrée.')};
+$('sans').onclick=()=>faire(()=>Compte.modifier({photo:''}),'Photo retirée.');
+$('fpseudo').onsubmit=e=>{e.preventDefault();const p=$('pseudo').value.trim();if(p)faire(()=>Compte.modifier({pseudo:p}),'Pseudo enregistré.')};
+const avecPseudo=f=>async()=>{if(!Compte.moi().pseudo)throw new Error("Enregistre d'abord ton pseudo.");try{await f()}catch(e){throw e.code?new Error("Pas de connexion au groupe. Réessaie dans un instant."):e}};
+$('creer').onclick=()=>faire(avecPseudo(Compte.creer),'Groupe créé. Envoie le code à tes amis.');
+$('fcode').onsubmit=e=>{e.preventDefault();faire(avecPseudo(()=>Compte.rejoindre($('code').value)),'Tu as rejoint le groupe.')};
+$('copier').onclick=()=>navigator.clipboard.writeText($('lecode').textContent).then(()=>dire('Code copié.'),()=>dire('Appuie longtemps sur le code pour le copier.'));
+let sur=false;
+$('quitter').onclick=()=>{
+  if(!sur){sur=true;$('quitter').textContent='Confirmer : quitter et effacer mes données du groupe';return}
+  sur=false;$('quitter').textContent='Quitter le groupe';faire(avecPseudo(Compte.quitter),'Tu as quitté le groupe.');
+};
+// Code de secours du compte
+const direSecours=t=>{$('secours-mot').textContent=t};
+async function secours(action,bravo){direSecours('Un instant…');try{if(await action()===false)return direSecours('');dessiner();$('pseudo').value=Compte.moi().pseudo;amis();Onglets.blocs();direSecours(bravo)}catch(e){direSecours(e.code||!/[.»]$/.test(e.message)?'Pas de connexion. Vérifie ton réseau, puis réessaie.':e.message)}}
+$('secours-creer').onclick=()=>secours(Compte.creerSecours,'Code créé. Note-le tout de suite.');
+let ecrase=false;
+// Avec le code du groupe, il faut dire lequel des joueurs on est.
+const quiEsTu=l=>new Promise(ok=>{
+  if(!l.length)return ok(null);
+  const ul=$('qui-liste'),d=$('qui');d.onclose=()=>ok(null);$('qui-fermer').onclick=()=>d.close();
+  ul.replaceChildren(...l.map(j=>{const li=ligne(Compte.avatar(j),j.pseudo,pl(Compte.total(j).p,'partie'),''),b=document.createElement('button');b.type='button';b.className='btn';b.textContent="C'est moi";b.onclick=()=>{ok(j);d.close()};li.lastChild.replaceWith(b);return li}));
+  d.showModal();
+});
+$('fsecours').onsubmit=e=>{e.preventDefault();
+  if(Compte.total(Compte.moi()).p&&!ecrase){ecrase=true;direSecours("Les parties déjà comptées sur ce téléphone seront remplacées. Touche encore « Retrouver » pour confirmer.");return}
+  ecrase=false;secours(()=>Compte.retrouver($('secours-code').value,quiEsTu),'Te revoilà ! Ton compte est de retour.')};
+$('secours-copier').onclick=()=>navigator.clipboard.writeText($('lesecours').textContent).then(()=>direSecours('Code copié.'),()=>direSecours('Appuie longtemps sur le code pour le copier.'));
+let efface=false;
+$('effacer').onclick=async()=>{
+  if(!efface){efface=true;$('effacer').textContent='Confirmer : tout effacer, sans retour possible';setTimeout(()=>{efface=false;$('effacer').textContent='Effacer toutes mes données'},6000);return}
+  try{await Compte.toutEffacer();location.reload()}catch{direSecours("Pas de connexion : rien n'a été effacé. Réessaie dans un instant.")}
+};
+$('son').onclick=()=>Sons.reglages();
+$('pseudo').value=Compte.moi().pseudo;
+dessiner();
+setTimeout(()=>Compte.synchroniser(true).catch(()=>{}),2500); // après l'affichage, pour ne pas ralentir l'entrée dans un jeu
+$('installer').hidden=!(self===top&&/iPhone|iPad/.test(navigator.userAgent)&&!navigator.standalone);
+Onglets.ajouter({id:'menu',nom:'Menu',el:$('menu'),icone:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="2.5"/><rect x="13" y="3" width="8" height="8" rx="2.5"/><rect x="3" y="13" width="8" height="8" rx="2.5"/><rect x="13" y="13" width="8" height="8" rx="2.5"/></svg>'});
+Onglets.ajouter({id:'profil',nom:'Profil',el:$('profil'),icone:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="8" r="4.5"/><path d="M3 21c0-5 4-7.5 9-7.5s9 2.5 9 7.5Z"/></svg>',afficher(){dessiner();amis();Onglets.blocs()}});
+}
+</script>
+<script src="classement/passe.js"></script>
+<script src="classement/classement.js"></script>
+<script src="commun/profil.js"></script>
+<script src="commun/cadre.js"></script>
+<script>Onglets.ouvrir()</script>
+<script src="commun/rejoindre.js"></script>
+<script>
+// Garde l'app et tous ses jeux sur le téléphone (voir sw.js) : ils s'ouvrent sans attendre le réseau.
+if('serviceWorker' in navigator&&(self===top||Sons.hote())){
+  let touche=false;addEventListener('pointerdown',()=>{touche=true},{once:true});
+  // Une nouvelle version vient d'arriver : on l'affiche tout de suite si personne n'a encore rien touché.
+  navigator.serviceWorker.onmessage=e=>{if(e.data==='nouveau'&&!touche&&!document.hidden)location.reload()};
+  addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(()=>navigator.serviceWorker.ready).then(r=>setTimeout(()=>r.active.postMessage({pages:['./',...JEUX.filter(j=>j.page).map(j=>j.page),...JEUX.filter(j=>j.photo).map(j=>j.photo),...IMAGES]}),600)).catch(()=>{}));
+}
+document.addEventListener('touchstart',()=>{},{passive:true}); // la case réagit dès que le doigt se pose (iPhone)
+</script>
+</body>
+</html>

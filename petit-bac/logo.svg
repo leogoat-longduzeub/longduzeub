@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs>
+<linearGradient id="f" x1=".1" y1="0" x2=".8" y2="1"><stop stop-color="#8ffbe6"/><stop offset=".45" stop-color="#22cdbb"/><stop offset="1" stop-color="#077f8c"/></linearGradient>
+<linearGradient id="l" x2="0" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#d3f3f1"/></linearGradient>
+<linearGradient id="c" x2="1" y2="0"><stop stop-color="#ffe97a"/><stop offset=".45" stop-color="#ffc02e"/><stop offset="1" stop-color="#e07a12"/></linearGradient>
+<linearGradient id="g" x2="1" y2="0"><stop stop-color="#ff9db4"/><stop offset="1" stop-color="#d1345f"/></linearGradient>
+<linearGradient id="b" x2="1" y2="0"><stop stop-color="#fff0d2"/><stop offset="1" stop-color="#dba868"/></linearGradient></defs>
+<g transform="rotate(-8 46 52)"><rect x="8" y="17" width="76" height="77" rx="19" fill="#055a68"/><rect x="8" y="12" width="76" height="76" rx="19" fill="url(#f)"/>
+<path d="M15 37V32Q15 19 28 19H49" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="4.500" stroke-linecap="round"/>
+<path d="M46 27 26 74M46 27 66 74M33 58H59" fill="none" stroke="#04606b" stroke-opacity=".55" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" transform="translate(0 3)"/>
+<path d="M46 27 26 74M46 27 66 74M33 58H59" fill="none" stroke="url(#l)" stroke-width="11.500" stroke-linecap="round" stroke-linejoin="round"/></g>
+<g class="g-enveloppe"><g transform="translate(82 11) rotate(33)"><path d="M-8 6V-1Q-8-7 0-7T8-1V6Z" fill="url(#g)"/><rect x="-8" y="5" width="16" height="7" fill="#cfd3e8"/><path d="M-8 8.500H8" stroke="#8d92b5" stroke-width="1.200"/>
+<path d="M-8 12H8V56H-8Z" fill="url(#c)"/><path d="M2.700 12H8V56H2.700Z" fill="#b95407" fill-opacity=".3"/><path d="M-5 15V50" stroke="#fff" stroke-opacity=".75" stroke-width="2.400" stroke-linecap="round"/>
+<path d="M-8 56Q-5.300 53-2.700 56 0 53 2.700 56 5.300 53 8 56L1.500 72Q0 75-1.500 72Z" fill="url(#b)"/><path d="M-3.300 67.500H3.300L1.500 72Q0 75-1.500 72Z" fill="#33305c"/></g></g></svg>

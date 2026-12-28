@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Longduzeub, écran TV</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#19191c">
+<link rel="icon" href="../icone-192.png">
+<link rel="stylesheet" href="../tele/tv.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="tv">
+<div id="attente">
+<div id="gauche">
+<h1>Prenez vos téléphones</h1>
+<p>Dans l'app, ouvrez un jeu TV et tapez ce code.</p>
+<div id="code"></div>
+<p id="mot" aria-live="polite">Cette TV est trop ancienne pour afficher un code. Essaie avec un ordinateur branché dessus.</p>
+<button id="son" type="button" style="display:none">Activer le son de la TV</button>
+<button id="ouvrir" type="button">Taper le code d'une partie déjà ouverte</button>
+</div>
+<div id="droite"><div id="carre"></div><p>Pas l'app ? Scanne avec l'appareil photo.</p></div>
+</div>
+<div id="saisie" style="display:none">
+<h1>Code de la partie</h1>
+<div id="lettres"></div>
+<div id="touches"></div>
+</div>
+</div>
+<script src="../reglages.js"></script>
+<script src="../commun/sons.js"></script>
+<script src="../tele/acces.js"></script>
+<script src="../tele/qrcode.js"></script>
+<script src="ecrans.js"></script>
+<script src="cadre.js"></script>
+<script src="tv.js"></script>
+</body>
+</html>

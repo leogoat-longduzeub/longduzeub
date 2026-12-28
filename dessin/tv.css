@@ -1,0 +1,76 @@
+/* Écran TV de « Dessin en direct ». Une scène de 1600 x 900 mise à l'échelle. Pas de grid, de gap ni de variables : vieux navigateurs de TV. */
+@font-face{font-family:"Host Grotesk";font-weight:300 800;src:url("../commun/host-grotesk.woff2") format("woff2")}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden;background:#0d1223;color:#fff;font-family:"Host Grotesk",Arial,sans-serif}
+[hidden]{display:none!important}
+#cadre{position:absolute;left:50%;top:50%;width:1600px;height:900px;margin:-450px 0 0 -800px}
+#feuille{position:absolute;left:40px;top:50px;width:960px;height:800px;border-radius:28px}
+#feuille canvas{display:block;width:960px;height:800px;border-radius:28px}
+#voile{position:absolute;left:0;top:0;width:960px;height:800px;border-radius:28px;background:#17203e;text-align:center}
+#voile .rond{margin:150px auto 34px}
+#voile h2{margin:0 60px;font-size:76px;line-height:1.1;font-weight:700}
+#voile p{margin:20px 80px 0;font-size:40px;color:#c5cbdc}
+#cote{position:absolute;left:1040px;top:50px;width:520px;height:800px}
+.rond{position:relative;border-radius:50%;text-align:center;color:#fff;font-weight:700;overflow:hidden}
+.rond img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover}
+#artiste{height:96px}
+#artiste .rond{float:left;margin-right:22px}
+#artiste b{display:block;padding-top:0;font-size:44px;line-height:1.25;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#artiste span{font-size:32px;color:#c5cbdc}
+#temps{position:relative;height:250px;margin-top:22px}
+#temps svg{position:absolute;left:0;top:0;width:250px;height:250px}
+#secondes{position:absolute;left:0;top:0;width:250px;line-height:250px;text-align:center;font-size:112px;font-weight:700}
+#valeur{position:absolute;left:284px;top:48px;width:236px;font-size:36px;color:#c5cbdc}
+#valeur b{display:block;font-size:104px;line-height:1;color:#bacdfe}
+#indice{height:104px;margin-top:18px;font-size:34px;line-height:1.25;color:#c5cbdc}
+#indice b{color:#fff;font-weight:600}
+#lettres{display:block;margin-top:4px;font-size:44px;line-height:1;letter-spacing:9px;color:#fff;white-space:nowrap}
+#scores{position:absolute;left:0;right:0;bottom:0}
+.ligne{position:relative;height:56px;line-height:56px;font-size:32px;padding-left:62px;padding-right:80px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ligne .rond{position:absolute;left:0;top:5px}
+.ligne i{position:absolute;right:0;top:0;font-style:normal;font-weight:700;font-size:38px}
+.ligne.bloque{opacity:.42}
+#scores.serre:after{content:"";display:block;clear:both}#scores.serre .ligne{float:left;width:250px;margin-right:20px;padding-right:46px;padding-left:50px}#scores.serre .ligne:nth-child(2n){margin-right:0}
+.serre .ligne{height:43px;line-height:43px;font-size:27px}.serre .ligne i{font-size:31px}.serre .ligne .rond{top:2px}
+/* Quelqu'un a buzzé : la colonne prend sa couleur. */
+#buzz{position:absolute;left:1000px;top:0;width:600px;height:900px;text-align:center}
+#buzz .fond{position:absolute;left:40px;top:50px;width:520px;height:800px;border-radius:28px}
+#buzz .dedans{position:absolute;left:40px;top:50px;width:520px}
+#buzz .rond{margin:86px auto 30px;border:10px solid #fff}
+#buzz h2{margin:0 24px;font-size:80px;line-height:1.05;font-weight:800;overflow:hidden;text-overflow:ellipsis}
+#buzz p{margin:22px 30px 0;font-size:44px;line-height:1.15}
+#jauge{height:18px;margin:46px 60px 0;border-radius:9px;background:rgba(0,0,0,.28)}
+#jauge i{display:block;height:18px;border-radius:9px;background:#fff}
+.pouf{-webkit-animation:pouf .32s cubic-bezier(.2,1.5,.4,1);animation:pouf .32s cubic-bezier(.2,1.5,.4,1)}
+@-webkit-keyframes pouf{0%{-webkit-transform:scale(.7);opacity:0}100%{-webkit-transform:none;opacity:1}}
+@keyframes pouf{0%{transform:scale(.7);opacity:0}100%{transform:none;opacity:1}}
+#rate{position:absolute;left:40px;top:50px;width:960px;height:800px;border-radius:28px;background:rgba(200,25,55,.9);text-align:center;font-size:120px;line-height:800px;font-weight:800}
+/* La réponse. */
+#reponse{position:absolute;left:1040px;top:50px;width:520px;height:800px}
+#reponse span{font-size:36px;color:#c5cbdc}
+#reponse h2{margin:4px 0 30px;font-size:74px;line-height:1.06;font-weight:800;color:#bacdfe}
+#reponse h2.long{font-size:54px}
+#reponse .gain{height:112px;margin-bottom:16px;padding-left:112px;padding-top:12px;position:relative;font-size:34px;line-height:1.2}
+#reponse .gain .rond{position:absolute;left:0;top:6px}
+#reponse .gain b{display:block;font-size:42px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#reponse .gain em{font-style:normal;color:#7df0a0;font-weight:700}
+/* La fin : le podium et tous les dessins. */
+#fin{position:absolute;left:0;top:0;width:1600px;height:900px}
+#fin h2{position:absolute;left:40px;top:34px;margin:0;font-size:76px;font-weight:800}
+#podium{position:absolute;left:40px;top:160px;width:470px}
+#podium .ligne{height:66px;line-height:66px;font-size:38px;padding-left:80px}.ligne.premier{color:#bacdfe}
+#podium .ligne.premier{height:112px;line-height:112px;font-size:52px;font-weight:700;padding-left:126px}
+#podium .ligne.premier .rond{top:6px}#podium .ligne .rond{top:6px}
+#podium.serre .ligne{height:58px;line-height:58px}#podium.serre .ligne.premier{height:104px;line-height:104px}#podium.serre .rond{top:3px}
+#galerie{position:absolute;left:540px;top:40px;width:1040px;height:830px;overflow:hidden}
+#galerie div{position:absolute;color:#101524;background:#fff;border-radius:14px;overflow:hidden;text-align:center;white-space:nowrap}
+#galerie canvas{display:block}
+#galerie b{font-weight:700}
+#attente{position:absolute;left:0;top:0;width:1600px;height:900px;text-align:center}
+#attente img{width:320px;height:320px;margin-top:110px}
+#attente h1{margin:10px 0 0;font-size:108px;line-height:1.1;font-weight:800}
+#attente p{margin:14px 0 0;font-size:42px;color:#c5cbdc}
+#attente .gens{margin-top:44px;font-size:32px}
+#attente .gens div.un{display:inline-block;width:140px;vertical-align:top;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#attente .gens .rond{margin:0 auto 8px}
+@media(prefers-reduced-motion:reduce){.pouf{-webkit-animation:none;animation:none}}

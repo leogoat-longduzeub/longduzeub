@@ -1,0 +1,10 @@
+/* L'écran TV de « Bataille de tanks ». Voir ../tele/tv.css : 1rem = 1 % de la largeur. Anciens navigateurs : ni grid, ni gap, ni variables. */
+#arene{position:absolute;left:0;right:0;top:0;bottom:0;margin:auto;display:block}
+#attente{position:absolute;left:0;top:0;width:100%;height:100%;padding-top:4rem;background:rgba(17,22,6,.8);text-align:center}
+#attente img{width:17rem;height:17rem}
+#attente h1{margin:0;font-size:6.4rem;line-height:1.1;font-weight:800}
+#mot{margin:.8rem 0 1.4rem;font-size:2.6rem;color:#d0d3c9}
+#code{font-size:5rem;line-height:1.1;font-weight:800;letter-spacing:.18em;margin-right:-.18em;color:#c9d3b5}
+#gens{margin-top:2rem}
+#gens span{display:inline-block;margin:0 .7rem 1rem;padding:.7rem 2rem;border-radius:3rem;background:#323a1d;font-size:2.5rem;font-weight:600}
+#coupe{position:absolute;left:25rem;top:2rem;width:50rem;padding:1.2rem;border-radius:2rem;background:#a01c38;font-weight:600;text-align:center}

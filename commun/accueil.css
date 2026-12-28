@@ -1,0 +1,83 @@
+/* L'accueil commun à tous les jeux (voir accueil.js) : même place pour le logo, la phrase et les boutons. --ac : la couleur du jeu. */
+.ac{--ac:var(--teinte,#3a3a42);flex:1;display:flex;flex-direction:column;align-items:center;width:100%}
+.ac p{margin:0}
+main.page:has(.ac){display:flex;flex-direction:column;min-height:100vh;min-height:100dvh;padding-bottom:0!important}
+main.page:has(.ac)>.haut{margin-bottom:16px!important}
+#scene:has(>.ac){padding:0!important}
+body:has(.ac:not(.ac-vide)) .lune{opacity:0}
+.ac-logo{position:relative;display:grid;grid-template-rows:100%;place-items:center;flex:none;width:100%;height:clamp(150px,37vh,330px);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.ac-halo{position:absolute;inset:-6% 0 -10%;background:radial-gradient(closest-side,var(--ac),#0000);opacity:.36}
+.ac-ombre{position:absolute;bottom:1%;width:min(24vh,190px);height:18px;border-radius:50%;background:radial-gradient(closest-side,#0009,#0000)}
+.ac-objet{position:relative;height:88%;aspect-ratio:1;padding:0;border:0;background:none;cursor:pointer;view-transition-name:logo-jeu;will-change:transform}
+.ac-objet>*{display:block;width:100%;height:100%}
+.ac-objet>svg{width:140%;height:140%;margin:-20%;max-width:none;pointer-events:none}
+.ac-phrase{margin-top:10px!important;max-width:20em;font-size:23px;font-weight:700;line-height:1.2;text-align:center;text-wrap:balance}
+.ac-detail{margin-top:6px!important;color:var(--doux);text-align:center}
+.ac-boutons{display:grid;gap:10px;width:100%;margin-top:auto;padding-top:18px}
+.ac-btn{display:grid;grid-template-columns:44px minmax(0,1fr) 20px;align-items:center;gap:14px;width:100%;min-height:68px;padding:10px 16px 10px 12px;border:0;border-radius:20px;background:#2c2c48;box-shadow:inset 0 1px 0 #ffffff12;color:#fff;font-family:inherit;text-align:left;cursor:pointer;transition:transform .12s}
+.ac-btn:active{transform:scale(.97)}
+.ac-btn>i{display:grid;place-items:center;width:44px;height:44px;border-radius:14px;background:#ffffff14}
+.ac-btn>i svg{width:28px;height:28px}
+.ac-btn b{display:block;font-size:19px;font-weight:600;line-height:1.2}
+.ac-btn small{display:block;margin-top:1px;color:var(--doux);font-size:15px;line-height:1.25}
+.ac-btn>svg{opacity:.7}
+.ac-btn.fort{background:var(--degrade)}.ac-btn.fort small{color:#ffe9e2}.ac-btn.fort>i{background:#ffffff2b}
+.ac-liens{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:10px;width:100%;margin-top:10px;padding-bottom:max(12px,var(--bas))}
+.ac-liens button{min-height:48px;padding:6px 10px;border:0;border-radius:16px;background:none;color:#fffd;font:600 16px/1.2 "Host Grotesk",system-ui,sans-serif;cursor:pointer}
+.ac-liens button:active{background:#33334f}
+.ac-regles{display:grid;gap:14px;margin:0 0 6px;padding:0;list-style:none;counter-reset:n;text-align:left}
+.ac-regles li{display:grid;grid-template-columns:34px 1fr;gap:12px;align-items:start;counter-increment:n;line-height:1.35}
+.ac-regles li::before{content:counter(n);display:grid;place-items:center;width:34px;height:34px;border-radius:12px;background:#ffffff1a;font-weight:700}
+.ac-vide{visibility:hidden}.arrive .ac-vide{visibility:visible}
+.ac-eclat{position:absolute;left:50%;top:50%;width:12px;height:12px;margin:-6px;border-radius:4px;background:var(--ac);pointer-events:none}
+
+/* Arrivée : l'objet se pose, puis les boutons montent un par un. Si l'objet vient en volant depuis le menu, seul le reste s'anime. */
+.ac-objet{animation:ac-pose .55s cubic-bezier(.25,1.5,.45,1) both}
+.ac-halo{animation:ac-halo .6s ease-out both}
+.ac-ombre{animation:ac-paraitre .4s .2s both}
+.ac-phrase,.ac-detail,.ac-btn,.ac-liens{animation:ac-monte .42s cubic-bezier(.2,.9,.3,1) both;animation-delay:calc(var(--n,0)*55ms + 90ms)}
+.ac-objet.deja{animation:none}
+@keyframes ac-pose{from{transform:translateY(-26px) scale(.72);opacity:0}}
+@keyframes ac-halo{from{transform:scale(.4);opacity:0}}
+@keyframes ac-paraitre{from{opacity:0}}
+@keyframes ac-monte{from{transform:translateY(22px);opacity:0}}
+::view-transition-group(logo-jeu){animation-duration:.36s;animation-timing-function:cubic-bezier(.3,1.25,.5,1)}
+
+/* Le geste de chaque objet, rejoué de temps en temps et quand on le touche. */
+.ac-geste [class^=g-]{transform-box:fill-box;transform-origin:center}
+.ac-geste .g-chapeau{transform-origin:20% 100%;animation:g-chapeau 1.2s ease-in-out}
+@keyframes g-chapeau{30%,60%{transform:translate(4px,-13px) rotate(13deg)}}
+.ac-geste .g-epingle{transform-origin:50% 100%;animation:g-saut 1.2s}
+@keyframes g-saut{0%,45%,90%,to{transform:none}8%,52%{transform:scale(1.08,.9)}25%{transform:translateY(-17px) scale(.96,1.05)}70%{transform:translateY(-9px)}}
+.ac-geste .g-anneau{animation:g-anneau 1.2s}
+@keyframes g-anneau{0%,40%,85%,to{transform:none}50%{transform:scale(1.13)}92%{transform:scale(1.06)}}
+.ac-geste .g-tete{transform-origin:50% 90%;animation:g-tete 1.4s ease-in-out}
+@keyframes g-tete{25%,65%{transform:translateY(-4px) rotate(-9deg) scale(1.05)}35%,55%{transform:translateY(-4px) rotate(-7deg) scale(1.05)}}
+.ac-geste .g-yeux{animation:g-clin 1.4s}
+.ac-geste .g-oeil{animation:g-clin 1.2s}
+@keyframes g-clin{0%,14%,30%,44%,to{transform:none}22%,37%{transform:scaleY(.08)}}
+.ac-geste .g-enveloppe{animation:g-remue 1s}
+@keyframes g-remue{15%{transform:rotate(-7deg)}30%{transform:rotate(6deg)}45%{transform:rotate(-5deg)}60%{transform:rotate(4deg)}78%{transform:rotate(-2deg)}}
+.ac-geste .g-main{transform-origin:50% 96%;animation:g-doigt 1.2s ease-in-out}
+@keyframes g-doigt{18%,58%{transform:rotate(-15deg)}38%,78%{transform:rotate(11deg)}}
+.ac-geste .g-roue{animation:g-roue 1.5s cubic-bezier(.5,0,.3,1)}
+@keyframes g-roue{45%{transform:rotate(240deg)}60%{transform:rotate(240deg)}to{transform:rotate(0)}}
+.ac-geste .g-declencheur{animation:g-appuie .5s}
+@keyframes g-appuie{40%{transform:translateY(6px)}}
+.ac-geste .g-iris{animation:g-iris .8s .15s}
+@keyframes g-iris{35%{transform:scale(.35)}}
+.ac-geste .g-flash{animation:g-flash .8s .2s}
+@keyframes g-flash{30%{transform:scale(3.4);opacity:.9}}
+.ac-geste .g-lame{animation:g-lame 1s cubic-bezier(.6,0,.9,.5)}
+@keyframes g-lame{0%,to{transform:none}35%{transform:translate(20px,-20px);animation-timing-function:cubic-bezier(.7,0,1,.6)}52%{transform:translate(-1px,1px)}60%{transform:rotate(4deg)}68%{transform:rotate(-4deg)}78%{transform:rotate(2deg)}}
+.ac-geste .g-cible{animation:g-cible 1s}
+@keyframes g-cible{0%,50%,to{transform:none}56%{transform:translate(-3px,3px) scale(.985)}66%{transform:translate(1px,-1px)}}
+
+@media(max-height:700px){.ac-logo{height:clamp(130px,28vh,200px)}.ac-phrase{font-size:20px}.ac-btn{min-height:60px;padding-block:7px}.ac-boutons{gap:8px;padding-top:12px}.ac-liens{margin-top:8px}}
+@media(max-height:600px){.ac-logo{height:112px}.ac-detail{margin-top:3px!important;font-size:15px}.ac-liens button{min-height:44px}}
+@media(orientation:landscape) and (max-height:500px){.ac-logo{height:130px}}
+@media(prefers-reduced-motion:reduce){.ac *,.ac-objet{animation:none!important}.ac-btn{transition:none}}
+@media(max-width:350px){.ac-btn{gap:10px}.ac-btn b{font-size:17px}.ac-btn small{font-size:14px}}
+
+/* Quatre boutons (une partie à reprendre en plus) : le dessin laisse la place. */
+.ac:has(.ac-btn:nth-child(4)) .ac-logo{height:clamp(110px,24vh,240px)}

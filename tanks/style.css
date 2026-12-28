@@ -1,0 +1,74 @@
+/* Bataille de tanks, sur les téléphones. Les bases (marges, en-tête, .btn, .liste) viennent de ../commun/base.css. */
+:root{--teinte:#4a5530;--nuit:#0f1208;--carte:#222718;--actif:#3c432a;--doux:#c5c9bd;--clair:#c9d3b5}
+main.page:has(>#scene){display:flex;flex-direction:column;min-height:100vh;min-height:100dvh;padding-bottom:0}
+#scene{flex:1;display:flex;flex-direction:column;gap:16px;padding-bottom:calc(12px + var(--bas))}
+#scene>*,#scene p,#scene h2,#fenetre>*{margin:0}
+h2{margin:0;font-size:24px;font-weight:700;line-height:1.2;text-wrap:balance}
+button{touch-action:manipulation}
+.doux{color:var(--doux)}
+.attente{margin:auto!important;color:var(--doux);font-size:18px;text-align:center;text-wrap:balance}
+#fenetre{width:min(480px,calc(100% - 32px));max-height:86dvh;padding:20px;border:0;border-radius:26px;background:var(--carte);color:#fff;overflow:auto}
+#fenetre[open]{display:grid;gap:16px}#fenetre::backdrop{background:color-mix(in srgb,var(--nuit) 75%,#0000)}
+.etapes{display:grid;gap:12px;margin:0;padding:0 0 0 1.4em;color:var(--doux)}
+.etapes li{padding-left:4px}.etapes li::marker{color:var(--clair);font-weight:700}.etapes b{color:#fff}
+.adresse{display:block;margin-top:4px;font-size:18px;overflow-wrap:anywhere}
+.sans-tv{display:grid;gap:16px;margin:auto 0!important}
+.bonus{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;padding:0;list-style:none}
+.bonus li{display:flex;align-items:center;gap:10px;line-height:1.2}.bonus canvas{width:40px;height:40px;flex:none}
+/* Options */
+.options{display:grid;gap:12px}.options h2{font-size:18px}.options p{margin:0}
+.puces{display:flex;gap:8px}
+.puce{flex:1 1 auto;min-height:44px;padding:8px 10px;border:2px solid transparent;border-radius:22px;background:var(--carte);color:var(--doux);cursor:pointer}
+.puce[aria-pressed=true]{border-color:var(--clair);background:var(--actif);color:#fff}
+.etat-tv{display:flex;align-items:center;gap:10px;min-height:48px;padding:8px 16px;border:0;border-radius:16px;background:var(--carte);text-align:left;cursor:pointer}
+.etat-tv span{flex:1}.etat-tv i{width:12px;height:12px;border-radius:50%;background:#ffb52b}.etat-tv.oui i{background:var(--clair)}
+.camps{display:flex;flex-wrap:wrap;gap:8px}.camp{min-height:44px;max-width:100%;padding:8px 16px;border:0;border-radius:22px;font-weight:600;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+.c0{background:#b04f10}.c1{background:#1f66bd}
+/* Manette : toujours couchée. .debout : l'écran est resté debout (rotation bloquée), c'est la page qui tourne ; .inverse : dans l'autre sens. */
+.en-jeu,.en-jeu body{overflow:hidden;overscroll-behavior:none}
+.ecran{--l:100vw;--h:100vh;--g:env(safe-area-inset-left,0px);--d:env(safe-area-inset-right,0px);--dessus:0px;--dessous:var(--bas);position:fixed;z-index:20;left:50%;top:50%;width:var(--l);height:var(--h);transform:translate(-50%,-50%);background:radial-gradient(90% 120% at 50% 0,color-mix(in srgb,var(--moi) 38%,var(--nuit)),var(--nuit));-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+@supports(width:100dvw){.ecran{--l:100dvw;--h:100dvh}}
+.debout .ecran{--l:100vh;--h:100vw;--g:var(--haut);--d:var(--bas);--dessous:0px;transform:translate(-50%,-50%) rotate(90deg)}
+@supports(width:100dvw){.debout .ecran{--l:100dvh;--h:100dvw}}
+.debout.inverse .ecran{--g:var(--bas);--d:var(--haut);transform:translate(-50%,-50%) rotate(-90deg)}
+.barre{position:absolute;z-index:2;left:0;right:0;top:0;display:flex;align-items:center;gap:8px;padding:8px calc(18px + var(--d)) 0 calc(8px + var(--g));pointer-events:none}
+.sortie{display:grid;place-items:center;flex:none;width:44px;height:44px;padding:0;border:0;border-radius:14px;background:none;color:#fff;opacity:.8;pointer-events:auto;cursor:pointer}
+.demi{display:none}.debout .demi{display:grid}
+.mon-tank{display:block}.qui{flex:1}.qui>b{display:block;font-size:19px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.coeurs{display:flex;gap:3px;height:24px;fill:#ff5b70}.coeurs .vide{fill:#ffffff2e}
+.points{display:grid;justify-items:center;min-width:56px;font-size:14px;line-height:1}.points b{font-size:34px}
+.ma-lent{position:absolute;z-index:1;left:50%;top:72px;width:min(46%,340px);transform:translateX(-50%);margin:0;padding:12px 14px;border-radius:16px;background:#7a4a08;font-weight:600;line-height:1.3;text-align:center;pointer-events:none}
+.ma-lent:not([hidden])~.milieu{display:none}
+.milieu{position:absolute;z-index:1;left:50%;top:64px;bottom:12px;width:min(34%,320px);transform:translateX(-50%);display:grid;align-content:center;justify-items:center;gap:12px;text-align:center;pointer-events:none}
+.ma-message{display:grid;gap:4px}.ma-message b{font-size:30px;line-height:1.1}.ma-message span{font-size:17px;line-height:1.25;color:#fffffff0}
+.ma-bonus{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}.ma-bonus span{display:flex;align-items:center;gap:8px;padding:4px 14px 4px 4px;border-radius:24px;background:#0003;font-weight:600;line-height:1.1}.ma-bonus canvas{width:40px;height:40px;flex:none}
+.manette{position:absolute;inset:0;display:grid;grid-template-columns:1fr 1fr;padding:64px var(--d) var(--dessous) var(--g);touch-action:none}
+.ma-zone{position:relative;display:grid;align-items:center;touch-action:none}
+.ma-roule{justify-items:start;padding-left:clamp(14px,5vmax,64px)}.ma-tire{justify-items:end;padding-right:clamp(14px,5vmax,64px)}
+.ma-base,.ma-tir{position:relative;display:grid;place-items:center;width:168px;height:168px;margin-bottom:22px;border-radius:50%;background:#ffffff14;box-shadow:inset 0 0 0 3px #ffffff30}
+.ma-pouce{width:80px;height:80px;border-radius:50%;background:radial-gradient(circle at 34% 28%,#fff,color-mix(in srgb,var(--moi) 85%,#fff) 40%,color-mix(in srgb,var(--moi) 60%,#14103a));box-shadow:0 6px 14px #0006}
+.ma-tir::before{content:"";position:absolute;inset:0;border-radius:50%;border:6px solid #ffc93c;opacity:0}
+.ma-tir.charge::before{animation:charge var(--recharge) linear}
+@keyframes charge{from{transform:scale(.55);opacity:.9}to{transform:scale(1);opacity:.9}}
+.ma-canon{display:grid;place-items:center;width:124px;height:124px;border-radius:50%;background:radial-gradient(circle at 34% 26%,#ffb3a6,#f0453f 42%,#8d1040);box-shadow:0 7px 16px #0007}
+.ma-canon svg{width:66px;height:66px;pointer-events:none}
+.ma-tire.tenu .ma-canon{filter:brightness(1.2)}
+.ma-mot{position:absolute;bottom:10px;width:168px;text-align:center;font-weight:600;font-size:16px;line-height:1.1;color:#fffffff0;pointer-events:none}
+.ma-roule .ma-mot{left:clamp(14px,5vmax,64px)}.ma-tire .ma-mot{right:clamp(14px,5vmax,64px)}
+.manette[data-mode=pause]{opacity:.35}
+.manette[data-mode=avion] .ma-canon{background:radial-gradient(circle at 34% 26%,var(--doux),#5b5c9a 42%,#1e1d4a)}
+.ecran::after{content:"";position:absolute;inset:0;background:#ff2f45;opacity:0;pointer-events:none}.ecran.touche::after{animation:touche .45s}
+@keyframes touche{0%{opacity:.75}to{opacity:0}}
+.debout.en-jeu #fenetre{position:fixed;inset:auto;left:50%;top:50%;margin:0;width:min(480px,calc(100vh - 32px));max-height:calc(100vw - 24px);transform:translate(-50%,-50%) rotate(90deg)}
+.debout.inverse.en-jeu #fenetre{transform:translate(-50%,-50%) rotate(-90deg)}
+/* Partie d'essai : la manette est posée sur la TV simulée, qui montre déjà les vies et les points. */
+.sur-tele,.sur-tele body,.sur-tele .ecran{background:none}.sur-tele main.page{visibility:hidden}
+.sur-tele .mon-tank,.sur-tele .qui,.sur-tele .points,.sur-tele .ma-bonus,.sur-tele .ma-mot,.sur-tele .ecran:not([data-phase=jeu]) .ma-message{display:none}
+.sur-tele .sortie{background:color-mix(in srgb,var(--nuit) 80%,#0000)}
+.sur-tele .milieu{top:auto}.sur-tele .ma-message{padding:8px 18px;border-radius:18px;background:color-mix(in srgb,var(--nuit) 80%,#0000)}.sur-tele .ma-message:empty{display:none}.sur-tele .ma-message b{font-size:20px}.sur-tele .ma-message span{font-size:15px}
+.sur-tele .ma-roule,.sur-tele .ma-tire{padding:0 8px}.sur-tele .ma-base,.sur-tele .ma-tir{width:140px;height:140px;margin:0 0 14px;align-self:end}.sur-tele .ma-base{background:#ffffff2b}
+.sur-tele .ma-canon{width:100px;height:100px;opacity:.8}.sur-tele .ma-pouce{width:70px;height:70px;opacity:.85}.sur-tele .manette{opacity:.75}.sur-tele .manette[data-mode=pause]{opacity:.2}
+/* Fin */
+.fin{display:grid;justify-items:center;gap:8px;text-align:center}.fin h2{font-size:40px;font-weight:800}
+.liste>li>div{flex:1}.liste small{display:block;color:var(--doux);font-size:15px;overflow-wrap:anywhere}.liste .score{font-size:26px}.liste .moi{box-shadow:inset 0 0 0 2px var(--clair)}
+.bas{position:sticky;z-index:3;bottom:0;display:grid;gap:4px;margin-top:auto!important;padding:16px 0 max(12px,var(--bas));background:linear-gradient(#0000,var(--nuit) 16px);text-align:center}

@@ -1,0 +1,76 @@
+/* Qui de nous ? Les bases (marges, en-tête, .btn, .champ, .liste) viennent de ../commun/base.css. */
+:root{--teinte:#125a62;--nuit:#041316;--carte:#10292c;--actif:#1b474c;--doux:#b9cbce;--clair:#a9d7de}
+main.page:has(>#scene){display:flex;flex-direction:column;min-height:100vh;min-height:100dvh;padding-bottom:0}
+#scene{flex:1;display:flex;flex-direction:column;gap:16px}
+#scene>*,#fenetre>*{margin:0}
+h2{margin:0;font-size:22px;font-weight:700;line-height:1.2;overflow-wrap:anywhere;text-wrap:balance}
+button{touch-action:manipulation}
+.doux{color:var(--doux)}.centre{text-align:center}
+.bas{position:sticky;z-index:3;bottom:0;display:grid;gap:4px;margin-top:auto!important;padding:16px 0 max(12px,var(--bas));background:linear-gradient(#0000,var(--nuit) 16px);text-align:center}
+.bas p{margin:0;min-height:52px;display:grid;place-items:center;font-weight:600;font-size:17px}
+.duo{display:flex}.duo .btn{flex:1;padding:6px}
+.bulle{position:fixed;z-index:60;left:16px;right:16px;bottom:calc(100px + var(--bas));margin:auto;max-width:420px;padding:12px 16px;border-radius:16px;background:#8f2a3c;text-align:center}
+.main{display:block;width:100px;height:auto}
+/* Avatars */
+.av{display:block;flex:none;width:44px;height:44px}
+.av .rond{width:100%;height:100%}
+.av.mini{width:26px;height:26px}.av.mini .rond{font-size:12px}
+.av.geant{width:148px;height:148px}.av.geant .rond{font-size:64px}
+/* Accueil */
+.vide{display:grid;justify-items:center;gap:16px;margin:auto!important;text-align:center}
+/* Options */
+.options{display:grid;gap:12px}
+.options h2{font-size:18px}.options h2:not(:first-child){margin-top:8px}
+.puces{display:flex;flex-wrap:wrap;gap:8px}.puces.egales .puce{flex:1}
+.puce{min-height:44px;padding:8px 16px;border:2px solid transparent;border-radius:22px;background:var(--carte);color:var(--doux);cursor:pointer}
+.puce[aria-pressed=true]{border-color:var(--clair);background:var(--actif);color:#fff}
+.bascule{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;padding:10px 16px;border:0;border-radius:18px;background:var(--carte);text-align:left;cursor:pointer}
+.bascule span{flex:1}.bascule b{display:block;font-weight:600}.bascule small{color:var(--doux);font-size:14px}
+.bascule i{flex:none;width:52px;height:32px;padding:3px;border-radius:16px;background:var(--actif)}
+.bascule i::before{content:"";display:block;width:26px;height:26px;border-radius:50%;background:#fff;transition:transform .15s}
+.bascule[aria-checked=true] i{background:#fff}.bascule[aria-checked=true] i::before{background:var(--teinte);transform:translateX(20px)}
+/* Question */
+.question{display:grid;gap:2px;padding:4px 0 8px;text-align:center}
+.question span{color:var(--clair);font-weight:600;font-size:20px}
+.question h2{font-size:clamp(27px,8vw,36px);line-height:1.12}
+.question.longue h2{font-size:clamp(23px,6.6vw,30px)}
+.question.petite{padding:0}.question.petite span{font-size:16px}.question.petite h2{font-size:20px;line-height:1.2}
+.grille{display:grid;grid-template-columns:repeat(var(--c),minmax(0,1fr));gap:10px}
+.tete{display:flex;flex-direction:column;align-items:center;gap:10px;padding:14px 4px 10px;border:2px solid transparent;border-radius:20px;background:var(--carte);transition:transform .12s,opacity .2s}
+.tete .av{width:min(68px,100%);height:auto;aspect-ratio:1}.tete .rond{font-size:28px}
+.tete b{width:100%;font-weight:600;font-size:15px;line-height:1.2;text-align:center;overflow-wrap:anywhere}
+button.tete{cursor:pointer}button.tete:active{transform:scale(.96)}
+.tete[aria-pressed=true]{border-color:var(--clair);background:var(--actif)}
+.tete:disabled{cursor:default}.tete:disabled:not([aria-pressed=true]){opacity:.45}
+.suspense .tete{opacity:.35;transition:none}
+.suspense .tete.ici{opacity:1;border-color:var(--clair);background:var(--actif);transform:scale(1.06)}
+/* Résultat */
+.elus{display:flex;flex-wrap:wrap;justify-content:center;gap:12px 20px;padding:22px 0 0;text-align:center;background:radial-gradient(closest-side,color-mix(in srgb,var(--clair) 30%,#0000),transparent)}
+.elus>div{display:grid;justify-items:center;align-content:start;gap:16px;max-width:100%}
+.elus b{font-size:30px;font-weight:700;line-height:1.1;overflow-wrap:anywhere}
+.elus>.main+b{width:100%;font-size:24px}
+.elus.plusieurs>div{width:120px}.elus.plusieurs .geant{width:92px;height:92px}.elus.plusieurs .geant .rond{font-size:40px}.elus.plusieurs b{font-size:19px}
+.elus.anime .av.geant{animation:surgir .5s cubic-bezier(.3,1.5,.5,1) both}
+@keyframes surgir{from{transform:scale(.4);opacity:0}}
+.votants{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+.gain{align-self:center;padding:8px 16px;border-radius:20px;background:var(--carte);color:var(--doux);text-align:center}
+.gain.oui{background:var(--actif);color:var(--clair);font-weight:600}
+.voix li{min-height:56px;padding:6px 14px}.voix b{flex:1;font-weight:600;overflow-wrap:anywhere}.voix li>span:last-child{flex:none}.voix .av{width:36px;height:36px}.voix .av.mini{width:24px;height:24px}.voix .votants{max-width:40%}
+.final div{flex:1}.final b{display:block;font-weight:600;font-size:17px;overflow-wrap:anywhere}.final small{display:block;color:var(--doux);font-size:14px;line-height:1.3}.final strong{flex:none;font-size:16px}
+.final .gagnant{background:var(--actif)}.final .gagnant small{color:var(--doux)}
+/* Fenêtre */
+#fenetre{width:min(440px,calc(100vw - 32px));max-height:calc(100dvh - 60px - var(--haut) - var(--bas));overflow:auto;padding:20px;border:0;border-radius:24px;background:var(--carte);color:#fff}
+#fenetre::backdrop{background:color-mix(in srgb,var(--nuit) 80%,#0000)}
+#fenetre[open]{display:grid;gap:14px}
+#fenetre form{display:grid;gap:10px}
+.maison li{padding-right:4px;background:var(--carte)}.maison span{flex:1;overflow-wrap:anywhere}.maison button{flex:none;width:44px;height:44px;border:0;background:none;color:var(--doux);font-size:26px;line-height:1;cursor:pointer}
+#fenetre .champ,#fenetre .btn:not(.fort){background:var(--carte)}
+@media(prefers-reduced-motion:reduce){.elus.anime .av.geant{animation:none}.tete,.bascule i::before{transition:none}}
+@media(max-width:359px){.grille{--c:3!important}}
+/* Un seul téléphone */
+.passe{margin:0;font-size:30px;font-weight:700;line-height:1.1;overflow-wrap:anywhere}p.passe{font-size:22px}
+.vide p{margin:0}.vide .av.geant{width:min(148px,24vh);height:min(148px,24vh)}
+.ajout{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px}
+.nom{flex:1;font-weight:600;overflow-wrap:anywhere}
+.oter{width:44px;height:44px;margin-right:-8px;border:0;background:none;color:var(--doux);font-size:26px;line-height:1;cursor:pointer}
+.bas .btn:not(.lien)+.btn:not(.lien){margin-top:6px}

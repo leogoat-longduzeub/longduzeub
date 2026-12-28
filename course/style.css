@@ -1,0 +1,64 @@
+/* Course de fous, sur les téléphones. Les bases (marges, en-tête, .btn, .champ, .liste) viennent de ../commun/base.css. */
+:root{--teinte:#6d727b;--nuit:#0f1113;--carte:#232528;--actif:#3d4046;--doux:#c6c7ca;--clair:#caced5;--degrade:linear-gradient(#5f636c,#5f636c)}
+main.page:has(>#scene){display:flex;flex-direction:column;min-height:100vh;min-height:100dvh;padding-bottom:0}
+#scene{flex:1;display:flex;flex-direction:column;gap:14px}
+#scene>*,#fenetre>*{margin:0}
+h2{margin:0;font-size:22px;font-weight:700;line-height:1.2;overflow-wrap:anywhere;text-wrap:balance}
+button{touch-action:manipulation}
+.doux{color:var(--doux)}.centre{text-align:center}
+.bas{position:sticky;z-index:3;bottom:0;display:grid;gap:4px;margin-top:auto!important;padding:16px 0 max(12px,var(--bas));background:linear-gradient(#0000,var(--nuit) 16px);text-align:center}
+.bas p{margin:0;min-height:52px;display:grid;place-items:center;font-weight:600;font-size:17px}
+.vide{display:grid;justify-items:center;gap:16px;width:100%;margin:auto!important;text-align:center}.vide p{margin:0;font-size:18px}
+#fenetre{width:min(440px,calc(100vw - 32px));max-height:calc(100dvh - 48px);padding:20px;border:0;border-radius:24px;background:var(--carte);color:#fff;overflow:auto}
+#fenetre::backdrop{background:color-mix(in srgb,var(--nuit) 80%,#0000)}
+#fenetre[open]{display:grid;gap:14px}
+.av{display:block;flex:none;width:44px;height:44px}.av .rond{width:100%;height:100%}
+.av.geant{width:128px;height:128px}.av.geant .rond{font-size:56px}
+.robot{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;background:#fffffff0}.robot img{width:72%}
+/* Options */
+.options{display:grid;gap:12px}.options h2{font-size:18px}
+.puces{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px}
+.puce{min-height:48px;padding:6px 10px;border:0;border-radius:14px;background:var(--carte);font-weight:600;line-height:1.15;cursor:pointer}
+.puce[aria-pressed=true]{background:#fff;color:var(--nuit)}
+.bascule{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;padding:10px 14px;border:0;border-radius:18px;background:var(--carte);text-align:left;cursor:pointer}
+.bascule>span{flex:1}.bascule b{display:block;font-weight:600}.bascule small{display:block;color:var(--doux);font-size:14px;line-height:1.3}
+.bascule i{flex:none;width:50px;height:30px;padding:3px;border-radius:15px;background:var(--actif);transition:background .15s}.bascule i::before{content:"";display:block;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .15s}
+.bascule[aria-checked=true] i{background:#fff}.bascule[aria-checked=true] i::before{background:var(--teinte);transform:translateX(20px)}
+/* Sans TV */
+.tele{display:grid;gap:14px}.tele>div{display:grid;gap:2px;padding:16px;border-radius:20px;background:var(--carte)}.tele small{color:var(--doux);font-size:15px}.tele b{font-size:21px;line-height:1.25;overflow-wrap:anywhere}.tele .code{font-size:40px;letter-spacing:.1em}
+/* Avant le départ */
+.prise{display:grid;place-items:center;height:230px}
+.prise svg{width:min(300px,84%);overflow:visible}.prise .tel{transform-origin:50% 50%;transform-box:fill-box;animation:tourner 2.6s ease-in-out infinite}
+@keyframes tourner{0%,100%{transform:rotate(-20deg)}50%{transform:rotate(20deg)}}
+/* Scores */
+.scores li>div{flex:1}.scores b{display:block;font-weight:600;font-size:17px;overflow-wrap:anywhere}.scores small{display:block;color:var(--doux);font-size:14px}.scores strong{flex:none;font-size:17px}
+.scores .moi{background:var(--actif)}.scores .moi small{color:var(--doux)}.scores .av{border-radius:50%;box-shadow:0 0 0 3px var(--c)}
+.elus{display:flex;justify-content:center;padding:22px 0 10px;background:radial-gradient(closest-side,color-mix(in srgb,var(--clair) 40%,#0000),transparent)}
+/* Le volant : toujours à l'horizontale, même si l'iPhone bloque la rotation de l'écran. */
+.volant{--marge:max(16px,env(safe-area-inset-top,0px),env(safe-area-inset-bottom,0px),env(safe-area-inset-left,0px),env(safe-area-inset-right,0px));position:fixed;z-index:40;left:50%;top:50%;width:100vw;height:100vh;width:100dvw;height:100dvh;transform:translate(-50%,-50%);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr) minmax(0,1fr);gap:12px;padding:14px var(--marge) 18px;background:radial-gradient(90% 120% at 50% 40%,color-mix(in srgb,var(--c) 42%,var(--nuit)),var(--nuit));touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overflow:hidden}
+.volant.debout{width:100vh;height:100vw;width:100dvh;height:100dvw;transform:translate(-50%,-50%) rotate(90deg)}
+.volant.debout.inverse{transform:translate(-50%,-50%) rotate(-90deg)}
+.volant button{border:0;padding:0;color:#fff;touch-action:none;cursor:pointer}
+.volant img{pointer-events:none;-webkit-user-drag:none}
+.pouce{display:grid;gap:12px;min-height:0}
+.geste{position:relative;display:grid;place-content:center;justify-items:center;gap:4px;min-height:0;border-radius:32px;background:#ffffff1f;font-weight:700;font-size:20px;line-height:1.1;text-align:center}
+.geste.appuye{background:#ffffff4d}.geste small{font-weight:400;font-size:14px;line-height:1.2;color:#fffffff0;padding:0 8px}
+.geste img{width:min(120px,30vmin);height:min(120px,30vmin);object-fit:contain}
+.geste.plein{background:#fff;color:var(--nuit);animation:gagne .4s cubic-bezier(.3,1.6,.5,1)}.geste.plein small{color:var(--actif)}.geste.plein.appuye{background:#fffffff0}
+@keyframes gagne{from{transform:scale(.88)}}
+.geste svg{width:52px;height:52px}
+.fleches{grid-template-columns:1fr 1fr}.petit{grid-template-rows:minmax(0,1fr) 72px}
+.milieu{display:flex;flex-direction:column;align-items:center;justify-content:space-between;min-height:0;text-align:center}
+.infos{display:flex;align-items:baseline;justify-content:center;gap:14px;font-weight:600;font-size:18px}.infos b{font-size:46px;font-weight:800;line-height:1}
+.roue{position:relative;flex:1;min-height:0;width:100%;display:grid;place-items:center}.roue svg{height:min(46vmin,100%);max-width:100%;will-change:transform}
+.etat{min-height:48px;display:grid;place-items:center;font-weight:600;font-size:17px;line-height:1.2;text-wrap:balance}
+.reglages{display:flex;gap:8px}.reglages button{min-height:44px;padding:0 14px;border-radius:22px;background:#0000003d;font-size:15px;font-weight:600}
+.eclair::after{content:"";position:absolute;inset:0;pointer-events:none;background:var(--flash,#fff);animation:flash .45s ease-out both}
+@keyframes flash{from{opacity:.75}to{opacity:0}}
+@media(prefers-reduced-motion:reduce){.prise .tel,.geste.plein,.eclair::after{animation:none}.eclair::after{opacity:0}}
+/* Partie d'essai : le volant est posé sur la TV simulée, qui montre déjà la place et le chrono. */
+.sur-tele,.sur-tele body,.sur-tele .volant{background:none}.sur-tele main.page{visibility:hidden}
+.sur-tele .infos,.sur-tele .roue{visibility:hidden}.sur-tele .etat{min-height:0;padding:6px 14px;border-radius:16px;background:color-mix(in srgb,var(--nuit) 80%,#0000);font-size:15px}.sur-tele .etat:empty{display:none}
+.sur-tele .milieu{gap:8px}.sur-tele .reglages button{background:color-mix(in srgb,var(--nuit) 80%,#0000)}
+.sur-tele .pouce{align-self:end;height:34%}.sur-tele .geste{border-radius:26px;background:color-mix(in srgb,var(--nuit) 40%,#0000)}.sur-tele .geste.appuye{background:color-mix(in srgb,var(--nuit) 80%,#0000)}.sur-tele .geste.plein{background:#ffffffd9}
+.sur-tele .geste small{display:none}.sur-tele .geste{font-size:17px}.sur-tele .geste img{width:64px;height:64px}.sur-tele .petit{grid-template:minmax(0,1fr)/1fr 1.3fr}.sur-tele .petit .objet{order:2}

@@ -1,0 +1,56 @@
+/* Écran TV du « Bon ordre » : une scène de 1600 x 900 agrandie d'un bloc. Pas de grid, de gap ni de variables, pour les vieux navigateurs de TV. */
+html,body{height:100%;margin:0;overflow:hidden;background:#26140d;color:#fff;font-family:"Host Grotesk",Arial,sans-serif}
+body{background:#26140d;background:radial-gradient(circle at 50% 35%,#422011,#200f08 75%)}
+#ordre{position:absolute;left:50%;top:50%;width:1600px;height:900px;margin:-450px 0 0 -800px;overflow:hidden}
+#ordre div,#ordre img{position:absolute}
+#ordre .t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.2}
+#ordre .c{text-align:center}
+.gros{font-weight:800}.moyen{font-weight:600}.gris{color:#d4c0b8}.or{color:#febca1}
+/* Une couleur et une lettre par élément, les mêmes sur la TV et sur les téléphones. */
+.e0{background:#e8436a}.e1{background:#e08a12}.e2{background:#1fa863}.e3{background:#2b7fe0}.e4{background:#8b52e0}
+.tuile{border-radius:30px;box-shadow:inset 0 3px 0 rgba(255,255,255,.4),0 12px 0 rgba(0,0,0,.28)}
+.photo{opacity:0;border-radius:22px;-webkit-transition:opacity .3s;transition:opacity .3s}.photo.prete{opacity:1}
+.fond .photo{border-radius:16px}
+.tuile .lettre{left:-10px;top:-14px;width:76px;height:76px;border-radius:24px;background:#26140d;box-shadow:0 0 0 5px #fff;text-align:center;font-size:52px;line-height:76px;font-weight:800}
+.tuile .nom{left:12px;right:12px;top:218px;height:130px;text-align:center;font-size:36px;line-height:42px;font-weight:600}
+.arrive{-webkit-animation:arrive .5s cubic-bezier(.25,1.4,.45,1) both;animation:arrive .5s cubic-bezier(.25,1.4,.45,1) both}
+@-webkit-keyframes arrive{from{-webkit-transform:translateY(60px) scale(.7);opacity:0}}
+@keyframes arrive{from{transform:translateY(60px) scale(.7);opacity:0}}
+.axe{height:12px;border-radius:6px;background:#533123}
+.fleche{width:0;height:0;border:24px solid transparent;border-left:36px solid #533123}
+.coupe{padding-top:8px;border-radius:18px 18px 0 0;background:#8f2a3c}
+.temps{left:0;top:0;height:14px;width:1600px;background:#febca1;-webkit-transform-origin:0 0;transform-origin:0 0}
+.presse .temps{background:#ff5d7a}.presse .chrono{color:#ff7c94}
+.tete{border-radius:50%;background:#9b4720;text-align:center;font-weight:700;overflow:hidden}
+#ordre .tete img{left:0;top:0;width:100%;height:100%;object-fit:cover}
+.joueur{-webkit-transition:opacity .3s,-webkit-transform .3s;transition:opacity .3s,transform .3s;opacity:.45}
+.joueur.fait{opacity:1;-webkit-transform:translateY(-10px);transform:translateY(-10px)}
+.coche{display:none;border-radius:50%;background:#25b866;border:5px solid #26130c}
+.coche:after{content:"";position:absolute;left:33%;top:14%;width:26%;height:50%;border:solid #fff;border-width:0 6px 6px 0;-webkit-transform:rotate(42deg);transform:rotate(42deg)}
+.fait .coche{display:block}
+/* La révélation, ligne par ligne */
+.case{border-radius:22px;background:#522612;overflow:hidden}
+.case .fond{left:0;top:0;right:0;bottom:0;opacity:0;-webkit-transform:translateX(-100%);transform:translateX(-100%);-webkit-transition:-webkit-transform .45s cubic-bezier(.2,.8,.3,1),opacity .1s;transition:transform .45s cubic-bezier(.2,.8,.3,1),opacity .1s}
+.case .quoi{color:#865e4d;font-weight:800;text-align:center}
+.vu .fond{opacity:1;-webkit-transform:none;transform:none}.vu .quoi{opacity:0}
+.suspense .quoi{color:#fff;-webkit-animation:bat .5s infinite alternate;animation:bat .5s infinite alternate}
+@-webkit-keyframes bat{to{-webkit-transform:scale(1.25)}}
+@keyframes bat{to{transform:scale(1.25)}}
+.jeton{border-radius:16px;text-align:center;font-weight:800;box-shadow:inset 0 2px 0 rgba(255,255,255,.35);-webkit-transition:-webkit-transform .35s,opacity .35s;transition:transform .35s,opacity .35s}
+.vu .jeton.bien{-webkit-animation:saute .55s;animation:saute .55s;box-shadow:0 0 0 5px #fff}
+@-webkit-keyframes saute{40%{-webkit-transform:scale(1.35)}}
+@keyframes saute{40%{transform:scale(1.35)}}
+.vu .jeton.mal{opacity:.42;-webkit-transform:rotate(14deg) scale(.8);transform:rotate(14deg) scale(.8)}
+.croix{opacity:0;border-radius:50%;background:#e02a4e}.vu .croix{opacity:1}
+.croix:before,.croix:after{content:"";position:absolute;left:20%;top:43%;width:60%;height:14%;border-radius:9px;background:#fff;-webkit-transform:rotate(45deg);transform:rotate(45deg)}
+.croix:after{-webkit-transform:rotate(-45deg);transform:rotate(-45deg)}
+.bilan{opacity:0;-webkit-transform:translateY(30px);transform:translateY(30px);-webkit-transition:-webkit-transform .4s,opacity .4s;transition:transform .4s,opacity .4s}
+.fini .bilan{opacity:1;-webkit-transform:none;transform:none}
+.gain{border-radius:18px;background:#522612;font-weight:800;text-align:center}
+.gain.parfait{background:#febca1;color:#3b1d00}
+.plantage{border-radius:22px;background:#6d1734}
+.rang{border-radius:24px;background:#522612;-webkit-transition:top .9s cubic-bezier(.4,0,.2,1);transition:top .9s cubic-bezier(.4,0,.2,1)}
+.rang.premier{background:#7a3a1a}
+.marche{border-radius:26px 26px 0 0;text-align:center;font-weight:800}
+.m0{background:#d9a03a}.m1{color:#362117;background:#cfd3dd}.m2{background:#b7703f}
+@media(prefers-reduced-motion:reduce){#ordre *{-webkit-animation:none!important;animation:none!important;-webkit-transition:none!important;transition:none!important}}

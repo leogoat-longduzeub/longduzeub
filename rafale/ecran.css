@@ -1,0 +1,64 @@
+/* L'image de la TV, dessinée en 1600 x 900 puis agrandie. Pas de grid, de gap ni de variables : les vieux navigateurs de TV ne les connaissent pas. */
+@font-face{font-family:"Host Grotesk";font-weight:300 800;src:url("../commun/host-grotesk.woff2") format("woff2")}
+.re-cadre{position:relative;overflow:hidden;background:#150f06}
+.re{position:absolute;left:0;top:0;width:1600px;height:900px;-webkit-transform-origin:0 0;transform-origin:0 0;color:#fff;font:600 40px/1.15 "Host Grotesk",Arial,sans-serif;background:#1c1102;background:radial-gradient(circle at 50% 38%,#4e3300 0,#271801 55%,#150f06 100%);overflow:hidden;text-align:center}
+.re *{box-sizing:border-box}.re svg{display:block;width:100%;height:100%;overflow:visible}
+.re-haut{position:absolute;left:60px;right:60px;top:32px;height:76px;line-height:76px;font-size:42px}
+.re-haut .g{position:absolute;left:0;color:#ffc93c;font-weight:800}.re-haut .m{font-size:60px;font-weight:800}.re-haut .d{position:absolute;right:0;color:#d5cabb}
+.re-centre{position:absolute;left:0;right:0;top:116px;height:560px}
+.re-bas{position:absolute;left:0;right:0;bottom:26px;height:176px;white-space:nowrap}
+.re-jeton{display:inline-block;position:relative;vertical-align:top;height:176px}
+.re-rond{position:relative;display:block;margin:0 auto;width:92px;height:92px;border-radius:50%;border:6px solid;background:#412e0f;font-size:46px;line-height:80px;font-weight:800;overflow:hidden;text-align:center}
+.re-rond img{display:block;width:100%;height:100%;object-fit:cover;border-radius:50%}
+.re-jeton b{display:block;margin-top:6px;font-size:27px;line-height:34px;font-weight:600;overflow:hidden;text-overflow:ellipsis;padding:0 4px}
+.re-vies{display:block;height:32px}.re-vies i{display:inline-block;width:28px;height:28px;margin:0 2px}
+.re-jeton.mort{opacity:.62}.re-jeton.mort .re-rond{border-color:#635136!important}
+.re-jeton .re-spectre{position:absolute;left:50%;top:40px;width:58px;height:58px;margin-left:16px}
+.re-jeton .re-ok{position:absolute;left:50%;top:-8px;margin-left:22px;width:40px;height:40px;border-radius:50%;background:#1fbf7d;-webkit-transform:scale(0);transform:scale(0);transition:transform .2s}
+.re-jeton .re-ok svg{padding:9px}.re-jeton.re-fait .re-ok{-webkit-transform:scale(1);transform:scale(1)}
+/* Annonce */
+.re-logo{position:absolute;left:180px;top:80px;width:390px;height:390px;-webkit-animation:re-pop .5s both;animation:re-pop .5s both}
+.re-annonce{position:absolute;left:640px;right:90px;top:104px;text-align:left}
+.re-annonce h2{margin:0 0 22px;font-size:112px;line-height:1.02;font-weight:800}.re-annonce p{margin:0;font-size:50px;line-height:1.25;font-weight:400;color:#ece5da}
+.re-rebours{position:absolute;left:0;right:0;top:0;height:560px;line-height:560px;font-size:420px;font-weight:800;color:#ffc93c;-webkit-animation:re-coup .9s both;animation:re-coup .9s both}
+@-webkit-keyframes re-pop{0%{-webkit-transform:scale(.4);opacity:0}70%{-webkit-transform:scale(1.08)}100%{-webkit-transform:none;opacity:1}}
+@keyframes re-pop{0%{transform:scale(.4);opacity:0}70%{transform:scale(1.08)}100%{transform:none;opacity:1}}
+@-webkit-keyframes re-coup{0%{-webkit-transform:scale(1.7);opacity:0}30%{-webkit-transform:none;opacity:1}100%{-webkit-transform:scale(.86);opacity:.9}}
+@keyframes re-coup{0%{transform:scale(1.7);opacity:0}30%{transform:none;opacity:1}100%{transform:scale(.86);opacity:.9}}
+/* Mini-jeux */
+.re-mot{position:absolute;left:60px;right:60px;top:500px;font-size:54px;line-height:60px;font-weight:700}
+.re-feu{position:absolute;left:50%;top:20px;width:440px;height:440px;margin-left:-220px;border-radius:50%;border:18px solid #120a01;font-size:76px;line-height:404px;font-weight:800;background:#c22242;color:#fff}
+.re-feu.vert{background:#12b872;box-shadow:0 0 150px #2fff9c}.re-feu.bleu{background:#2f7de8}.re-feu.jaune{background:#ffc93c;color:#2a1c00}
+.re-piste{position:absolute;left:70px;right:70px;border-radius:14px;background:rgba(255,255,255,.07)}
+.re-piste .fin{position:absolute;right:0;top:0;bottom:0;width:18px;border-radius:0 14px 14px 0;background:#ffc93c}
+.re-piste .fil{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:14px;opacity:.38}
+.re-piste .val{position:absolute;right:40px;top:0;font-weight:800}
+.re-piste .re-rond{position:absolute;left:0;margin:0}
+.re-pad{position:absolute;top:90px;width:270px;height:270px;opacity:.28;transition:opacity .08s}
+.re-pad.allume{opacity:1;-webkit-transform:scale(1.18);transform:scale(1.18)}
+.re-bete{position:absolute;width:104px;height:104px}
+.re-chiffres{position:absolute;left:0;right:0;top:110px;font-size:300px;line-height:300px;font-weight:800;font-variant-numeric:tabular-nums}
+.re-couleur{position:absolute;left:0;right:0;top:160px;font-size:230px;line-height:230px;font-weight:800}
+.re-grille{position:absolute;left:50%;top:-6px;width:560px;height:560px;margin-left:-280px}
+.re-grille span{position:absolute;width:128px;height:128px;padding:14px;border-radius:24px;background:rgba(255,255,255,.08)}
+.re-grille em{position:absolute;width:60px;height:128px;line-height:128px;font-style:normal;color:#ffc93c;font-size:44px}
+.re-voie{position:absolute;left:70px;right:250px;border-bottom:8px solid #ff8a2b}
+.re-voie .auto{position:absolute;left:0;bottom:-3px}.re-voie .nom{position:absolute;left:14px;top:4px;color:#ffffffb0;font-size:26px}
+.re-voie .dit{position:absolute;right:-190px;width:180px;bottom:0;text-align:left;font-size:32px;color:#ffc93c}
+/* Classement de la manche */
+.re-rang{position:absolute;height:74px;line-height:74px;border-radius:20px;background:rgba(255,255,255,.1);text-align:left;font-size:38px;white-space:nowrap;-webkit-animation:re-monte .4s both;animation:re-monte .4s both}
+.re-rang .n{position:absolute;left:0;width:78px;text-align:center;font-weight:800;color:#ffc93c}.re-rang .re-rond{position:absolute;left:78px;top:7px;width:60px;height:60px;border-width:4px;font-size:30px;line-height:52px}
+.re-rang .p{position:absolute;left:154px;right:290px;overflow:hidden;text-overflow:ellipsis}.re-rang .s{position:absolute;right:26px;font-weight:800}
+.re-rang.perd{background:#b01c40}.re-rang.perd .n{color:#fff}.re-rang.mort{opacity:.6}
+.re-verdict{position:absolute;left:60px;right:60px;top:488px;font-size:62px;line-height:70px;font-weight:800;-webkit-animation:re-pop .5s both;animation:re-pop .5s both}
+@-webkit-keyframes re-monte{0%{-webkit-transform:translateY(50px);opacity:0}100%{-webkit-transform:none;opacity:1}}
+@keyframes re-monte{0%{transform:translateY(50px);opacity:0}100%{transform:none;opacity:1}}
+/* Fin */
+.re-marche{position:absolute;bottom:0;width:300px;border-radius:26px 26px 0 0;background:#563a02;background:linear-gradient(#4d55b8,#3a2602);font-size:110px;font-weight:800;padding-top:16px;-webkit-animation:re-monte .6s both;animation:re-monte .6s both}
+.re-marche .re-rond{position:absolute;left:50%}.re-marche b{position:absolute;left:-10px;right:-10px;font-size:42px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.re-confetti{position:absolute;top:-40px;width:18px;height:28px;border-radius:4px;-webkit-animation:re-tombe 4s linear infinite;animation:re-tombe 4s linear infinite}
+@-webkit-keyframes re-tombe{100%{-webkit-transform:translateY(980px) rotate(720deg)}}
+@keyframes re-tombe{100%{transform:translateY(980px) rotate(720deg)}}
+.re-sec{position:absolute;left:0;bottom:0;height:12px;background:#ffc93c;width:100%;-webkit-transform-origin:0 0;transform-origin:0 0}
+@media(prefers-reduced-motion:reduce){.re *{-webkit-animation:none!important;animation:none!important}.re-confetti{display:none}}
+.re-code{margin-top:4px;font-size:150px;line-height:1.05;font-weight:800;letter-spacing:.06em;color:#ffc93c}

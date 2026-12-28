@@ -1,0 +1,27 @@
+/* Écran TV du Braquage. Pas de grid, de gap ni de variables : les vieux navigateurs de TV ne les connaissent pas. */
+@font-face{font-family:"Host Grotesk";font-weight:300 800;src:url("../commun/host-grotesk.woff2") format("woff2")}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden;background:#0a1119;color:#fff;font-family:"Host Grotesk",Arial,sans-serif}
+#entree{position:absolute;top:0;left:0;right:0;bottom:0;padding:4vh 4vw;text-align:center;overflow:auto}
+h1{margin:0;font-size:7vh;font-size:7vmin;line-height:1.1;font-weight:700}
+#mot{margin:1vh 0 2vh;min-height:1.3em;font-size:4vmin;color:#c2cddc}
+#code span{display:inline-block;width:10vmin;height:11vmin;margin:0 .7vmin;border-radius:2vmin;background:#192638;font-size:8vmin;line-height:11vmin;font-weight:700;vertical-align:top}
+#code span.ici{box-shadow:inset 0 0 0 .5vmin #b0d1fb}
+#touches{max-width:128vmin;margin:2vmin auto 0}
+#touches button{width:13vmin;height:9.4vmin;margin:.7vmin;border:0;border-radius:2vmin;background:#1f334c;color:#fff;font:600 5.5vmin "Host Grotesk",Arial,sans-serif;cursor:pointer}
+#touches button.large{width:28vmin;font-size:4.2vmin}
+#touches button:focus,#bas a:focus{outline:.8vmin solid #b0d1fb}
+#bas{margin:1vmin 0 0;font-size:3vmin}#bas a{color:#adb8c6}
+@media(orientation:portrait){#touches button{width:14vw;height:12vw;margin:1vw;font-size:6vw}#touches button.large{width:30vw;font-size:4.6vw}#mot{font-size:5vw}h1{font-size:12vw}#code span{width:12vw;height:15vw;line-height:15vw;font-size:9vw}#bas{font-size:4vw}}
+#ecran{background:#0a1119 center/cover no-repeat;-webkit-transition:background-image .6s;transition:background-image .6s;position:absolute;top:0;left:0;right:0;bottom:0}
+#ecran>svg{display:block;width:100%;height:100%}
+#ecran text{font-family:"Host Grotesk",Arial,sans-serif}
+#alerte{position:absolute;top:0;left:0;right:0;bottom:0;background:rgba(150,10,35,.86);text-align:center}
+#alerte.bravo{background:rgba(10,100,65,.92)}#alerte.aide{background:rgba(110,65,0,.92)}
+#alerte p{position:absolute;top:50%;left:6%;right:6%;margin:0;-webkit-transform:translateY(-50%);transform:translateY(-50%);font-size:11vh;line-height:1.1;font-weight:700}
+#alerte small{display:block;margin-top:2vh;font-size:5vh;font-weight:400}
+.clignote{-webkit-animation:cli 1.2s steps(2) infinite;animation:cli 1.2s steps(2) infinite}
+.gyro{-webkit-animation:cli .8s steps(2) infinite;animation:cli .8s steps(2) infinite}.gyro.autre{-webkit-animation-delay:.4s;animation-delay:.4s}
+@-webkit-keyframes cli{0%{opacity:1}100%{opacity:0}}
+@keyframes cli{0%{opacity:1}100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){.clignote,.gyro{-webkit-animation:none;animation:none}}

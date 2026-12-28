@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0b0d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Partie d'essai</title>
+<link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="studio.css">
+<style>
+/* Un jeu sur TV essayé seul : la TV simulée en haut, le téléphone du joueur en dessous (ou côte à côte quand l'écran est couché). */
+html,body{height:100%;overflow:hidden}
+body{display:flex;flex-direction:column;padding:var(--haut) env(safe-area-inset-right,0px) var(--bas) env(safe-area-inset-left,0px);background:#0b0b0d}
+#tele{position:relative;flex:none;width:100%;overflow:hidden;background:#000}
+#tele iframe{position:absolute;left:0;top:0;width:1280px;height:720px;border:0;transform-origin:0 0;pointer-events:none}
+.barre{flex:none;display:flex;align-items:center;gap:8px;padding:0 6px 0 14px;min-height:44px;color:var(--doux);font-size:15px}
+.barre span{flex:1}
+.barre button{min-height:44px;padding:0 12px;border:0;background:none;color:#fff;font-weight:600;font-size:15px}
+#telephone{flex:1;width:100%;min-height:0;border:0;background:var(--nuit)}
+.cachee:not(.grande) #tele{height:0!important}
+#grand{position:fixed;inset:0;z-index:5;display:grid;place-items:center;background:#000}
+#grand p{position:absolute;z-index:2;margin:0;padding:8px 14px;border-radius:12px;background:#000b;pointer-events:none}
+.grande #tele{position:fixed;z-index:6;left:50%;top:50%}
+.grande.debout #tele{transform:translate(-50%,-50%) rotate(90deg)}
+.grande:not(.debout) #tele{transform:translate(-50%,-50%)}
+/* Manette couchée : la TV simulée en grand, la manette du jeu posée dessus. Le tout tourne si l'écran reste debout. */
+.paysage{min-height:0;position:fixed;left:50%;top:50%;width:100vw;height:100vh;width:100dvw;height:100dvh;padding:0;transform:translate(-50%,-50%);background:#000}
+.paysage.debout{width:100vh;height:100vw;width:100dvh;height:100dvw;transform:translate(-50%,-50%) rotate(90deg)}
+.paysage .barre{display:none}.paysage #cote{display:contents}
+.paysage #tele{position:absolute;left:50%;top:50%;margin:0!important;transform:translate(-50%,-50%)}
+.paysage #telephone{position:absolute;left:env(safe-area-inset-left,0px);top:0;width:calc(100% - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px));height:100%;background:none}
+.paysage.debout #telephone{left:var(--haut);width:calc(100% - var(--haut) - var(--bas))}
+@media(orientation:landscape) and (max-height:600px){body{flex-direction:row;align-items:stretch}#cote{display:flex;flex-direction:column;justify-content:center;flex:none;width:54%}}
+</style>
+</head>
+<body>
+<div id="cote">
+  <div id="tele"></div>
+  <div class="barre"><span>TV simulée</span><button type="button" id="agrandir">Agrandir</button><button type="button" id="cacher" aria-pressed="false">Cacher</button></div>
+</div>
+<iframe id="telephone" title="Ton téléphone" allow="screen-wake-lock *; autoplay *; accelerometer *; gyroscope *; fullscreen *"></iframe>
+<script>
+{
+const jeu = new URLSearchParams(location.search).get("jeu") ?? "", $ = id => document.getElementById(id), corps = document.body;
+const sortir = () => location.replace(/^[a-z-]+$/.test(jeu) ? `../${jeu}/` : "../");
+window.essaiSortir = true;
+const jeuFenetre = () => $("telephone").contentWindow;
+window.essaiTV = o => jeuFenetre().essaiTV(o);
+window.essaiEtat = () => jeuFenetre().essaiEtat();
+let ecran = null;
+// Un jeu dont la manette se tient couchée l'appelle quand la manette apparaît (true) et disparaît (false).
+window.essaiPaysage = oui => { if (corps.classList.contains("paysage") === oui) return; if (oui) { corps.classList.remove("cachee"); grand(false); $("cacher").textContent = "Cacher"; $("cacher").setAttribute("aria-pressed", "false"); } corps.classList.toggle("paysage", oui); placer(); };
+function placer() {
+  const grande = corps.classList.contains("grande"), debout = innerHeight > innerWidth, t = $("tele"); corps.classList.toggle("debout", debout);
+  if (corps.classList.contains("paysage")) { const w = Math.min(corps.clientWidth, corps.clientHeight * 16 / 9); t.style.width = w + "px"; t.style.height = w * 9 / 16 + "px"; if (ecran) ecran.style.transform = `scale(${w / 1280})`; return; }
+  let l; if (grande) { const [a, b] = debout ? [innerHeight, innerWidth] : [innerWidth, innerHeight]; l = Math.min(a, b * 16 / 9); t.style.width = l + "px"; } else { t.style.width = ""; l = Math.min($("cote").clientWidth, innerHeight > innerWidth ? innerHeight * .34 * 16 / 9 : 9999); if (l < $("cote").clientWidth) { t.style.width = l + "px"; t.style.margin = "0 auto"; } else t.style.margin = ""; }
+  t.style.height = l * 9 / 16 + "px"; if (ecran) ecran.style.transform = `scale(${l / 1280})`;
+}
+if (/^[a-z-]+$/.test(jeu)) {
+  // La TV s'ouvre une fois le téléphone prêt.
+  $("telephone").onload = () => { if (!ecran && jeuFenetre().essaiTV) { ecran = document.createElement("iframe"); ecran.title = "TV simulée"; ecran.tabIndex = -1; ecran.src = `../${jeu}/tv.html?essai=1`; $("tele").append(ecran); placer(); } };
+  $("telephone").src = `../${jeu}/?essai=1`;
+} else sortir();
+const grand = oui => { corps.classList.toggle("grande", oui); $("grand")?.remove(); if (oui) { const d = document.createElement("div"); d.id = "grand"; corps.append(d); } placer(); };
+$("agrandir").onclick = () => { if (corps.classList.contains("cachee")) $("cacher").onclick(); grand(true); };
+$("tele").onclick = () => grand(!corps.classList.contains("grande"));
+$("cacher").onclick = () => { const c = corps.classList.toggle("cachee"); $("cacher").textContent = c ? "Montrer" : "Cacher"; $("cacher").setAttribute("aria-pressed", String(c)); };
+addEventListener("click", e => { if (e.target.id === "grand") grand(false); });
+addEventListener("resize", placer); placer();
+}
+</script>
+</body>
+</html>

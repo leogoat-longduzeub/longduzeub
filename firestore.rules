@@ -1,0 +1,101 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function connecte() { return request.auth != null; }
+
+    // ---- Groupe d'amis : profils et statistiques.
+    // Le code est aléatoire et impossible à lister : il faut le connaître pour lire.
+    match /groupes/{code}/joueurs/{uid} {
+      function valide() {
+        let d = request.resource.data;
+        return d.keys().hasOnly(['pseudo', 'photo', 'stats'])
+          && d.pseudo is string && d.pseudo.size() > 0 && d.pseudo.size() <= 16
+          && d.photo is string && d.photo.size() <= 60000
+          && (d.photo == '' || d.photo.matches('data:image/jpeg;base64,[A-Za-z0-9+/=]+'))
+          && d.stats is map && d.stats.size() <= 60;
+      }
+      allow read: if connecte() && code.matches('[A-Z2-9]{10}');
+      allow create, update: if connecte() && request.auth.uid == uid
+        && code.matches('[A-Z2-9]{10}') && valide();
+      allow delete: if connecte() && request.auth.uid == uid;
+    }
+
+    // ---- Salons de jeu en ligne. L'hôte est l'arbitre. Jamais de liste des salons.
+    match /salons/{code} {
+      function salon() { return get(/databases/$(database)/documents/salons/$(code)).data; }
+      function hote() { return connecte() && salon().hote == request.auth.uid; }
+      function ouvert() { return salon().expire > request.time; }
+      function membre() {
+        return connecte() && ouvert()
+          && exists(/databases/$(database)/documents/salons/$(code)/joueurs/$(request.auth.uid));
+      }
+      function texte(v, max) { return v is string && v.size() <= max; }
+      function salonValide() {
+        let d = request.resource.data;
+        return d.keys().hasOnly(['jeu', 'hote', 'phase', 'partie', 'etat', 'battement', 'expire'])
+          && texte(d.jeu, 30) && texte(d.hote, 128) && d.phase in ['attente', 'jeu']
+          && d.partie is int && texte(d.etat, 200000)
+          && d.battement == request.time
+          && d.expire is timestamp && d.expire < request.time + duration.value(25, 'h');
+      }
+
+      allow get: if connecte();
+      allow create: if connecte() && code.matches('[A-Z2-9]{6}') && salonValide()
+        && request.resource.data.hote == request.auth.uid;
+      // L'hôte écrit et peut passer la main. S'il ne répond plus, un joueur du salon prend sa place.
+      allow update: if connecte() && (
+        (resource.data.hote == request.auth.uid && salonValide())
+        || (membre() && request.resource.data.hote == request.auth.uid
+            && request.resource.data.battement == request.time
+            && resource.data.battement < request.time - duration.value(50, 's')
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['hote', 'battement'])));
+      // Un salon périmé peut être effacé et son code réutilisé.
+      allow delete: if connecte() && (resource.data.hote == request.auth.uid || resource.data.expire < request.time);
+
+      match /joueurs/{uid} {
+        function fiche() {
+          let d = request.resource.data;
+          return d.keys().hasOnly(['pseudo', 'photo', 'style', 'data', 'arrive'])
+            && texte(d.pseudo, 16) && d.pseudo.size() > 0
+            && texte(d.photo, 60000) && (d.photo == '' || d.photo.matches('data:image/jpeg;base64,[A-Za-z0-9+/=]+'))
+            && texte(d.style, 2000) && texte(d.data, 20000) && d.arrive is timestamp;
+        }
+        allow read: if membre() || hote() || (connecte() && request.auth.uid == uid);
+        allow create, update: if connecte() && request.auth.uid == uid && ouvert() && fiche();
+        allow delete: if connecte() && (request.auth.uid == uid || hote());
+      }
+      // Secret d'un joueur (rôle, mot) : l'hôte écrit, lui seul lit.
+      match /prives/{uid} {
+        allow read: if connecte() && (request.auth.uid == uid || hote());
+        allow create, update: if hote() && request.resource.data.keys().hasOnly(['data']) && texte(request.resource.data.data, 30000);
+        allow delete: if hote();
+      }
+      // Secret partagé par plusieurs joueurs (les loups, une équipe).
+      match /canaux/{nom} {
+        allow read: if connecte() && (request.auth.uid in resource.data.membres || hote());
+        allow create, update: if hote() && request.resource.data.keys().hasOnly(['membres', 'data'])
+          && request.resource.data.membres is list && request.resource.data.membres.size() <= 60
+          && texte(request.resource.data.data, 60000);
+        allow delete: if hote();
+      }
+      // Action envoyée à l'hôte (vote, capture, pouvoir).
+      match /actions/{id} {
+        allow read: if connecte() && (hote() || resource.data.de == request.auth.uid);
+        allow create: if membre() && request.resource.data.keys().hasOnly(['de', 'type', 'data', 't'])
+          && request.resource.data.de == request.auth.uid && request.resource.data.t == request.time
+          && texte(request.resource.data.type, 40) && texte(request.resource.data.data, 10000);
+        allow delete: if hote();
+      }
+      // Position d'un joueur : il choisit qui la voit. Illisible si plus aucun hôte depuis 2 heures.
+      match /positions/{uid} {
+        allow read: if connecte() && (request.auth.uid == uid
+          || (membre() && salon().battement > request.time - duration.value(2, 'h') && (salon().hote == request.auth.uid || resource.data.pour.hasAny([request.auth.uid, 'tous']))));
+        allow create, update: if membre() && request.auth.uid == uid
+          && request.resource.data.keys().hasOnly(['pour', 'data', 't'])
+          && request.resource.data.pour is list && request.resource.data.pour.size() <= 60
+          && texte(request.resource.data.data, 2000) && request.resource.data.t == request.time;
+        allow delete: if connecte() && (request.auth.uid == uid || hote());
+      }
+    }
+  }
+}

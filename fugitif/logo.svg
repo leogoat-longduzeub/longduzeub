@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs>
+<radialGradient id="a" cx=".32" cy=".22" r=".95"><stop stop-color="#ffc79b"/><stop offset=".38" stop-color="#ff8145"/><stop offset="1" stop-color="#b8330f"/></radialGradient>
+<linearGradient id="b" x1=".1" x2=".9" y2="1"><stop stop-color="#8ffbe6"/><stop offset=".5" stop-color="#1fc9c0"/><stop offset="1" stop-color="#0a7690"/></linearGradient>
+<linearGradient id="c" x2="0" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#ffe0cb"/></linearGradient></defs>
+<g class="g-anneau"><ellipse cx="50" cy="81" rx="38" ry="12" fill="none" stroke="#07566e" stroke-width="10"/><ellipse cx="50" cy="78" rx="38" ry="12" fill="none" stroke="url(#b)" stroke-width="10"/></g>
+<g class="g-epingle"><path d="M50 85C40 69 17 58 17 36A33 33 0 0 1 83 36C83 58 60 69 50 85Z" fill="url(#a)"/>
+<circle cx="50" cy="36" r="23.500" fill="#8f2a10"/><circle cx="50" cy="37" r="22" fill="#a8390f"/>
+<g fill="none" stroke="url(#c)" stroke-width="5.600" stroke-linecap="round" stroke-linejoin="round"><path d="M52.500 30 47.500 39.500 55 44 53 52.500"/><path d="M47.500 39.500 44 46 36 46.500"/><path d="M52 30.500 44 29.500 39 35" stroke-width="4.600"/><path d="M53 31 58 36 64 33.500" stroke-width="4.600"/></g><circle cx="56.500" cy="22.500" r="5" fill="#fff"/>
+<ellipse cx="32" cy="17" rx="9" ry="4.500" fill="#fff" opacity=".7" transform="rotate(-42 32 17)"/></g>
+<path d="M15 82Q22 89 36 91" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="3" stroke-linecap="round"/></svg>

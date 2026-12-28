@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Le Fugitif</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#b5451f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="icon" href="logo.svg">
+<link rel="preload" href="../commun/host-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../commun/base.css">
+<link rel="stylesheet" href="../classement/cosmetiques.css">
+<link rel="stylesheet" href="../commun/accueil.css">
+<link rel="stylesheet" href="../commun/studio.css">
+<link rel="stylesheet" href="leaflet/leaflet.css">
+<link rel="stylesheet" href="style.css">
+<script src="../commun/accueil.js"></script>
+</head>
+<body>
+<main class="ecran page" id="accueil">
+  <header class="haut"><a class="retour" href="../" aria-label="Retour au menu"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></a><h1>Fugitif</h1></header>
+  <div class="ac-photo"><img src="../commun/photos/fugitif.jpg" alt=""></div>
+</main>
+
+<main class="page" id="connexion" hidden>
+  <header class="haut"><button id="retouraccueil" type="button" aria-label="Retour"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><h1>Fugitif</h1></header>
+  <div class="salon-bloc" id="blocpseudo"><label for="pseudo">Ton pseudo</label><input class="champ" id="pseudo" maxlength="16" autocomplete="nickname" enterkeyhint="done"></div>
+  <div class="salon-bloc">
+    <button class="btn fort" id="reprendre" type="button" hidden></button>
+    <button class="btn fort" id="creer" type="button">Créer une partie</button>
+    <p class="salon-ou">ou entre le code de l'hôte</p>
+    <form class="salon-rejoindre" id="rejoindre"><input class="champ salon-code" id="code" maxlength="7" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="K7PRZM" aria-label="Code de la partie" enterkeyhint="go"><button class="btn">Rejoindre</button></form>
+  </div>
+  <p class="salon-mot" id="mot" role="status"></p>
+</main>
+
+<main class="ecran page" id="prepa" hidden>
+  <header class="haut"><button class="retour" id="quitterprepa" type="button" aria-label="Quitter le salon"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><h1>Salon</h1><span></span></header>
+  <div class="salon-carton" id="salon"><span>Code de la partie</span><b id="lecode"></b><div id="inviter"></div></div>
+  <button class="btn" id="autrejeu" type="button">Changer de jeu</button>
+  <button class="gros fort" id="gps" type="button">Activer ma position</button>
+  <p class="note" id="gpsnote" role="status"></p>
+  <section id="blocoptions"><h2>Options de la partie</h2><div class="puces" id="resume"></div><button class="gros" id="modifier" type="button">Modifier les options</button></section>
+  <div id="hote" hidden>
+    <h2>Le mode</h2>
+    <div id="modes" role="radiogroup" aria-label="Mode de jeu"></div>
+    <p class="note" id="modetexte"></p>
+    <h2>La zone</h2>
+    <div id="choixcarte"><div id="minicarte"></div><button id="recentrer" type="button">Ma position</button></div>
+    <label class="glisse">Rayon <b id="rayontxt"></b><input id="rayon" type="range" min="0" max="100" value="45"></label>
+  </div>
+  <h2>Les joueurs</h2>
+  <div class="segments" id="segequipes" hidden></div>
+  <p class="note" id="equipesnote"></p>
+  <ul id="inscrits"></ul>
+  <div id="depart"><p class="erreur" id="blocage" role="alert"></p><button class="gros fort" id="lancer" type="button" hidden>Lancer la partie</button></div>
+</main>
+
+<div class="ecran" id="role" hidden></div>
+
+<div class="ecran" id="jeu" hidden>
+  <div id="carte"></div>
+  <div id="rouge" aria-hidden="true"></div>
+  <div id="panne" hidden><div></div><b>Carte coupée</b><span id="pannetxt"></span></div>
+  <div id="tete">
+    <div id="compteurs"><div><small>Temps</small><b id="temps"></b></div><div><small>Zone</small><b id="rayonzone"></b></div><div id="vie" hidden><i></i></div></div>
+    <div id="infos"></div>
+  </div>
+  <div id="messages" role="status"></div>
+  <button class="rondbtn" id="menujeu" type="button" aria-label="Options et quitter"></button>
+  <div id="gauche"><button class="rondbtn" id="enpoche" type="button" aria-label="Mode poche"></button><button class="rondbtn" id="moncode" type="button" hidden></button></div>
+  <button id="restants" type="button" aria-label="Voir les joueurs"></button>
+  <div id="cote"><button class="rondbtn" id="centrer" type="button" aria-label="Me recentrer"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="6"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button></div>
+  <div id="viser" hidden><p></p><div><button type="button" id="viserannule">Annuler</button><button type="button" class="fort" id="viserok" disabled>Valider</button></div></div>
+  <div id="barre"></div>
+</div>
+
+<main class="ecran page" id="fin" hidden></main>
+
+<div id="noir" hidden><b id="noirtemps"></b><p id="noirtxt"></p><p id="noiraide">Garde ce mode allumé dans ta poche. Appuie 1 seconde pour revenir.</p></div>
+<dialog id="feuille"></dialog>
+
+<script src="../reglages.js"></script>
+<script src="../commun/sons.js"></script>
+<script src="../compte.js"></script>
+<script src="../commun/salon.js"></script>
+<script src="../classement/passe.js"></script>
+<script src="leaflet/leaflet.js"></script>
+<script src="moteur.js"></script>
+<script src="icones.js"></script>
+<script src="entrainement.js"></script>
+<script src="jeu.js"></script>
+</body>
+</html>
