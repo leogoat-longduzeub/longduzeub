@@ -355,10 +355,10 @@ class Qui:
             p = P["pions"][i][0]; e = doux(f, .02, .12); montrer(q, f > .02); c, b = P["tete", p.name]; b += R(an); q.location = p.location + Vector(a * b for a, b in zip(c, p.scale)) + Vector((sin(b), 0, cos(b))) * (.42 + .16 * e); q.rotation_euler = (0, b, 0); q.scale = (1, 1, max(.01, e))
         c = monde(P["E"], (.95, .30, 1.2)); h = v * (.35 + .65 * exp(-f / .2)); P["halo"](.30 * h, c + Vector((0, .9, 0)), 1.5); P["lampe"](45 * h, c + Vector((-.3, -1.3, .5)))
 
-# ---------- Dessin : le crayon se soulève et dessine en l'air deux gros ronds, avec un point décentré dans chacun : deux yeux qui louchent vers lui ----------
+# ---------- Dessin : le crayon se soulève et dessine en l'air deux gros ronds, fermés, avec un point décentré vers le bas dans chacun : deux yeux qui regardent en bas ----------
 @scene("dessin", 2.6, 1.72, .12)
 class Dessin:
-    Y = -.25; YEUX = ((-.92, 1.42), (.34, 1.47)); RAYON = .56; POINT = (.21, .17)
+    Y = -.25; YEUX = ((-.92, 1.42), (.34, 1.47)); RAYON = .56; POINT = (0, -.27)
     def rond(c, k, tours=1.06): x, z = c; return [(x + Dessin.RAYON * (1 + .035 * sin(3 * a + k)) * cos(a), z + Dessin.RAYON * (1 + .03 * sin(2 * a + k)) * sin(a)) for a in (pi / 2 + 2 * pi * tours * i / 90 for i in range(91))]
     def trait(pts, m, r=.052):
         c = bpy.data.curves.new("t", "CURVE"); c.dimensions = "3D"; c.bevel_depth = r; c.bevel_resolution = 6; c.use_fill_caps = True; c.bevel_factor_mapping_end = "SPLINE"; q = c.splines.new("POLY"); q.points.add(len(pts) - 1)
@@ -383,7 +383,7 @@ class Dessin:
         else:
             j = max(i for i, c in enumerate(cles) if c[0] <= s); p = cles[j][1].copy()
             if j + 1 < len(cles): w = doux(s, cles[j][0], cles[j + 1][0]); p = p.lerp(cles[j + 1][1], w) + Vector((0, -.22 * sin(pi * w) * (cles[j + 1][1] - cles[j][1]).length, 0))
-        r = doux(s, .10, .46); fin = max(0, s - 1.76); p += Vector((.30, -.25, .22)) * (1 - exp(-fin / .10)) if fin else Vector((0, 0, 0))
+        r = doux(s, .10, .46); fin = max(0, s - 1.76); p += Vector((.66, -.30, .30)) * (1 - exp(-fin / .10)) if fin else Vector((0, 0, 0))
         vib = R(3) * sin(s * 31) * (1 if pts else 0); E = P["E"]; E.location = p; E.rotation_mode = "QUATERNION"; E.rotation_quaternion = P["rot"].slerp(Euler((R(24) + vib, R(36) + vib + R(9) * (1 - exp(-fin / .1)), R(-10))).to_quaternion(), r)
         P["vieux"].data.bevel_factor_start = min(.999, doux(s, .06, .42)); montrer(P["vieux"], s < .42)
         for (a, b, _), o in zip(P["etapes"], P["traits"]): o.data.bevel_factor_end = max(.001, doux(s, a, b)); montrer(o, s > a)
