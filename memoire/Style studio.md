@@ -8,7 +8,7 @@ Sobre et haut de gamme : un objet 3D en grand, une couleur profonde par jeu, peu
 - Police Host Grotesk (`commun/host-grotesk.woff2`), titres serrés, graisse 600.
 - Chaque page règle `--teinte`, `--nuit`, `--carte`, `--actif`, `--doux` et `--clair` (petits titres). Si `--teinte` est trop proche de `--carte`, régler aussi `--degrade`.
 - Une animation répond toujours à un geste, et s'éteint si le téléphone demande moins de mouvement.
-- À la souris, l'icône d'un jeu grossit (case 1,07, objet 1,09) avec le son `survol`, une note par jeu. Rien au doigt.
+- À la souris, l'icône d'un jeu grossit (case 1,07, objet 1,09) avec le son `effleure`, un « ouh » en fondu, le même pour tous. Rien au doigt.
 
 ## Où
 - Tout est dans `commun/studio.css`, à charger après `base.css` et `cosmetiques.css`.

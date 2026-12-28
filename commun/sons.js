@@ -25,7 +25,7 @@ var Sons = (function () {
     "braquage": "bon faux coffre alerte urgent papier elan" + FIN, "chasse-photo": "photo envoye urgent cloche revele applaudir" + FIN, "tueur": "carte lame gong nouvelle" + FIN,
     "petit-bac": "suspense depart crayon urgent cloche bon faux envoye" + FIN, "bon-ordre": "carte envoye urgent revele suspense faux piece applaudir" + FIN, "rafale": "compte depart bon faux envoye revele applaudir" + FIN,
     "plus-proche": "tic envoye urgent suspense revele piece applaudir" + FIN, "tanks": "tir impact brique explosion largage bonus compte depart cloche applaudir" + FIN,
-    "course": "compte depart klaxon glisse elan ressort bonus tonnerre explosion cloche applaudir" + FIN, "dessin": "crayon buzz bon faux urgent cloche applaudir revele" + FIN, "tv": "pop depart", "menu": "survol piece" };
+    "course": "compte depart klaxon glisse elan ressort bonus tonnerre explosion cloche applaudir" + FIN, "dessin": "crayon buzz bon faux urgent cloche applaudir revele" + FIN, "tv": "pop depart", "menu": "effleure piece" };
 
   var racine = (function () { var l = document.getElementsByTagName("script"), i, s; for (i = l.length - 1; i >= 0; i--) { s = l[i].src || ""; if (/\/commun\/sons\.js/.test(s)) return s.replace(/sons\.js.*$/, "sons/"); } return "../commun/sons/"; })();
   var bouts = location.pathname.split("/"), page = BRUITS[bouts[bouts.length - 2]] ? bouts[bouts.length - 2] : "menu", ecranTV = page === "tv" || /\/tv(\.html)?$/.test(location.pathname);

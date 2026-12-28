@@ -3,7 +3,8 @@
 ## 2026-12-28
 - Le propriétaire de la copie confirme que l'appli est à lui : la question de la licence ne bloque plus la mise en ligne. Restent GitHub Pages et le projet Firebase (voir `MISE-EN-LIGNE.md`).
 - GitHub Pages activé avec la branche `gh-pages`, copie de `main`. Pour mettre à jour la version en ligne, il faut envoyer `main` sur `gh-pages`. Firebase reste à faire.
-- Menu : à la souris, l'icône d'un jeu grossit avec un son doux (`survol.mp3`, refait par `source/sons/survol.py`). Rien ne change au doigt. Le navigateur bloque le son jusqu'au premier clic. En ligne.
+- Menu : à la souris, l'icône d'un jeu grossit avec un son doux. Rien ne change au doigt. Le navigateur bloque le son jusqu'au premier clic. En ligne.
+- Le son des icônes a déplu : remplacé par `effleure.mp3` (refait par `source/sons/effleure.py`), choisi à l'oreille par l'utilisateur.
 - Notes rangées, nouvelle note [[Mise en ligne]].
 
 ## 2026-12-27
