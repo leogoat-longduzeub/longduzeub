@@ -1,6 +1,7 @@
 # Journal
 
 ## 2026-12-28
+- Scène de Course de fous en ligne : deux coups de volant, pneus qui crissent, puis le choc. Image finale nette sur ordinateur.
 - Fugitif refait en ligne : épingle droite au centre du trou, gyrophares rouge et bleu, sirène. Clignotement gardé sous trois éclats par seconde.
 - Scène de Fugitif en ligne : l'épingle se cache, puis la lumière la surprend.
 - Scène de Petit bac en ligne : les cubes roulent et écrivent LONG DU ZEUB. Sur ordinateur, sa première et sa dernière image sont nettes.
