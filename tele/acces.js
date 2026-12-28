@@ -34,8 +34,8 @@ var Acces = (function () {
     });
   }
   A.lire = function (code, fn) {
-    demander("/salons/" + code, ["jeu", "phase", "etat", "expire"], function (s, f) {
-      fn(s, f && { jeu: f.jeu.stringValue, phase: f.phase.stringValue, etat: f.etat.stringValue, ouverte: Date.parse(f.expire.timestampValue) > +new Date() + A.ecart });
+    demander("/salons/" + code, ["jeu", "phase", "etat", "expire", "battement"], function (s, f) {
+      fn(s, f && { jeu: f.jeu.stringValue, phase: f.phase.stringValue, etat: f.etat.stringValue, ouverte: Date.parse(f.expire.timestampValue) > +new Date() + A.ecart, silence: f.battement ? +new Date() + A.ecart - Date.parse(f.battement.timestampValue) : 0 }); // silence : depuis combien de millisecondes plus aucun téléphone ne tient la partie (l'hôte écrit toutes les 22 s)
     });
   };
   A.boite = function (code, fn) { demander("/salons/" + code + "/canaux/tele-tv", ["data"], function (s, f) { fn(s, f ? f.data.stringValue : null); }); };

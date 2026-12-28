@@ -126,6 +126,7 @@ const Compte = (() => {
   async function toutEffacer() {
     if (partage && (memoire.groupe || memoire.secours)) { const b = await connecter(); for (const c of [memoire.groupe, memoire.secours]) if (c) await b.effacer(c); }
     memoire = vide(); for (const k of Object.keys(localStorage)) if (k.startsWith("longduzeub")) localStorage.removeItem(k);
+    try { indexedDB.deleteDatabase("longduzeub-album"); } catch {} // les albums des soirées
   }
 
   function total(j) {
@@ -137,6 +138,12 @@ const Compte = (() => {
   // Une couleur par joueur, la même partout. Assez foncées pour une initiale blanche.
   const COULEURS = ["#b3263c", "#b4511b", "#8a6700", "#3f7a22", "#0f7660", "#12708f", "#2f5bc4", "#6a45c9", "#a2349f", "#b02f6b", "#6b5544", "#50606e"];
   function couleur(j) { const c = j?.style?.couleur ?? j?.stats?._style?.couleur; if (COULEURS.includes(c)) return c; let h = 0; for (const l of j?.pseudo ?? "") h = (h * 31 + l.codePointAt(0)) >>> 0; return COULEURS[h % COULEURS.length]; }
+  // Dans un salon, deux joueurs n'ont pas la même couleur (jusqu'à 12) : le premier arrivé garde la sienne, une couleur choisie passe avant une couleur tirée du pseudo.
+  function distinguer(l) {
+    const pris = new Set(), choisie = j => COULEURS.includes(j.style?.couleur);
+    for (const j of [...l.filter(choisie), ...l.filter(j => !choisie(j))]) { let k = COULEURS.indexOf(couleur(j)); if (pris.size < 12) while (pris.has(k)) k = (k + 5) % 12; pris.add(k); j.style = { ...j.style, couleur: COULEURS[k] }; }
+    return l;
+  }
 
   function avatar(j) {
     const s = document.createElement("span"); s.className = "rond";
@@ -178,5 +185,5 @@ const Compte = (() => {
   addEventListener("error", e => { if (e.message) noter(e.message, `${e.filename}:${e.lineno}`); });
   addEventListener("unhandledrejection", e => noter(e.reason?.message ?? e.reason, e.reason?.stack?.split("\n")[1] ?? ""));
 
-  return { resteSemaine: () => 7 - (jourLocal() + 3) % 7, COULEURS, couleur, debut, face, semaine, mois, confort, changerConfort, pannes, noter, moi, joueurs, terminer, apresPartie: f => suites.push(f), changerStyle, changerPasse, parJeu, connecter, avatar, total, modifier, synchroniser, reduire, creer, rejoindre, quitter, partage, creerSecours, retrouver, toutEffacer, secours: () => memoire.secours, groupe: () => memoire.groupe };
+  return { resteSemaine: () => 7 - (jourLocal() + 3) % 7, COULEURS, couleur, distinguer, debut, face, semaine, mois, confort, changerConfort, pannes, noter, moi, joueurs, terminer, apresPartie: f => suites.push(f), changerStyle, changerPasse, parJeu, connecter, avatar, total, modifier, synchroniser, reduire, creer, rejoindre, quitter, partage, creerSecours, retrouver, toutEffacer, secours: () => memoire.secours, groupe: () => memoire.groupe };
 })();

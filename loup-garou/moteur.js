@@ -11,15 +11,19 @@ const Moteur = (() => {
   const variante = (nom, n) => nom + (1 + Math.floor(Math.random() * n));
 
   // Secondes laissées pour agir ("libre" = sans limite).
-  const TEMPS = { cartes: 60, cupidon: 45, amoureux: 25, garde: 30, voyante: 30, vision: 12, loups: 60, colere: 40, sauvage: 35, chien: 30, trappeur: 30, louvoyant: 30, renard: 30, detective: 35, grand: 30, hurleur: 30, pretre: 30, assassin: 30, pyromane: 30, dictateur: 30, noir: 25, blanc: 30, sorciere: 45, corbeau: 25, flute: 35, charmes: 20, chasseur: 35, succession: 30, capitaine: 45, vote: 45 };
+  const TEMPS = { cartes: 60, cupidon: 45, amoureux: 25, garde: 30, voyante: 30, vision: 12, loups: 60, colere: 40, sauvage: 35, chien: 30, trappeur: 30, louvoyant: 30, renard: 30, detective: 35, grand: 30, hurleur: 30, pretre: 30, assassin: 30, pyromane: 30, dictateur: 30, noir: 25, blanc: 30, sorciere: 45, corbeau: 25, flute: 35, charmes: 20, chasseur: 35, succession: 30, capitaine: 45, vote: 45, parole: 20 };
   const RYTHME = { rapide: .6, normal: 1, tranquille: 1.7 };
   // Étapes où chacun peut voir qui doit agir et qui a répondu.
-  const OUVERTES = ["cartes", "amoureux", "charmes", "capitaine", "debat", "vote", "chasseur", "succession"];
+  const OUVERTES = ["cartes", "amoureux", "charmes", "capitaine", "debat", "parole", "vote", "chasseur", "succession"];
   const MEUTE = ["loup", "noir", "blanc", "grand", "louvoyant", "louveteau", "hurleur"], TUEURS = ["blanc", "assassin", "pyromane"];
   // Rôles appelés la nuit, un par un. "vision" suit ceux qui apprennent quelque chose.
   const APPELS = ["garde", "trappeur", "voyante", "vision", "louvoyant", "vision", "renard", "vision", "detective", "vision", "loups", "colere", "noir", "grand", "blanc", "hurleur", "sorciere", "pretre", "assassin", "pyromane", "dictateur", "corbeau", "flute"];
   const SEULS = [...new Set(APPELS)].filter(x => !["vision", "loups", "colere"].includes(x));
-  const DE_JOUR = ["cartes", "aube", "capitaine", "elu", "corbeau_jour", "peur", "coup", "debat", "vote", "verdict", "chasseur", "tir", "succession", "fin"];
+  const DE_JOUR = ["cartes", "aube", "capitaine", "elu", "corbeau_jour", "peur", "coup", "evenement", "parole", "debat", "vote", "verdict", "chasseur", "tir", "succession", "fin"];
+
+  // Les mots que les morts peuvent souffler au village : assez vagues pour qu'on se dispute dessus.
+  const SIGNES = ["Miroir", "Fleur", "Couteau", "Rire", "Silence", "Gauche", "Droite", "Lune", "Soleil", "Mensonge", "Ami", "Faim", "Chaussure", "Fenêtre", "Rouge", "Bleu", "Voisin", "Secret", "Main", "Regard", "Feu", "Eau", "Porte", "Chanson", "Hier", "Trop calme", "Trop bavard", "Lunettes", "Cheveux", "Dernier", "Premier", "Peur", "Pain", "Cloche", "Ombre", "Promesse", "Chat", "Pluie", "Deux", "Personne"];
+  const BRUITS = ["porte", "tonnerre", "gong"], EVENEMENTS = ["brouillard", "fete", "orage", "silence"];
 
   function nouvelle({ joueurs, roles, options }, t) {
     const tirage = melanger(roles), G = {
@@ -27,7 +31,8 @@ const Moteur = (() => {
       amoureux: null, infectes: [], charmes: [], potions: { vie: 1, mort: 1 }, noir: 1, garde: null, ancien: 1, pouvoirs: 1, idiot: 0,
       renard: 1, piege: 1, eau: 1, coup: 1, juge: 1, peur: null, essence: [], modele: null, contrat: null, pourquoi: {},
       capitaine: null, nuit: {}, corbeau: null, infos: {}, journal: [], vainqueur: null, pause: 0,
-      options: { rythme: "normal", debat: 180, capitaine: true, reveler: true, collectif: false, ...options },
+      calme: 0, serie: 0, moitie: 0, evenement: null, recit: [], paris: {}, fantomes: {}, bruits: [], bruit: null, mots: {},
+      options: { rythme: "normal", debat: 180, capitaine: true, reveler: true, collectif: false, parole: 0, evenements: false, ...options },
     };
     joueurs.forEach((j, i) => { G.joueurs[j.id] = { id: j.id, role: tirage[i], vivant: true }; G.infos[j.id] = []; });
     const m = G.ordre.find(id => G.joueurs[id].role === "mercenaire");
@@ -40,6 +45,8 @@ const Moteur = (() => {
   // Petites questions
   const vivants = G => G.ordre.filter(id => G.joueurs[id].vivant);
   const role = (G, id) => G.joueurs[id].role;
+  // Ce qui s'est passé, pour raconter la partie à la fin : q = quoi, a = joueurs concernés, x = un détail.
+  const noter = (G, q, a = [], x) => { (G.recit ??= []).push({ t: G.tour, j: DE_JOUR.includes(G.etape?.nom) ? 1 : 0, q, a: [a].flat().filter(Boolean), ...(x === undefined ? {} : { x }) }); };
   const estLoup = (G, id) => MEUTE.includes(role(G, id)) || G.infectes.includes(id);
   const camp = (G, id) => G.infectes.includes(id) ? "loups" : role(G, id) === "ange" && G.tour > 1 || role(G, id) === "mercenaire" && !contratOuvert(G) ? "village" : R[role(G, id)].camp;
   const contratOuvert = G => !!G.contrat && (G.tour <= 2 || G.mercenaire);
@@ -75,7 +82,7 @@ const Moteur = (() => {
       case "voyante": case "garde": case "corbeau": case "cupidon": return G.pouvoirs ? avec(G, nom) : [];
       case "vision": return G.nuit.vision ? [G.nuit.vision] : [];
       case "flute": return avec(G, "flute");
-      case "chasseur": case "succession": return [G.aAgir];
+      case "chasseur": case "succession": case "parole": return [G.aAgir];
       default: return [];
     }
   }
@@ -104,7 +111,8 @@ const Moteur = (() => {
     const debut = t + parole.reduce((s, k) => s + (DUREES[k] ?? 0) + .35, 0) * 1000;
     let fin = null;
     if (!qui.length) fin = debut + (attente || (nom in TEMPS ? 5 + Math.random() * 6 : 2.5)) * 1000;
-    else if (nom === "debat") fin = o.debat ? debut + o.debat * 1000 : null;
+    else if (nom === "debat") fin = o.debat ? debut + o.debat * ({ fete: 1.5, orage: .5 }[G.evenement] ?? 1) * 1000 : null;
+    else if (nom === "parole") fin = debut + (o.parole || TEMPS.parole) * 1000;
     else if (o.rythme !== "libre" && !(o.collectif && ["cartes", "amoureux", "vote", "capitaine"].includes(nom))) fin = debut + TEMPS[nom] * (RYTHME[o.rythme] ?? 1) * 1000;
     G.n++;
     G.etape = { n: G.n, nom, acteurs: qui, choix: {}, valides: [], narr: parole, debut, ouvert: debut, fin, data };
@@ -123,6 +131,12 @@ const Moteur = (() => {
         if (e === "chasseur" && !vivants(G).length) continue;
         return ouvrir(G, e, t, [e]);
       }
+      // Temps de parole : un tour de table avant le débat, sauf un jour de silence.
+      if (nom === "parole") {
+        const v = vivants(G), k = Math.floor(Math.random() * v.length); if (!G.options.parole || G.evenement === "silence") continue;
+        G.file.unshift(...[...v.slice(k), ...v.slice(0, k)].map(id => "parole:" + id)); G.tourDeTable = 1; continue;
+      }
+      if (nom.startsWith("parole:")) { const id = nom.slice(7); if (!G.joueurs[id]?.vivant) continue; G.aAgir = id; const un = G.tourDeTable; G.tourDeTable = 0; return ouvrir(G, "parole", t, un ? ["parole"] : [], { id }); }
       if (!appele(G, nom)) continue;
       return demarrer(G, nom, t);
     }
@@ -130,14 +144,15 @@ const Moteur = (() => {
 
   function crepuscule(G) {
     G.tour++;
-    G.nuit = { peurAvant: G.nuit.peur }; G.corbeau = null;
+    G.nuit = { peurAvant: G.nuit.peur }; G.corbeau = null; G.evenement = null; G.paris = {};
+    G.mots = Object.fromEntries(G.ordre.filter(id => !G.joueurs[id].vivant).map(id => [id, melanger(SIGNES).slice(0, 3)]));
     if (G.colere) { G.nuit.colere = 1; G.colere = 0; }
     const f = ["nuit"];
     if (G.tour === 1) { f.push("cupidon", "amoureux"); if (G.options.collectif && existe(G, "cupidon")) f.push("nuit"); }
     if (G.tour === 1) f.push("sauvage", "chien");
     f.push(...APPELS, "charmes", "aube", "bilan");
     if (G.tour === 1 && G.options.capitaine) f.push("capitaine", "elu");
-    f.push("coup", "peur", "corbeau_jour", "debat", "vote", "verdict", "bilan", "crepuscule");
+    f.push("coup", "peur", "corbeau_jour", "evenement", "parole", "debat", "vote", "verdict", "bilan", "crepuscule");
     G.file = f;
   }
 
@@ -145,7 +160,7 @@ const Moteur = (() => {
     const col = G.options.collectif;
     switch (nom) {
       case "cartes": return ouvrir(G, nom, t, [variante("intro", 2), col ? "passe" : "cartes"]);
-      case "nuit": return ouvrir(G, nom, t, [G.tour === 1 ? hasard(["nuit1", "nuit2"]) : variante("nuit", 4)]);
+      case "nuit": return ouvrir(G, nom, t, [G.tour === 1 ? hasard(["nuit1", "nuit2"]) : variante("nuit", 8)]);
       case "amoureux": return ouvrir(G, nom, t, [col ? "amoureux_tour" : "amoureux"]);
       case "loups": return ouvrir(G, nom, t, [G.tour === 1 ? "loups1" : variante("loups", 3)]);
       case "vision": return ouvrir(G, nom, t, [], { de: role(G, G.nuit.vision) });
@@ -156,7 +171,16 @@ const Moteur = (() => {
       case "peur": if (!G.nuit.peur || !G.joueurs[G.nuit.peur].vivant) return suivante(G, t);
         return ouvrir(G, nom, t, ["peur"], { id: G.nuit.peur }, 3);
       case "coup": return coup(G, t);
-      case "debat": return ouvrir(G, nom, t, [variante("debat", 4)]);
+      case "evenement": {
+        const o = G.options, l = EVENEMENTS.filter(x => x !== G.dernier && (x !== "brouillard" || !col) && (x !== "silence" || o.lieu !== "distance") && (!["fete", "orage"].includes(x) || o.debat));
+        if (!o.evenements || !l.length || Math.random() < .45) return suivante(G, t);
+        G.evenement = G.dernier = hasard(l); noter(G, "evenement", [], G.evenement); return ouvrir(G, nom, t, [G.evenement], { quoi: G.evenement }, 3.5);
+      }
+      case "debat": {
+        const reste = vivants(G).length, avant = [];
+        if (reste === 3 && G.ordre.length > 4) avant.push("trois"); else if (!G.moitie && G.ordre.length > 6 && reste <= G.ordre.length / 2) { G.moitie = 1; avant.push("moitie"); }
+        return ouvrir(G, nom, t, [...avant, variante("debat", 4)]);
+      }
       case "vote": { const bis = G.voteBis; G.voteBis = 0; return ouvrir(G, nom, t, [bis ? "juge" : variante("vote", 2)], { bis: !!bis }); }
       case "verdict": return verdict(G, t);
       default: return ouvrir(G, nom, t, [nom]);
@@ -173,12 +197,12 @@ const Moteur = (() => {
     if (cause === "loups" && role(G, id) === "chevalier" && G.pouvoirs) { const i = G.ordre.indexOf(id); G.rouille = [...G.ordre.slice(i + 1), ...G.ordre.slice(0, i)].find(x => G.joueurs[x].vivant && estLoup(G, x)) ?? null; }
     if (role(G, id) === "ange" && G.tour === 1 && !["chagrin", "depart"].includes(cause)) G.angeMort = id;
     liste.push({ id, cause });
-    G.journal.push({ tour: G.tour, id, cause });
+    G.journal.push({ tour: G.tour, id, cause }); noter(G, "mort", id, cause);
     if (cause !== "depart" && role(G, id) === "chasseur" && G.pouvoirs) G.suites.push("chasseur:" + id);
     if (G.capitaine === id) G.suites.push("succession:" + id);
     if (G.amoureux?.includes(id)) tuer(G, G.amoureux.find(x => x !== id), "chagrin", liste);
   }
-  function convertir(G, id, cause) { G.infectes.push(id); G.pourquoi[id] = cause; G.infos[id].push({ type: "infecte", tour: G.tour }); }
+  function convertir(G, id, cause) { noter(G, "converti", id, cause); G.infectes.push(id); G.pourquoi[id] = cause; G.infos[id].push({ type: "infecte", tour: G.tour }); }
   const avecSuites = (G, f) => { G.suites = []; const l = []; f(l); G.file.unshift(...G.suites); delete G.suites; return l; };
 
   function aube(G, t) {
@@ -190,11 +214,11 @@ const Moteur = (() => {
       for (const [quoi, w] of [["victime", N.victime], ["colere", N.victime2], ["grand", N.victime3]]) {
         let v = w;
         if (!v || !G.joueurs[v].vivant) continue;
-        if (N.protege === v) continue;
+        if (N.protege === v) { noter(G, "protege", v); continue; }
         if (N.piege === v && G.piege) { G.piege = 0; const p = hasard(meuteVivante(G)); if (p) tuer(G, p, "piege", l); continue; }
         if (quoi === "victime" && N.infecte) { convertir(G, v, "noir"); G.noir = 0; continue; }
-        if (quoi === "victime" && N.sauve) continue;
-        if (role(G, v) === "ancien" && G.ancien) { G.ancien = 0; continue; }
+        if (quoi === "victime" && N.sauve) { noter(G, "sauve", v); continue; }
+        if (role(G, v) === "ancien" && G.ancien) { G.ancien = 0; noter(G, "resiste", v); continue; }
         tuer(G, v, "loups", l);
       }
       if (N.trahi) tuer(G, N.trahi, "blanc", l);
@@ -205,11 +229,16 @@ const Moteur = (() => {
     });
     G.garde = N.protege ?? null;
     const n = morts.filter(m => m.cause !== "chagrin").length;
-    const narr = [variante("jour", 3), n ? n > 1 ? "morts" : variante("mort", 2) : variante("aucun", 2)];
+    G.calme = n ? 0 : (G.calme ?? 0) + 1;
+    const narr = [variante("jour", 6), n > 2 ? "hecatombe" : n > 1 ? "morts" : n ? variante("mort", 5) : G.calme > 1 ? "serie_calme" : variante("aucun", 3)];
+    if (n > 2) narr.push("morts");
+    if (!n) noter(G, "calme");
     if (morts.length > n) narr.push("chagrin");
     const ours = G.pouvoirs && avec(G, "ours")[0];
     if (ours) narr.push(voisins(G, ours).some(id => estLoup(G, id)) ? "ours_grogne" : "ours_calme");
-    return ouvrir(G, "aube", t, narr, { morts, ours: ours ? narr.at(-1) === "ours_grogne" : null }, morts.length ? 6 : 3);
+    const grogne = ours ? narr.at(-1) === "ours_grogne" : null, signes = Object.values(N.signes ?? {}), signe = signes.length ? hasard(signes) : null;
+    if (signe) { narr.push("signe"); noter(G, "signe", [], signe); }
+    return ouvrir(G, "aube", t, narr, { morts, ours: grogne, signe }, (morts.length ? 6 : 3) + (signe ? 4 : 0));
   }
 
   function compter(G, choix, avecCorbeau) {
@@ -233,16 +262,21 @@ const Moteur = (() => {
     // Le juge a demandé un deuxième vote : il se place après les suites de celui-ci.
     if (G.second) { G.second = 0; G.voteBis = 1; G.file.splice(G.file.indexOf("bilan") + 1, 0, "vote", "verdict", "bilan"); }
     const { choix } = G.scrutin, { voix, tete } = compter(G, choix, !G.options.collectif);
-    const data = { voix, choix, morts: [] };
+    // Dans le brouillard, on compte les voix sans dire qui a voté contre qui.
+    const brume = G.evenement === "brouillard", data = { voix, choix: brume ? {} : choix, blancs: Object.values(choix).filter(x => !x).length, brume, morts: [] };
+    const parier = id => { for (const [f, x] of Object.entries(G.paris ?? {})) if (id && x === id) G.fantomes[f] = (G.fantomes[f] ?? 0) + 1; G.paris = {}; };
     const bouc = tete.length > 1 && G.pouvoirs && avec(G, "bouc")[0];
-    if (bouc) { data.id = bouc; data.morts = avecSuites(G, l => tuer(G, bouc, "bouc", l)); return ouvrir(G, "verdict", t, ["bouc", ...(data.morts.length > 1 ? ["chagrin"] : [])], data, 7); }
-    if (tete.length !== 1) return ouvrir(G, "verdict", t, ["egalite"], data, 6);
+    if (bouc) { data.id = bouc; parier(bouc); data.morts = avecSuites(G, l => tuer(G, bouc, "bouc", l)); return ouvrir(G, "verdict", t, ["bouc", ...(data.morts.length > 1 ? ["chagrin"] : [])], data, 7); }
+    if (tete.length !== 1) { parier(null); noter(G, "egalite"); return ouvrir(G, "verdict", t, [hasard(["egalite", "egalite2"])], data, 6); }
     const id = data.id = tete[0];
-    if (role(G, id) === "idiot" && !G.idiot && G.pouvoirs) { G.idiot = 1; data.gracie = true; return ouvrir(G, "verdict", t, ["idiot"], data, 6); }
+    if (role(G, id) === "idiot" && !G.idiot && G.pouvoirs) { G.idiot = 1; data.gracie = true; parier(null); noter(G, "gracie", id); return ouvrir(G, "verdict", t, ["idiot"], data, 6); }
     if (role(G, id) === "ancien") G.pouvoirs = 0;
+    const pour = Object.entries(choix).filter(([de]) => de !== id).map(([, x]) => x), unanime = !G.options.collectif && pour.length > 3 && pour.every(x => x === id), loup = estLoup(G, id);
+    parier(id); noter(G, "vote", id, voix[id]); G.serie = loup ? Math.max(0, G.serie ?? 0) + 1 : Math.min(0, G.serie ?? 0) - 1;
     data.morts = avecSuites(G, l => tuer(G, id, "vote", l));
-    const narr = [variante("condamne", 2)];
+    const narr = [unanime ? "unanime" : variante("condamne", 3)];
     if (G.options.reveler) narr.push(role(G, id) === "ancien" ? "ancien" : estLoup(G, id) ? "etait_loup" : ["assassin", "pyromane"].includes(role(G, id)) ? "etait_seul" : "etait_innocent");
+    if (G.options.reveler && Math.abs(G.serie) > 1 && role(G, id) !== "ancien") narr.push(loup ? "serie_loups" : "serie_innocents");
     if (data.morts.length > 1) narr.push("chagrin");
     return ouvrir(G, "verdict", t, narr, data, 7);
   }
@@ -273,7 +307,7 @@ const Moteur = (() => {
     return G.ordre.filter(id => camp(G, id) === v && !(coupleMixte(G) && G.amoureux.includes(id)));
   }
   function terminer(G, v, t) {
-    G.vainqueur = v; G.gagnants = gagnants(G, v); G.file = [];
+    G.vainqueur = v; noter(G, "fin", [], v); G.gagnants = gagnants(G, v); G.file = [];
     ouvrir(G, "fin", t, ["gagne_" + v], {});
     G.etape.fin = null;
     return true;
@@ -299,8 +333,23 @@ const Moteur = (() => {
   }
 
   const peutJuger = (G, id) => role(G, id) === "juge" && G.joueurs[id].vivant && !!G.juge && !!G.pouvoirs && !G.etape.data.bis && !G.options.collectif;
+  // Les morts : miser sur le prochain condamné (le jour), souffler un mot et faire un bruit (la nuit).
+  const DEBATTRE = ["aube", "capitaine", "elu", "corbeau_jour", "peur", "evenement", "parole", "debat", "vote"];
+  const estMort = (G, id) => !!G.joueurs[id] && !G.joueurs[id].vivant && !G.options.collectif && G.etape.nom !== "fin" && !(["chasseur", "succession"].includes(G.etape.nom) && G.aAgir === id);
+  function outreTombe(G, id) {
+    if (!estMort(G, id)) return null; const nuit = !DE_JOUR.includes(G.etape.nom), dit = G.nuit.signes?.[id];
+    return { points: G.fantomes?.[id] ?? 0, ...(DEBATTRE.includes(G.etape.nom) ? { cibles: vivants(G), pari: G.paris?.[id] ?? null } : {}), ...(nuit && G.mots?.[id] ? { mots: G.mots[id], signe: dit ?? null } : {}), ...(nuit && !G.bruits?.includes(id) ? { bruit: true } : {}) };
+  }
+  function fantome(G, id, d) {
+    const o = outreTombe(G, id); if (!o) return false;
+    if (d.pari && o.cibles?.includes(d.pari) && o.pari !== d.pari) { G.paris[id] = d.pari; return true; }
+    if (d.signe && o.mots?.includes(d.signe) && !o.signe) { (G.nuit.signes ??= {})[id] = d.signe; return true; }
+    if (d.bruit && o.bruit && BRUITS.includes(d.bruit)) { G.bruits.push(id); G.bruit = { n: G.bruits.length, nom: d.bruit }; return true; }
+    return false;
+  }
   function action(G, de, d, t) {
     const E = G.etape, e = E.nom;
+    if (!G.pause && d?.fantome) return fantome(G, de, d.fantome);
     if (G.pause || !d || d.n !== E.n) return false;
     if (e === "loups" && d.espion && role(G, de) === "fille" && G.joueurs[de].vivant && G.pouvoirs && !G.options.collectif && !G.nuit.espion) {
       const loup = hasard(E.acteurs.filter(x => x !== de)), autres = vivants(G).filter(x => x !== de && !estLoup(G, x));
@@ -315,7 +364,7 @@ const Moteur = (() => {
     const ok = cibles(G, de), bon = id => typeof id === "string" && ok.includes(id);
     let r = null;
     switch (e) {
-      case "cartes": case "amoureux": case "charmes": case "vision": case "debat": r = 1; break;
+      case "cartes": case "amoureux": case "charmes": case "vision": case "debat": case "parole": r = 1; break;
       case "cupidon": case "detective": r = Array.isArray(d.ids) && d.ids.length === 2 && d.ids[0] !== d.ids[1] && d.ids.every(bon) ? d.ids : null; if (!r) return false; break;
       case "flute": r = [...new Set(d.ids ?? [])].filter(bon).slice(0, 2); if (!r.length && ok.length) return false; break;
       case "garde": case "voyante": case "loups": case "capitaine": case "succession": case "sauvage": case "trappeur": case "louvoyant": case "renard": case "colere": case "grand": if (!bon(d.id)) return false; r = d.id; break;
@@ -340,7 +389,7 @@ const Moteur = (() => {
     switch (e) {
       case "cupidon":
         if (E.acteurs.length) {
-          G.amoureux = un ?? melanger(vivants(G)).slice(0, 2);
+          G.amoureux = un ?? melanger(vivants(G)).slice(0, 2); noter(G, "cupidon", G.amoureux);
           G.amoureux.forEach((id, i) => G.infos[id].push({ type: "amoureux", ids: [G.amoureux[1 - i]] }));
         }
         break;
@@ -351,7 +400,7 @@ const Moteur = (() => {
           const qui = E.acteurs[0], trio = e === "renard" ? [...new Set([un, ...voisins(G, un)])] : null;
           const info = e === "renard" ? { type: "flair", tour: G.tour, ids: trio, loup: trio.some(x => x !== qui && estLoup(G, x)) } : e === "detective" ? { type: "camps", tour: G.tour, ids: un, meme: camp(G, un[0]) === camp(G, un[1]) && (camp(G, un[0]) !== "seul") } : { type: "vision", tour: G.tour, ids: [un], role: G.infectes.includes(un) ? "loup" : role(G, un) };
           if (e === "renard" && !info.loup) G.renard = 0;
-          G.infos[qui].push(info); N.vision = qui; fin = null;
+          G.infos[qui].push(info); N.vision = qui; fin = null; noter(G, e, [qui, un].flat(), info.role ?? (e === "renard" ? info.loup : info.meme));
         }
         break;
       case "vision": fin = E.data.de + "_fin"; N.vision = null; break;
@@ -359,24 +408,25 @@ const Moteur = (() => {
       case "chien": if (E.acteurs.length && un) convertir(G, E.acteurs[0], "chien"); break;
       case "trappeur": N.piege = un ?? null; break;
       case "grand": N.victime3 = un ?? null; break;
-      case "hurleur": N.peur = un ?? null; break;
+      case "hurleur": N.peur = un ?? null; if (un) noter(G, "peur", un); break;
       case "pretre": if (un) { N.eau = un; G.eau = 0; } break;
       case "assassin": N.assassine = un ?? null; break;
-      case "pyromane": if (un?.feu) N.feu = 1; else if (un?.id) G.essence.push(un.id); break;
+      case "pyromane": if (un?.feu) N.feu = 1; else if (un?.id) { G.essence.push(un.id); noter(G, "essence", un.id); } break;
       case "dictateur": N.coup = un ?? null; break;
       case "loups": case "colere": {
         const c = {}; for (const id of Object.values(E.choix)) c[id] = (c[id] ?? 0) + 1;
         const m = Math.max(0, ...Object.values(c));
-        N[e === "loups" ? "victime" : "victime2"] = m ? hasard(Object.keys(c).filter(k => c[k] === m)) : null; break;
+        N[e === "loups" ? "victime" : "victime2"] = m ? hasard(Object.keys(c).filter(k => c[k] === m)) : null;
+        if (m) noter(G, "loups", N[e === "loups" ? "victime" : "victime2"]); break;
       }
       case "noir": N.infecte = !!un; break;
       case "blanc": N.trahi = un ?? null; break;
       case "sorciere": if (un?.vie) { N.sauve = 1; G.potions.vie = 0; } if (un?.mort) { N.poison = un.mort; G.potions.mort = 0; } break;
-      case "corbeau": G.corbeau = un ?? null; break;
-      case "flute": if (un?.length) { G.charmes.push(...un); N.charme = 1; } break;
-      case "capitaine": { const { tete } = compter(G, E.choix); G.capitaine = hasard(tete.length ? tete : vivants(G)); break; }
+      case "corbeau": G.corbeau = un ?? null; if (un) noter(G, "corbeau", un); break;
+      case "flute": if (un?.length) { G.charmes.push(...un); N.charme = 1; noter(G, "flute", un); } break;
+      case "capitaine": { const { tete } = compter(G, E.choix); G.capitaine = hasard(tete.length ? tete : vivants(G)); noter(G, "capitaine", G.capitaine); break; }
       case "vote": G.scrutin = { choix: E.choix }; break;
-      case "succession": G.capitaine = un ?? hasard(vivants(G)); G.file.unshift("elu"); break;
+      case "succession": G.capitaine = un ?? hasard(vivants(G)); noter(G, "capitaine", G.capitaine); G.file.unshift("elu"); break;
       case "chasseur":
         if (un) {
           const morts = avecSuites(G, l => tuer(G, un, "chasseur", l));
@@ -413,7 +463,7 @@ const Moteur = (() => {
     E.acteurs = E.acteurs.filter(encore); E.valides = E.valides.filter(encore);
     for (const k of Object.keys(E.choix)) if (!encore(k)) delete E.choix[k];
     if (E.acteurs.length && (APPELS.includes(E.nom) || ["cupidon", "sauvage"].includes(E.nom)) && !["vision", "noir", "sorciere", "pyromane"].includes(E.nom) && cibles(G, E.acteurs[0]).length < (["cupidon", "detective"].includes(E.nom) ? 2 : 1)) { conclure(G, t); return true; }
-    if (E.fin === null || E.acteurs.length) { if (E.valides.length >= E.acteurs.length && !["aube", "verdict", "nuit", "tir", "elu", "corbeau_jour", "peur", "coup"].includes(E.nom)) conclure(G, t); }
+    if (E.fin === null || E.acteurs.length) { if (E.valides.length >= E.acteurs.length && !["aube", "verdict", "nuit", "tir", "elu", "corbeau_jour", "peur", "coup", "evenement"].includes(E.nom)) conclure(G, t); }
     return true;
   }
 
@@ -428,6 +478,7 @@ const Moteur = (() => {
       }),
       capitaine: G.capitaine, peur: ["vote", "debat"].includes(E.nom) ? G.nuit.peur ?? null : null, corbeau: E.nom === "vote" || E.nom === "debat" ? G.corbeau : null, idiot: !!G.idiot, pouvoirs: !!G.pouvoirs,
       composition: G.ordre.map(id => G.joueurs[id].role).sort(), journal: G.journal,
+      evenement: G.evenement ?? null, bruit: G.bruit ?? null, ...(fin ? { recit: G.recit ?? [], fantomes: G.fantomes ?? {} } : {}),
       vainqueur: G.vainqueur, gagnants: G.gagnants ?? null, amoureux: fin ? G.amoureux : null,
     };
   }
@@ -441,7 +492,7 @@ const Moteur = (() => {
     if (E.valides.includes(id)) return { type: "fait", n: E.n };
     const c = cibles(G, id), base = { etape: e, n: E.n };
     switch (e) {
-      case "cartes": case "amoureux": case "charmes": case "debat": return { type: "ok", ...base };
+      case "cartes": case "amoureux": case "charmes": case "debat": case "parole": return { type: "ok", ...base };
       case "vision": return { type: "vision", ...base, info: G.infos[id].findLast(i => ["vision", "flair", "camps"].includes(i.type)) };
       case "chien": return { type: "chien", ...base };
       case "pyromane": return { type: "pyromane", ...base, cibles: c, essence: G.essence.filter(x => G.joueurs[x].vivant) };
@@ -455,7 +506,7 @@ const Moteur = (() => {
     }
   }
   function privee(G, id) {
-    const p = { role: role(G, id), infos: G.infos[id], infecte: G.infectes.includes(id), charme: G.charmes.includes(id), demande: demande(G, id) };
+    const p = { role: role(G, id), infos: G.infos[id], infecte: G.infectes.includes(id), charme: G.charmes.includes(id), demande: demande(G, id), mort: outreTombe(G, id) };
     if (G.amoureux?.includes(id)) p.amoureux = G.amoureux.find(x => x !== id);
     if (p.infecte) p.pourquoi = G.pourquoi[id];
     if (["soeur", "frere"].includes(p.role)) p.fratrie = G.ordre.filter(x => x !== id && role(G, x) === p.role);
@@ -471,6 +522,6 @@ const Moteur = (() => {
   }
   const cimetiere = G => ({ membres: G.ordre.filter(id => !G.joueurs[id].vivant), roles: Object.fromEntries(G.ordre.map(id => [id, G.infectes.includes(id) ? "loup" : role(G, id)])) });
 
-  return { nouvelle, action, tic, passer, pauser, partir, publique, privee, meute, cimetiere, cibles, demande, vivants, estLoup, camp };
+  return { nouvelle, action, tic, passer, pauser, partir, publique, privee, meute, cimetiere, cibles, demande, vivants, estLoup, camp, BRUITS };
 })();
 if (typeof module !== "undefined") module.exports = Moteur;

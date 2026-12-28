@@ -1,7 +1,7 @@
 // Les photos : réduites sur le téléphone, puis changées en texte pour passer par le salon.
 // Chaque caractère porte 15 bits (U+3400 à U+B3FF) : les limites de Firebase comptent les caractères, pas les octets.
 const Images = (() => {
-  const POIDS = 73000, MORCEAU = 9800, DEBUT = 0x3400;
+  const POIDS = 73000, MORCEAU = 9740, DEBUT = 0x3400;
 
   function coder(octets) {
     let t = "", sac = 0, bits = 0;

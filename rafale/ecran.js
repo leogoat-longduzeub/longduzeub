@@ -5,14 +5,13 @@
 // Vieux JavaScript (ES5) pour les TV anciennes. Tout texte venant d'un joueur passe par propre().
 var Ecran = (function () {
   "use strict";
-  var COURSES = { martele: 1, couleurs: 1, ordre: 1 };
   function propre(t) { return String(t == null ? "" : t).replace(/[&<>"']/g, function (c) { return "&#" + c.charCodeAt(0) + ";"; }); }
   function creer(cadre, o) {
-    var J = Infos.JEUX, D = Dessins, e = null, vue = "", directs = {}, vivant = true, refs = {}, dernierPas = "";
+    var J = Infos.JEUX, D = Dessins, e = null, vue = "", directs = {}, vivant = true, refs = {}, paris = {};
     cadre.className += " re-cadre";
     var re = document.createElement("div"); re.className = "re"; cadre.appendChild(re);
-    re.innerHTML = '<div class="re-haut"><span class="g"></span><span class="m"></span><span class="d"></span></div><div class="re-centre"></div><div class="re-bas"></div><div class="re-sec" style="display:none"></div>';
-    var haut = re.childNodes[0], centre = re.childNodes[1], bas = re.childNodes[2], sec = re.childNodes[3];
+    re.innerHTML = '<div class="re-haut"><span class="g"></span><span class="m"></span><span class="d"></span></div><div class="re-centre"></div><div class="re-bas"></div><div class="re-sec" style="display:none"></div><div class="re-pause" style="display:none"><b>Pause</b>L\'hôte reprend sur son téléphone</div>';
+    var haut = re.childNodes[0], centre = re.childNodes[1], bas = re.childNodes[2], sec = re.childNodes[3], voile = re.childNodes[4];
     function taille() { var l = cadre.clientWidth, h = cadre.clientHeight, z = Math.min(l / 1600, h / 900); if (!z) return; re.style.webkitTransform = re.style.transform = "translate(" + (l - 1600 * z) / 2 + "px," + (h - 900 * z) / 2 + "px) scale(" + z + ")"; }
     function gens(id) { for (var i = 0; i < e.gens.length; i++) if (e.gens[i].id === id) return e.gens[i]; return { pseudo: "?", c: 0 }; }
     function teinte(g) { return Infos.TEINTES[g.c % 12]; }
@@ -42,7 +41,7 @@ var Ecran = (function () {
       troupeau: function (d) { var s = "", i, b; for (i = 0; i < d.betes.length; i++) { b = d.betes[i]; s += '<div class="re-bete" style="left:' + (100 + b.c % 10 * 142 + b.dx) + "px;top:" + (64 + Math.floor(b.c / 10) * 108 + b.dy) + 'px">' + D.svg(D.bete(b.k)) + "</div>"; } return '<div class="re-mot" style="top:-6px">Combien de ' + Infos.BETES[d.cible] + " ?</div><div>" + s + "</div>"; },
       chrono: function (d) { return '<div class="re-chiffres">0,0</div>' + mot("Arrête-toi à " + d.cible / 1000 + " secondes"); },
       intrus: function () { return '<div class="re-grille"></div><div class="re-mot" style="left:1130px;right:40px;top:200px"></div>'; },
-      vide: function () { var l = actifs(), h = Math.min(120, 540 / l.length), v = Math.min(118, h * 1.12), s = "", i; for (i = 0; i < l.length; i++) s += '<div class="re-voie" style="top:' + (i * h + 4) + "px;height:" + (h - 10) + 'px"><span class="nom" style="font-size:' + Math.min(26, h * .46) + 'px;line-height:' + (h - 14) + 'px;top:0">' + propre(l[i].pseudo) + '</span><div class="auto" style="width:' + v + "px;height:" + v + "px;margin-bottom:" + -v * .13 + 'px">' + D.svg(D.voiture(teinte(l[i]))) + '</div><span class="dit"></span></div>'; refs.larg = v; return s; }
+      vide: function () { var l = actifs(), h = Math.min(120, 540 / l.length), v = Math.min(118, h * 1.12), s = "", i; for (i = 0; i < l.length; i++) s += '<div class="re-voie" style="top:' + (i * h + 4) + "px;height:" + (h - 10) + 'px"><span class="nom" style="font-size:' + Math.min(30, h * .5) + 'px;line-height:' + (h - 14) + 'px;top:0">' + propre(l[i].pseudo) + '</span><div class="auto" style="width:' + v + "px;height:" + v + "px;margin-bottom:" + -v * .13 + 'px">' + D.svg(D.voiture(teinte(l[i]))) + '</div><span class="dit"></span></div>'; refs.larg = v; return s; }
     };
     function pistes() { var l = actifs(), h = Math.min(100, 540 / l.length), r = h - 12, s = "", i; for (i = 0; i < l.length; i++) s += '<div class="re-piste" style="top:' + (i * h + (540 - h * l.length) / 2) + "px;height:" + r + 'px"><span class="fil" style="background:' + teinte(l[i]) + '"></span><span class="fin"></span><span class="val" style="right:' + (r + 26) + 'px;line-height:' + r + "px;font-size:" + Math.min(44, r * .7) + 'px"></span>' + rond(l[i], "width:" + r + "px;height:" + r + "px;line-height:" + (r - 12) + "px;font-size:" + r * .5 + "px") + "</div>"; refs.r = r; return s; }
     var SUIVRE = {
@@ -54,17 +53,18 @@ var Ecran = (function () {
       vide: function (d, t) { var l = actifs(), i, v, x, w = 1280 - refs.larg, q; for (i = 0; i < l.length; i++) { v = centre.childNodes[i]; q = directs[l[i].id]; x = q && q.x != null ? q.x : Infos.ou(d, t); if (x <= 1) { bouge(v.childNodes[1], "translateX(" + (x * w).toFixed(1) + "px)"); if (q && q.x != null) pose(v.childNodes[2], "texte", ((1 - x) * 100).toFixed(1).replace(".", ",") + " m"); } else { q = Math.min(1, (t - d.temps) / 500); if (q < 0) q = 1; bouge(v.childNodes[1], "translate(" + (w + refs.larg * (.75 + q * .5)) + "px," + q * q * 160 + "px) rotate(" + q * 100 + "deg)"); pose(v.childNodes[1], "opacity", q >= 1 ? "0" : "1"); if (q >= 1) pose(v.childNodes[2], "texte", "Tombé !"); } } }
     };
     function course(t) {
-      var l = actifs(), i, q, p, v, max = 40, m = e.jeu === "martele";
+      var l = actifs(), i, q, p, v, max = 40, m = e.jeu === "martele" || e.jeu === "secouer";
       if (m) for (i = 0; i < l.length; i++) { q = directs[l[i].id]; if (q && q.p * 1.3 > max) max = q.p * 1.3; }
       for (i = 0; i < l.length; i++) { q = directs[l[i].id]; p = q && q.p || 0; v = centre.childNodes[i]; pose(v.childNodes[2], "texte", m ? p || "" : q && q.f ? "Fini !" : ""); p = Math.min(1, m ? p / max : p); p = p * (1460 - refs.r); bouge(v.childNodes[3], "translateX(" + p.toFixed(0) + "px)"); pose(v.childNodes[0], "width", (p + refs.r / 2).toFixed(0) + "px"); }
     }
 
     /* ---- Classement de la manche et fin */
     function bilan() {
-      var l = e.bilan, n = l.length, col = n > 6 ? 2 : 1, parCol = Math.ceil(n / col), h = Math.min(82, 470 / parCol), s = "", i, r, g, x, y, perdus = [], sortis = [], t = .25, L = col === 2 ? 720 : 980;
-      for (i = 0; i < n; i++) { r = l[i]; g = gens(r.id); x = col === 2 ? 70 + Math.floor(i / parCol) * 740 : 310; y = i % parCol * h; if (r.perd) (r.sort ? sortis : perdus).push(propre(g.pseudo));
+      var l = e.bilan, n = l.length, col = n > 6 ? 2 : 1, parCol = Math.ceil(n / col), h = Math.min(82, (e.inverse ? 430 : 470) / parCol), s = "", i, r, g, x, y, perdus = [], sortis = [], t = .25, L = col === 2 ? 720 : 980;
+      for (i = 0; i < n; i++) { r = l[i]; g = gens(r.id); x = col === 2 ? 70 + Math.floor(i / parCol) * 740 : 310; y = i % parCol * h + (e.inverse ? 34 : 0); if (r.perd) (r.sort ? sortis : perdus).push(propre(g.pseudo));
         s += '<div class="re-rang' + (r.perd ? " perd" : "") + (r.fantome ? " mort" : "") + '" style="left:' + x + "px;top:" + y + "px;width:" + L + "px;-webkit-animation-delay:" + (i * t + .2) + "s;animation-delay:" + (i * t + .2) + 's"><span class="n">' + (i + 1) + "</span>" + rond(g) + '<span class="p">' + propre(g.pseudo) + (r.fantome ? " (fantôme)" : "") + '</span><span class="s">' + propre(r.dit) + "</span></div>"; }
       function et(a) { return a.length > 1 ? a.slice(0, -1).join(", ") + " et " + a[a.length - 1] : a[0]; }
+      if (e.inverse) s = '<div class="re-surprise">Surprise ! C\'est le premier qui perd</div>' + s;
       x = e.egal ? "Égalité, personne ne perd" : sortis.length ? et(sortis) + (sortis.length > 1 ? " sont éliminés !" : " est éliminé !") + (perdus.length ? " " + et(perdus) + (perdus.length > 1 ? " perdent" : " perd") + " une vie." : "") : perdus.length ? et(perdus) + (perdus.length > 1 ? " perdent" : " perd") + " une vie" : "";
       // « est éliminé » suppose un genre : on écrit donc « quitte la course ».
       x = x.replace(" sont éliminés !", " quittent la course !").replace(" est éliminé !", " quitte la course !");
@@ -77,6 +77,13 @@ var Ecran = (function () {
       centre.innerHTML = s;
     }
 
+    /* ---- Le duel : les deux derniers face à face, les autres parient */
+    function pari() {
+      var a = gens(e.duel[0]), b = gens(e.duel[1]), s = "", i, g, X = [430, 1170]; for (i = 0; i < 2; i++) { g = i ? b : a; s += '<div class="re-duel" style="left:' + (X[i] - 260) + 'px">' + rond(g, "width:220px;height:220px;font-size:110px;line-height:208px") + "<b>" + propre(g.pseudo) + '</b><span></span></div>'; }
+      centre.innerHTML = s + '<div class="re-contre">contre</div><div class="re-mot" style="top:486px">Les éliminés parient sur leur téléphone</div>'; refs.duel = [centre.childNodes[0], centre.childNodes[1]];
+    }
+    function compterParis() { var n = [0, 0], k, i; for (k in paris) for (i = 0; i < 2; i++) if (paris[k] === e.duel[i]) n[i]++; for (i = 0; i < 2; i++) pose(refs.duel[i].lastChild, "texte", n[i] ? n[i] + (n[i] > 1 ? " paris" : " pari") : ""); }
+
     /* ---- Avant la partie : le code et ceux qui sont arrivés */
     function salle(gens, code) {
       var n = gens.length, l = Math.min(200, 1480 / Math.max(1, n)), s = "", i, k = JSON.stringify([code, gens]); if (e || k === vue) return; vue = k;
@@ -84,28 +91,29 @@ var Ecran = (function () {
       for (i = 0; i < n; i++) s += '<span class="re-jeton" style="width:' + l + 'px">' + rond({ id: gens[i].id, pseudo: gens[i].pseudo, c: i }) + "<b>" + propre(gens[i].pseudo) + "</b></span>"; bas.innerHTML = s;
     }
     function dessiner() {
-      if (!e) return; var t = o.heure() - (e.t0 || 0), d = e.d, j = J[e.jeu], v, k, i, id, q;
+      if (!e) return; pose(voile, "display", e.pause ? "block" : "none"); if (e.pause && e.phase !== "bilan") return; var t = o.heure() - (e.t0 || 0), d = e.d, j = J[e.jeu], v, k, i, id, q;
       v = e.id + e.n + e.phase; if (e.phase === "jeu") v += t < -3000 ? "a" : t < 0 ? "r" + Math.ceil(-t / 1000) : "j";
       if (v !== vue) {
         if (o.phase) o.phase(e, t); vue = v; refs = {}; jetons(); pose(sec, "display", e.phase === "jeu" && t >= 0 ? "block" : "none");
         k = vivants(); 
         if (e.phase === "fin") { entete("", gens(e.podium[0]).pseudo + " gagne la rafale !", ""); fin(); }
+        else if (e.phase === "pari") { entete("", "Duel final", ""); pari(); }
         else if (e.phase === "debut" || !j) { entete("", "Mini-jeux en rafale", ""); centre.innerHTML = mot("La rafale commence…"); }
         else {
-          entete("Manche " + e.n, e.phase === "jeu" && t < -3000 ? "" : j.nom, k + " en course");
+          entete(e.gauche || (e.duel ? "Duel" : "Manche " + e.no), e.phase === "jeu" && t < -3000 ? "" : j.nom, e.droite || k + " en course"); // gauche et droite : posés par le tournoi
           if (e.phase === "bilan") bilan(); else if (t < -3000) annonce(); else if (t < 0) centre.innerHTML = '<div class="re-rebours">' + Math.ceil(-t / 1000) + "</div>" + mot(j.court);
-          else centre.innerHTML = COURSES[e.jeu] ? pistes() : MONTER[e.jeu](d);
+          else centre.innerHTML = j.course ? pistes() : MONTER[e.jeu](d);
         }
       }
-      if (e.phase === "jeu" && t >= 0) { if (COURSES[e.jeu]) course(t); else SUIVRE[e.jeu](d, t); bouge(sec, "scaleX(" + Math.max(0, 1 - t / (e.fin - e.t0)).toFixed(3) + ")"); for (id in refs.jetons) { q = directs[id]; i = refs.jetons[id]; pose(i, "classe", i.className.replace(" re-fait", "") + (q && q.f ? " re-fait" : "")); } }
-      if (e.phase === "bilan" && e.pause && refs.pause !== 1) { refs.pause = 1; pose(haut.childNodes[2], "texte", "Pause"); }
+      if (e.phase === "jeu" && t >= 0) { if (j.course) course(t); else SUIVRE[e.jeu](d, t); bouge(sec, "scaleX(" + Math.max(0, 1 - t / (e.fin - e.t0)).toFixed(3) + ")"); pose(sec, "classe", "re-sec" + (e.fin - e.t0 - t < 3000 && e.jeu !== "feu" && e.jeu !== "chrono" ? " vite" : "")); for (id in refs.jetons) { q = directs[id]; i = refs.jetons[id]; pose(i, "classe", i.className.replace(" re-fait", "") + (q && q.f ? " re-fait" : "")); } }
+      if (e.phase === "pari") compterParis();
     }
     function boucle() { if (!vivant) return; dessiner(); (window.requestAnimationFrame || function (f) { setTimeout(f, 40); })(boucle); }
     window.addEventListener("resize", taille); taille(); boucle();
     return {
-      etat: function (n) { if (!n || !n.gens) { e = null; vue = ""; return; } if (!e || e.n !== n.n || e.id !== n.id) directs = {}; else if (e.pause && !n.pause) vue = ""; e = n; },
+      etat: function (n) { if (!n || !n.gens) { e = null; vue = ""; return; } if (!e || e.phase !== "pari" && n.phase === "pari") paris = {}; if (!e || e.n !== n.n || e.id !== n.id) directs = {}; else if (e.pause && !n.pause) vue = ""; e = n; },
       direct: function (id, q) { var a; if (!e || !q || q.n !== e.n || e.phase !== "jeu") return; a = directs[id] || (directs[id] = {}); if (typeof q.p === "number") a.p = q.p; if (typeof q.x === "number") a.x = q.x; if (q.f) a.f = 1; },
-      salle: salle, photos: function () { if (e) jetons(); }, taille: taille, dessiner: dessiner, arreter: function () { vivant = false; window.removeEventListener("resize", taille); }
+      pari: function (id, sur) { paris[id] = sur; }, salle: salle, photos: function () { if (e) jetons(); }, taille: taille, dessiner: dessiner, arreter: function () { vivant = false; window.removeEventListener("resize", taille); }
     };
   }
   return { creer: creer };

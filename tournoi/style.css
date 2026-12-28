@@ -1,0 +1,23 @@
+/* Tournoi, sur les téléphones. Les mini-jeux et les listes viennent de ../rafale/style.css, l'image de la TV de ecran.css. */
+:root{--teinte:#2138a8;--nuit:#070b22;--carte:#18246a;--actif:#2f46b8;--doux:#c3cdf5;--clair:#ffc93c;--degrade:linear-gradient(#2f46b8,#2f46b8)}
+.coupe{align-self:center}
+#scene h3{margin:14px 4px 2px;font-size:17px;font-weight:600;color:var(--doux)}
+.puce:disabled{opacity:.4}
+.coupe{display:block;width:min(44vw,22vh);margin:0 auto}.coupe.grande{width:min(76vw,44vh);animation:sacre 1s cubic-bezier(.22,1,.36,1) both}
+@keyframes sacre{from{transform:translateY(60%) scale(.6);opacity:0}}
+.visages{display:flex;flex-wrap:wrap;justify-content:center;gap:4px}.visages .rond{width:44px;height:44px;font-size:19px}.visages>:only-child{width:84px;height:84px;font-size:38px}
+/* Les équipes, dans la salle d'attente */
+.equipes{display:grid;grid-template-columns:1fr 1fr;gap:8px}.equipes>div{display:grid;align-content:start;gap:6px;padding:12px;border-radius:22px;background:var(--carte);box-shadow:inset 0 4px 0 var(--c)}.equipes b{font-weight:600}
+.equipes button{min-height:44px;padding:6px 12px;border:0;border-radius:16px;background:#ffffff1a;color:#fff;font-family:inherit;font-size:16px;text-align:left;overflow-wrap:anywhere;cursor:pointer}
+.melange{display:flex;align-items:center;justify-content:space-between;gap:12px}.melange .btn{flex:none;width:auto;padding:0 20px}
+/* Face à face */
+.duel{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%}.cote{display:grid;justify-items:center;align-content:center;gap:10px;min-width:0;min-height:150px;padding:16px 8px;border-radius:28px;background:color-mix(in srgb,var(--c) 42%,#070b22);text-align:center}.cote>b{max-width:100%;font-size:19px;font-weight:600;overflow-wrap:anywhere}.cote strong{font-size:52px;line-height:1;font-weight:700}
+.cote.moi{box-shadow:inset 0 0 0 3px #fff}
+.paris button{background:color-mix(in srgb,var(--c) 42%,#070b22)}.paris button>.visages{width:auto;height:auto}.paris [aria-pressed=true]{background:#fff;color:#111}
+/* Le tableau */
+.tableau{display:grid;gap:8px}.match{overflow:hidden;border-radius:20px;background:var(--carte)}.match.ici{box-shadow:0 0 0 3px #ffc93c}
+.camp{display:flex;align-items:center;gap:10px;min-height:42px;padding:4px 16px}.camp i{flex:none;width:12px;height:12px;border-radius:50%}.camp b{flex:1;min-width:0;font-weight:500;overflow-wrap:anywhere}.camp u{text-decoration:none;font-weight:600}
+.camp.gagne{background:#ffffff1f}.camp.gagne b{font-weight:700}.camp.perd{color:#a9b5e6}.camp.moi b::after{content:" (toi)";font-weight:400;color:var(--doux)}
+.palmares li>span:last-child{margin-left:auto;font-weight:500;text-align:right}.palmares .moi{box-shadow:inset 0 0 0 2px #fff}.palmares .visages{flex:none;max-width:45%;justify-content:flex-start}.palmares .visages .rond{width:36px;height:36px;font-size:16px}
+.tele{overflow:hidden}
+@media(prefers-reduced-motion:reduce){.coupe.grande{animation:none}}

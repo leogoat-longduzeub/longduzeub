@@ -1,0 +1,34 @@
+/* Écran TV de « Qui de nous ? ». Pas de grid, de gap ni de variables (voir ../tele/tv.css) : 1rem = 1 % de la largeur. */
+html,body{background:#041316}
+#haut span{position:absolute;top:2.800rem;height:4.800rem;line-height:4.800rem;padding:0 1.800rem;border-radius:2.400rem;background:#10292c;font-size:2.600rem;font-weight:600}
+#haut span:empty{display:none}#numero{left:4rem}#minuteur{right:4rem;min-width:9rem;text-align:center;font-size:3.200rem}#minuteur.presse{background:#c8303f}
+#question{position:absolute;left:19rem;right:19rem;top:2.800rem;height:12.400rem;text-align:center;font-size:4.200rem;line-height:4.900rem;font-weight:600}
+#question small{display:block;font-size:2.800rem;line-height:3.600rem;color:#a9d7de}
+#question.longue{font-size:3.500rem;line-height:4.200rem}
+#scene{position:absolute;left:4rem;right:4rem;top:15.500rem;height:34rem;text-align:center}
+#bas{position:absolute;left:4rem;right:4rem;bottom:2.200rem;margin:0;font-size:2.600rem;line-height:3.200rem;text-align:center;color:#b9cbce}
+#eclair{position:absolute;left:0;right:0;top:0;bottom:0;background:#7fe3ef;opacity:0}#eclair.oui{animation:eclair 1.5s}
+@keyframes eclair{0%,40%,80%,100%{opacity:0}20%,60%{opacity:.7}}
+@keyframes tombe{0%{opacity:0;transform:translateY(-6rem) scale(1.600)}100%{opacity:1;transform:none}}
+@keyframes arrive{0%{opacity:0;transform:scale(.4)}70%{transform:scale(1.080)}100%{opacity:1;transform:none}}
+.milieu{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%)}
+.gens{line-height:0;font-size:0}
+.rond{display:inline-block;width:8rem;height:8rem;line-height:8rem;border-radius:50%;background:#1b474c center/cover no-repeat;color:#fff;font-size:3.600rem;font-weight:600;text-align:center}
+.tete{position:relative;display:inline-block;vertical-align:top;width:11.200rem;margin:.6rem .1rem}
+.nom{display:block;height:3rem;margin-top:.5rem;overflow:hidden;line-height:3rem;font-size:2.200rem;white-space:nowrap;text-overflow:ellipsis}
+.peu .tete{width:17rem;margin:.7rem .4rem}.peu .rond{width:11.500rem;height:11.500rem;line-height:11.500rem;font-size:5.200rem}.peu .nom{font-size:2.800rem;height:3.600rem;line-height:3.600rem}
+.badge{position:absolute;right:.8rem;top:-.4rem;width:3.400rem;height:3.400rem}.badge svg{display:block;width:100%;height:100%}.peu .badge{right:2.200rem;width:4.200rem;height:4.200rem}
+.urne{position:relative;display:inline-block;vertical-align:top;width:21.500rem;margin:.5rem;padding:1.200rem .8rem;border-radius:2rem;background:#10292c}
+.urne .rond{width:9rem;height:9rem;line-height:9rem;font-size:4rem}.urne b{display:block;margin-top:.5rem;font-size:2.600rem;line-height:3.200rem;font-weight:600;white-space:nowrap;overflow:hidden}
+.urne strong{position:absolute;right:1.200rem;top:1rem;font-size:4.400rem;line-height:4.400rem}.urne div{min-height:4.400rem;margin-top:.4rem}
+.urne em{display:inline-block;margin:.2rem;font-style:normal;animation:tombe .35s}.urne em .rond{width:3.800rem;height:3.800rem;line-height:3.800rem;font-size:1.900rem}.urne .jeton{width:2.800rem!important;height:2.800rem!important;background:#a9d7de}
+.serre .urne{width:14.600rem;margin:.3rem;padding:.8rem .3rem}.serre .urne .rond{width:6.400rem;height:6.400rem;line-height:6.400rem;font-size:2.800rem}.serre .urne b{font-size:2.100rem;line-height:2.700rem}.serre .urne strong{right:.8rem;top:.6rem;font-size:3.400rem;line-height:3.400rem}.serre .urne em .rond{width:2.600rem;height:2.600rem;line-height:2.600rem;font-size:1.300rem}.serre .urne .jeton{width:1.800rem!important;height:1.800rem!important}
+.elu{display:inline-block;vertical-align:top;margin:0 2rem;animation:arrive .6s}.elu .rond{width:17rem;height:17rem;line-height:17rem;font-size:7.600rem}.elu b{display:block;margin-top:1rem;font-size:5rem;line-height:6rem;font-weight:700}.elu span.voix{display:block;font-size:2.800rem;line-height:3.600rem;color:#a9d7de}
+.plusieurs .elu .rond{width:14rem;height:14rem;line-height:14rem;font-size:6rem}.plusieurs .elu b{font-size:3.400rem;line-height:4.200rem}
+.rate{margin:0;font-size:4.400rem;font-weight:600}.compte{display:inline-block;vertical-align:middle;margin-left:4rem;font-size:20rem;line-height:22rem;font-weight:700}.defend .elu{vertical-align:middle;animation:none}
+.score{position:relative;display:inline-block;vertical-align:top;width:45rem;height:7.400rem;margin:.4rem;padding:.8rem 8rem 0 8rem;border-radius:1.800rem;background:#10292c;text-align:left}
+.score .rond{position:absolute;left:1rem;top:.9rem;width:5.600rem;height:5.600rem;line-height:5.600rem;font-size:2.600rem}.score b{display:block;font-size:2.600rem;line-height:3rem;font-weight:600;white-space:nowrap;overflow:hidden}.score small{display:block;font-size:1.900rem;line-height:2.600rem;color:#b9cbce;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.score i{position:absolute;right:1.600rem;top:0;font-style:normal;font-size:3.600rem;font-weight:700;line-height:7.400rem}
+.score.gagne{box-shadow:0 0 0 .35rem #fff}
+.court .score{width:29.500rem;height:6rem;padding:0 6rem 0 7rem}.court .score small{display:none}.court .score b{line-height:6rem}.court .score .rond{top:.6rem;width:4.800rem;height:4.800rem;line-height:4.800rem}.court .score i{line-height:6rem}
+.attente .logo{width:14rem;height:14rem}.attente p{margin:0;font-size:3.200rem;line-height:4rem}.code{display:block;margin:.4rem 0;font-size:8rem;line-height:9rem;font-weight:700;letter-spacing:.12em}.attente .tete{width:9.600rem;margin:0}.attente .rond{width:6rem;height:6rem;line-height:6rem;font-size:2.800rem}.attente .nom{font-size:2rem}
+.debut #scene{top:4rem;height:48rem}

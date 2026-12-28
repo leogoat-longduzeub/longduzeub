@@ -47,6 +47,7 @@ var TeleTV = (function () {
       if (m.y === "_gens") { T.gens = m.v; habiller(); return; }
       if (m.y === "_photo") { photos[m.v.id] = m.v.photo; habiller(); return; }
       if (m.y === "_sig") return repondre(m.f, m.v);
+      if (m.y === "_regler") { if (typeof MenuTV !== "undefined") MenuTV.regler(m.v); return; } // un téléphone règle le volume ou libère la TV
       dire("message", { de: m.f, type: m.y, data: m.v, t: m.t, vif: !!m.r });
     }
     // Chaque joueur : { id, pseudo, photo, style, hote, lien }, lien : "direct", "relais", "secours" ou "coupe".
@@ -95,6 +96,7 @@ var TeleTV = (function () {
       Acces.lire(code, function (s, p) {
         if (fini) return; var e;
         if (p === false || p && !p.ouverte) { fermer(); if (o.fin) dire("fin"); else partir(); return; }
+        if (p && p.silence > 300000) { fermer(); partir(); return; } // tout le monde est parti sans quitter : l'écran ne reste pas figé
         if (p && p.jeu !== o.jeu) { fermer(); o._autre = true; partir(); return; }
         if (!p) { rates++; if (rates === 3) dire("lien", "coupe"); }
         else {

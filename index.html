@@ -59,6 +59,8 @@ main{width:100%;margin:0 auto;padding:calc(16px + var(--haut)) max(16px,env(safe
 .filtres>*{display:flex;align-items:center;min-height:46px;border:0;border-radius:23px;background:#1f1f25;color:#fff;font:500 16px/1 inherit;font-family:inherit}
 .filtres>button{padding:0 18px;cursor:pointer}.filtres [aria-pressed=true]{background:#fff;color:#111;font-weight:600}
 .filtres div button{width:46px;height:46px;border:0;border-radius:50%;background:none;color:#fff;font-size:24px;line-height:1;cursor:pointer}.filtres div button:disabled{opacity:.3}.filtres output{min-width:5.4em;text-align:center}
+.envies{flex-wrap:nowrap;margin:-6px -16px 14px;padding:0 16px;overflow-x:auto;scrollbar-width:none}.envies::-webkit-scrollbar{display:none}.envies>*{flex:none}
+@media(min-width:700px){.filtres{max-width:1100px;margin-left:auto;margin-right:auto}.envies{padding:0}}
 #aucun{margin:24px 8px;color:var(--doux);font-size:17px}
 #liste{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
 .tuile{position:relative;display:block;width:100%;aspect-ratio:1/1.26;padding:0;border:0;border-radius:26px;overflow:hidden;background:var(--c);color:#fff;text-align:left;text-decoration:none;cursor:pointer;transition:transform .2s var(--ease)}
@@ -100,7 +102,7 @@ nav a:focus-visible{outline-offset:-3px}
 .cadre{position:fixed;z-index:60;left:0;top:0;width:100%;height:100%;border:0;opacity:0;transition:opacity .16s;background:var(--nuit)}
 .en-cadre{overflow:hidden}.en-cadre>main,.en-cadre>nav{opacity:0;pointer-events:none;transition:opacity .16s}.cadre-pret>main,.cadre-pret>nav{visibility:hidden}
 /* Profil */
-#profil{max-width:520px}
+#profil{max-width:520px}#classement,#passe{max-width:760px}
 #profil section{margin-top:28px}
 #profil h2{margin:0 0 12px;font-size:20px;line-height:1.2;font-weight:600}
 #profil p{margin:0;color:var(--doux);font-size:15px}
@@ -123,7 +125,8 @@ nav a:focus-visible{outline-offset:-3px}
 .code small{color:var(--doux);font-size:15px}.code b{display:block;font-size:20px;letter-spacing:.06em;-webkit-user-select:all;user-select:all}.code .btn{width:auto;min-height:44px;font-size:16px;background:var(--actif)}
 #son,#plante{margin-top:10px}
 .pr-couleurs{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin:12px 0 24px}.pr-couleurs button{aspect-ratio:1;padding:0;border:0;border-radius:50%;cursor:pointer}.pr-couleurs [aria-pressed=true]{box-shadow:0 0 0 3px #0f0f12,0 0 0 6px #fff}
-.pr-sons{display:flex;gap:8px;margin:12px -16px 0;padding:0 16px;overflow-x:auto;scrollbar-width:none}.pr-sons::-webkit-scrollbar{display:none}.pr-sons button{flex:none;min-height:46px;padding:0 18px;border:0;border-radius:23px;background:var(--carte);color:#fff;font:500 16px/1 inherit;font-family:inherit;cursor:pointer}.pr-sons [aria-pressed=true]{background:#fff;color:#111;font-weight:600}
+.pr-styles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}.pr-styles button{padding:0 0 12px;border:0;border-radius:20px;overflow:hidden;background:var(--carte);color:#fff;font:500 14px/1.2 inherit;font-family:inherit;cursor:pointer}.pr-styles img{display:block;width:100%;height:auto;margin-bottom:10px}.pr-styles [aria-pressed=true]{box-shadow:0 0 0 3px #0f0f12,0 0 0 6px #fff}#style3d p:empty{display:none}#style3d>p[role]{margin-top:12px;color:#fff;text-align:center}
+.pr-sons{display:flex;gap:8px;margin:12px -16px 0;padding:0 16px;overflow-x:auto;scrollbar-width:none}@media(min-width:700px){.pr-sons{flex-wrap:wrap;margin:12px 0 0;padding:0}}.pr-sons::-webkit-scrollbar{display:none}.pr-sons button{flex:none;min-height:46px;padding:0 18px;border:0;border-radius:23px;background:var(--carte);color:#fff;font:500 16px/1 inherit;font-family:inherit;cursor:pointer}.pr-sons [aria-pressed=true]{background:#fff;color:#111;font-weight:600}
 #moi-plus h2+p{margin-top:-8px}
 .pr-dessins{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.pr-dessins button{position:relative;width:100%;aspect-ratio:1;padding:12%;border:0;border-radius:24px;cursor:pointer}.pr-dessins img{display:block;width:100%;height:100%;object-fit:contain}.pr-dessins .ferme{background:#2c2c34!important}.pr-dessins .ferme img{filter:grayscale(1);opacity:.35}.pr-dessins small{position:absolute;inset:auto 0 8px;color:#fff;font-size:14px;font-weight:600;text-align:center}
 .pr-choix{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:58px;margin-top:8px;padding:8px 16px;border:0;border-radius:20px;background:var(--carte);color:#fff;font:500 17px/1.2 inherit;font-family:inherit;text-align:left;cursor:pointer}.pr-choix i{position:relative;flex:none;width:52px;height:32px;border-radius:16px;background:#0f0f12}.pr-choix i::after{content:"";position:absolute;left:4px;top:4px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .15s}.pr-choix[aria-checked=true] i{background:#fff}.pr-choix[aria-checked=true] i::after{background:#1f1f25;transform:translateX(20px)}
@@ -142,8 +145,9 @@ nav a:focus-visible{outline-offset:-3px}
 <div id="pages" tabindex="0" aria-label="Les jeux, à faire glisser"></div>
 <div id="socle"><a class="btn fort" id="jouer">Jouer</a><div id="puces"></div></div>
 <section id="tous" aria-label="Tous les jeux"><header><h2>Tous les jeux</h2><button class="icone" id="f-tous" type="button" aria-label="Fermer"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header>
-<div class="filtres"><div role="group" aria-label="Nombre de joueurs"><button id="n-moins" type="button" aria-label="Un joueur de moins">−</button><output id="n-joueurs"></output><button id="n-plus" type="button" aria-label="Un joueur de plus">+</button></div><button id="sans-tv" type="button" aria-pressed="false">Sans TV</button><button id="un-seul" type="button" aria-pressed="false">Un seul téléphone</button><button id="hasard" type="button">Au hasard</button></div>
-<ul id="liste"></ul><p id="aucun" hidden>Aucun jeu pour ce nombre de joueurs. Change le nombre ou enlève un filtre.</p></section>
+<div class="filtres"><div role="group" aria-label="Nombre de joueurs"><button id="n-moins" type="button" aria-label="Un joueur de moins">−</button><output id="n-joueurs"></output><button id="n-plus" type="button" aria-label="Un joueur de plus">+</button></div><button id="hasard" type="button">Au hasard</button></div>
+<div class="filtres envies" id="envies" role="group" aria-label="De quoi avez-vous envie ?"><button id="sans-tv" type="button" aria-pressed="false">Sans TV</button><button id="un-seul" type="button" aria-pressed="false">Un seul téléphone</button><button id="neufs" type="button" aria-pressed="false" hidden>Jamais essayés</button></div>
+<ul id="liste"></ul><p id="aucun" hidden>Aucun jeu ne correspond. Change le nombre de joueurs ou enlève un filtre.</p></section>
 </main>
 <dialog class="feuille" id="rejoindre" aria-label="Rejoindre une partie"><div>
 <h2>Rejoindre</h2><p>Le jeu s'ouvre tout seul.</p>
@@ -168,12 +172,14 @@ nav a:focus-visible{outline-offset:-3px}
 <p id="mot" role="status"></p>
 </div>
 <section id="moi-plus"></section>
+<section id="style3d"></section>
 <section id="plus"></section>
 <section>
 <h2>Mes statistiques</h2>
 <div class="chiffres"><div><b id="p"></b><span>Parties</span></div><div><b id="v"></b><span>Victoires</span></div><div><b id="t"></b><span>Réussite</span></div></div>
 <ul class="liste" id="jeux"></ul>
 </section>
+<section id="mes-titres"></section>
 <section id="groupe" hidden>
 <h2>Le groupe</h2>
 <div id="dehors">
@@ -248,8 +254,9 @@ function lancer(e,j){
 const vue=j=>j.photo?faire('span','vue',image(j)):image(j);
 // Le tour de l'objet : un petit film commun/tours/<jeu>.webm (source/objets-3d/tour.py) posé sur la photo, dont la première et la dernière image sont la photo.
 // Il se charge au premier mouvement de souris, et va toujours au bout : quitter l'icône en route ne fait pas d'à-coup.
+let autreStyle=false;try{const s=localStorage.getItem('longduzeub.style3d');autreStyle=!!s&&s!=='laque'}catch{} // les tours sont faits dans le style de départ
 function film(v,j){
-  if(calme.matches||!j.photo||v.film)return v.film;const f=v.film=faire('video','');f.muted=true;f.playsInline=true;f.preload='auto';f.disablePictureInPicture=true;f.setAttribute('aria-hidden','true');f.tabIndex=-1;
+  if(calme.matches||!j.photo||v.film||autreStyle)return v.film;const f=v.film=faire('video','');f.muted=true;f.playsInline=true;f.preload='auto';f.disablePictureInPicture=true;f.setAttribute('aria-hidden','true');f.tabIndex=-1;
   f.onplaying=()=>f.classList.add('tourne');f.onended=()=>f.classList.remove('tourne');v.append(f);
   fetch(j.photo.replace('photos/','tours/').replace(/\.jpg$/,'.webm')).then(r=>r.ok?r.blob():Promise.reject()).then(b=>{f.src=URL.createObjectURL(b);if(v.parentNode.matches(':hover'))tourner(v,j)}).catch(()=>{});return f;
 }
@@ -265,15 +272,19 @@ JEUX.forEach((j,i)=>{
   for(const e of [p,t])e.addEventListener('pointerenter',v=>{if(v.pointerType==='mouse'&&!v.buttons){Sons.jouer('effleure',{volume:.8});tourner(e.firstChild,j)}});
 });
 // Filtres : combien on est, avec ou sans TV. « Au hasard » tire parmi ce qui reste affiché.
-let combien=0,sansTV=false,seul=false;
+let combien=0,sansTV=false,seul=false,neufs=false,envie='';
+const essaye=j=>!!Compte.moi().stats?.[j.stats??j.nom]?.p;
+$('envies').prepend(...Object.entries(ENVIES).map(([k,n])=>{const b=faire('button','',n);b.onclick=()=>{envie=envie===k?'':k;filtrer()};b.dataset.k=k;return b}));
 function filtrer(){
   $('n-joueurs').textContent=combien?`On est ${combien}`:'On est…';$('n-moins').disabled=!combien;$('n-plus').disabled=combien>29;$('sans-tv').setAttribute('aria-pressed',sansTV);$('un-seul').setAttribute('aria-pressed',seul);
-  const l=[...$('liste').children];JEUX.forEach((j,i)=>{l[i].hidden=!!combien&&(combien<j.min||combien>j.max)||sansTV&&!!j.tv||seul&&!j.seul});
+  const l=[...$('liste').children];JEUX.forEach((j,i)=>{l[i].hidden=!!combien&&(combien<j.min||combien>j.max)||sansTV&&!!j.tv||seul&&!j.seul||neufs&&essaye(j)||!!envie&&!(j.envie||'').split(' ').includes(envie)});
+  const novice=!Compte.total(Compte.moi()).p,inconnus=JEUX.filter(j=>j.page&&!essaye(j)).length;$('neufs').hidden=novice||!inconnus;$('neufs').setAttribute('aria-pressed',neufs);for(const b of $('envies').querySelectorAll('[data-k]'))b.setAttribute('aria-pressed',b.dataset.k===envie);
   const reste=l.filter(x=>!x.hidden).length;$('aucun').hidden=!!reste;$('hasard').disabled=!reste;
 }
 $('n-moins').onclick=()=>{combien=combien<2?0:combien-1;filtrer()};$('n-plus').onclick=()=>{combien=combien?combien+1:4;filtrer()};
 $('sans-tv').onclick=()=>{sansTV=!sansTV;filtrer()};
 $('un-seul').onclick=()=>{seul=!seul;filtrer()};
+$('neufs').onclick=()=>{neufs=!neufs;filtrer()};
 $('hasard').onclick=async()=>{
   const l=[...$('liste').children].filter(x=>!x.hidden&&x.firstChild.href);if(!l.length)return;$('hasard').disabled=true;let x;
   for(let k=calme.matches?5:0;k<6;k++){x=l[Math.floor(Math.random()*l.length)];const t=x.firstChild;x.scrollIntoView({block:'center',behavior:calme.matches?'auto':'smooth'});t.classList.remove('tire');void t.offsetWidth;t.classList.add('tire');Sons.jouer('clic');await new Promise(f=>setTimeout(f,230+k*70))}
@@ -384,6 +395,7 @@ Onglets.ajouter({id:'profil',nom:'Profil',el:$('profil'),icone:'<svg viewBox="0 
 }
 </script>
 <script src="classement/passe.js"></script>
+<script src="commun/album.js"></script>
 <script src="classement/classement.js"></script>
 <script src="commun/profil.js"></script>
 <script src="commun/cadre.js"></script>

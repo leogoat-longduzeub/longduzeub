@@ -16,10 +16,20 @@ Sobre et haut de gamme : un objet 3D en grand, une couleur profonde par jeu, peu
 
 - Écran TV : vieux navigateurs, donc couleurs écrites en dur, sans variable CSS, `grid`, `gap` ni webp.
 
+## Les trois styles 3D
+Choisis par la personne qui a demandé l'app, qui trouvait les premiers objets pas assez haut de gamme.
+- **Laque et or**, le style de départ : pièces laquées, têtes dorées sans visage, « à peine moins sombre » que le premier essai.
+- **Verre coloré** et **Marbre et bois** (dossier `styles/matiere`), au choix dans Profil, « Style des images ».
+- C'est `sw.js` qui sert les images du style choisi : les jeux demandent toujours le chemin habituel (`commun/photos/…`). Rien à prévoir dans un jeu, sauf ajouter son dossier à `EN_STYLE` dans `sw.js` s'il est nouveau.
+- Seul le style choisi est téléchargé et gardé hors ligne. Une image absente d'un style est remplacée par celle de la laque.
+- Une vraie TV sans `sw.js` montre toujours la laque.
+
 ## Avancement
-- [x] Menu, profil, classement, passe
-- [x] Undercover
-- [x] Les 14 autres jeux, sur le téléphone (branche `style-studio-jeux`, pas encore en ligne)
-- [x] L'écran TV (même branche)
-- [x] Les personnages des rôles, en figurines 3D (même branche)
-- [ ] Petits dessins encore dans l'ancien style : énigmes du Braquage, bonus et décors des Tanks et de la Course, animaux de Rafale, icônes du Fugitif
+- [x] Menu, profil, classement, passe, les jeux, l'écran TV, les personnages : en ligne sur la copie, premier style studio
+- [x] Derniers dessins à plat refaits en 3D : Fugitif, Rafale, Le plus proche, Tanks, Course, récompenses du passe (branche `laque-et-or`)
+- [x] Mise en ligne des trois styles (28 décembre)
+- Les objets du Braquage restent de vraies photos : c'est voulu.
+
+## Mouvements des écrans TV
+- `tele/scene.js` et `tele/scene.css` : générique, présentation des joueurs, bandeau de manche, rideau, classement qui bouge, podium, confettis. Mode d'emploi en tête de `scene.js`. Seulement le mouvement : les couleurs restent celles du jeu.
+- `tele/menu.js` : volume et quitter, sur chaque TV. À mettre en dernier dans `tv.html`.

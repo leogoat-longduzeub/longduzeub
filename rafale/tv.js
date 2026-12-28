@@ -1,7 +1,7 @@
 // L'écran TV des « Mini-jeux en rafale » : il montre l'état écrit par l'hôte et l'avancée des joueurs en direct.
 (function () {
   "use strict";
-  document.body.insertAdjacentHTML("afterbegin", Dessins.defs()); document.body.style.background = document.documentElement.style.background = "#150f06";
+  document.body.style.background = document.documentElement.style.background = "#150f06";
   var t = null, vues = "", ecran = Ecran.creer(document.getElementById("tv"), {
     heure: function () { return t ? t.maintenant() : 0; },
     phase: function (e, x) { if (e.phase === "fin") Sons.fin(e.id); else Sons.jouer(e.phase === "bilan" ? "revele" : e.phase !== "jeu" ? "" : x < -3000 ? "nouvelle" : x < 0 ? "compte" : "depart"); },
@@ -13,7 +13,7 @@
   t = TeleTV.ouvrir({ jeu: "rafale",
     etat: function (e) { ecran.etat(e); if (!e || !e.gens) salle(); },
     gens: function () { var v = JSON.stringify(gens()); if (v !== vues) { vues = v; ecran.photos(); } salle(); },
-    message: function (m) { if (m.type === "p") ecran.direct(m.de, m.data); }
+    message: function (m) { if (m.type === "p") ecran.direct(m.de, m.data); else if (m.type === "pari" && m.data) ecran.pari(m.de, m.data.sur); }
   });
   if (t) salle();
 })();

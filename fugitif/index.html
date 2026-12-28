@@ -47,14 +47,20 @@
     <h2>Le mode</h2>
     <div id="modes" role="radiogroup" aria-label="Mode de jeu"></div>
     <p class="note" id="modetexte"></p>
+    <h2>La partie</h2>
+    <div id="formules"></div>
     <h2>La zone</h2>
     <div id="choixcarte"><div id="minicarte"></div><button id="recentrer" type="button">Ma position</button></div>
-    <label class="glisse">Rayon <b id="rayontxt"></b><input id="rayon" type="range" min="0" max="100" value="45"></label>
+    <label class="glisse">Rayon <b id="rayontxt"></b><input id="rayon" type="range" min="0" max="100" step="any" value="45"></label>
+    <div class="outils"><button id="dessiner" type="button">Dessiner une zone interdite</button><button id="effacer" type="button" hidden></button></div>
+    <h2>Mes terrains</h2>
+    <div class="outils" id="terrains"></div>
   </div>
   <h2>Les joueurs</h2>
   <div class="segments" id="segequipes" hidden></div>
   <p class="note" id="equipesnote"></p>
   <ul id="inscrits"></ul>
+  <label id="montrajet"><span>Montrer mon trajet à la fin<small>Les joueurs revoient la partie en film. Rien n'est gardé après le salon.</small></span><input type="checkbox"></label>
   <div id="depart"><p class="erreur" id="blocage" role="alert"></p><button class="gros fort" id="lancer" type="button" hidden>Lancer la partie</button></div>
 </main>
 
@@ -70,16 +76,19 @@
   </div>
   <div id="messages" role="status"></div>
   <button class="rondbtn" id="menujeu" type="button" aria-label="Options et quitter"></button>
-  <div id="gauche"><button class="rondbtn" id="enpoche" type="button" aria-label="Mode poche"></button><button class="rondbtn" id="moncode" type="button" hidden></button></div>
+  <div id="gauche"><button class="rondbtn" id="enpoche" type="button" aria-label="Mode poche"></button><button class="rondbtn" id="moncode" type="button" hidden></button><button class="rondbtn" id="lampe" type="button" aria-label="Lampe" hidden></button></div>
   <button id="restants" type="button" aria-label="Voir les joueurs"></button>
-  <div id="cote"><button class="rondbtn" id="centrer" type="button" aria-label="Me recentrer"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="6"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button></div>
+  <div id="cote"><button class="rondbtn" id="prevenir" type="button" aria-label="Prévenir ton équipe" hidden></button><button class="rondbtn" id="centrer" type="button" aria-label="Me recentrer"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="6"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button></div>
   <div id="viser" hidden><p></p><div><button type="button" id="viserannule">Annuler</button><button type="button" class="fort" id="viserok" disabled>Valider</button></div></div>
   <div id="barre"></div>
+  <div id="secours" role="alert" hidden></div>
 </div>
 
 <main class="ecran page" id="fin" hidden></main>
 
-<div id="noir" hidden><b id="noirtemps"></b><p id="noirtxt"></p><p id="noiraide">Garde ce mode allumé dans ta poche. Appuie 1 seconde pour revenir.</p></div>
+<div id="film" hidden><div id="filmcarte"></div><div id="filmtitre" role="status"></div><div id="filmbas"><button type="button" id="filmjouer" aria-label="Lecture"></button><input type="range" id="filmtemps" min="0" max="1000" value="0" aria-label="Moment de la partie"><b id="filmheure"></b><button type="button" class="gros fort" id="filmfermer">Fermer</button></div></div>
+<button type="button" id="blanc" hidden><span>Touche pour éteindre</span></button>
+<div id="noir" hidden><b id="noirtemps"></b><p id="noirtxt"></p><p id="noiralerte" role="status"></p><p id="noiraide">Garde ce mode allumé dans ta poche. Appuie 1 seconde pour revenir.</p></div>
 <dialog id="feuille"></dialog>
 
 <script src="../reglages.js"></script>
@@ -90,7 +99,9 @@
 <script src="leaflet/leaflet.js"></script>
 <script src="moteur.js"></script>
 <script src="icones.js"></script>
+<script src="../commun/aides.js"></script>
 <script src="entrainement.js"></script>
+<script src="film.js"></script>
 <script src="jeu.js"></script>
 </body>
 </html>

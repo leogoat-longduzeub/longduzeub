@@ -48,8 +48,8 @@ const scene = $("#scene"), fenetre = $("#fenetre");
 /* ---------- Ce que le téléphone retient ---------- */
 const CLE = "longduzeub.undercover";
 const memo = {
-  joueurs: null, scores: {}, vues: [], maison: [], partie: null, compte: "",
-  options: { auto: true, undercovers: 1, blancs: 0, pouvoirs: ["juge", "fantome"], categories: Object.keys(MOTS), chrono: 0, ecrit: true },
+  joueurs: null, scores: {}, vues: [], bannies: [], soiree: [], maison: [], partie: null, compte: "",
+  options: { auto: true, undercovers: 1, blancs: 0, pouvoirs: ["juge", "fantome"], categories: Object.keys(MOTS), chrono: 0, double: false, images: false, bots: 0, ecrit: true },
 };
 try {
   const g = JSON.parse(localStorage.getItem(CLE)) ?? {};
@@ -65,14 +65,14 @@ for (const c of Object.keys(MOTS)) if (!memo.connues.includes(c)) { memo.connues
 if (!memo.joueurs) { const p = Compte.moi().pseudo; memo.joueurs = p ? [{ id: "moi", pseudo: p }] : []; }
 
 let ecran = "accueil", etat = null, salon = null, amis = [], choix = "", cle = "", arrets = [];
-let chronoFin = 0, chronoTic, suspense = "", minuteries = [];
+let chronoTic, suspense = "", minuteries = [];
 
 /* ---------- Joueurs et photos ---------- */
 const enLigne = () => !!salon;
 const moi = () => enLigne() ? salon.moi : "moi";
 const pseudo = id => (etat?.joueurs ?? memo.joueurs).find(j => j.id === id)?.pseudo ?? "";
 function fiche(id) {
-  if (enLigne()) return salon.joueurs.find(j => j.id === id) ?? { pseudo: pseudo(id) };
+  if (enLigne()) return salon.joueurs.find(j => j.id === id) ?? { pseudo: pseudo(id), photo: "" };
   if (id === "moi") return { ...Compte.moi(), pseudo: pseudo(id) || Compte.moi().pseudo };
   return amis.find(j => "g-" + j.id === id) ?? { pseudo: pseudo(id) };
 }
@@ -118,17 +118,18 @@ const btn = (a, t, c = "", v = "", plus = "") => `<button type="button" class="b
 function accueil() {
   ecran = "accueil"; etat = null;
   montrer("", { retour: false });
-  scene.append(Accueil.creer({ teinte: "#7d1c3a", photo: "../commun/photos/undercover.jpg", film: { src: "../commun/scenes/undercover", net: true, bruits: [[.35, "glisse"], [1.65, "pop"]] }, nom: JEU, phrase: "Tout le monde a le même mot. Sauf un.", detail: "De 3 à 16 joueurs",
+  scene.append(Accueil.creer({ teinte: "#7d1c3a", photo: "../commun/photos/undercover.jpg", film: { src: "../commun/scenes/undercover", net: true, bruits: [[.35, "glisse"], [1.65, "pop"]] }, nom: JEU, phrase: "Tout le monde a le même mot. Sauf un.", detail: "De 2 à 16 joueurs",
     boutons: [memo.partie && { icone: "reprendre", texte: "Reprendre la partie", detail: "Là où vous en étiez", action: BOUTONS.reprendre, fort: true },
       { icone: "chacun", texte: "Un téléphone chacun", detail: "Ensemble ou à distance", action: enligne, fort: !memo.partie }, { icone: "seul", texte: "Un seul téléphone", detail: "On se le passe", action: BOUTONS.local }, Essai.bouton()],
     liens: [{ texte: "Comment jouer", action: regles }, { texte: "Les 9 rôles", action: () => roles() }] }));
 }
 function regles() {
-  ouvrir(`<h2>Comment on joue</h2>
-<ol class="etapes"><li>Chacun découvre son mot en secret.</li><li>Dans l'ordre affiché, chacun donne un indice sur son mot, en un mot.</li><li>On discute, puis on vote pour éliminer un suspect.</li><li>On recommence jusqu'à la victoire d'un camp.</li></ol>
+  ouvrir(`<h2>Comment on joue</h2><div id="anim"></div>
 <h2>Qui gagne</h2><p class="doux">Les civils gagnent quand tous les infiltrés sont sortis. Les infiltrés gagnent s'il ne reste qu'un civil.</p>
-<h2>Les points</h2><p class="doux">Victoire des civils : ${Moteur.POINTS.civil} points chacun. Victoire des infiltrés : ${Moteur.POINTS.undercover} points chacun. Mister White devine le mot : ${Moteur.POINTS.devine} points pour lui seul.</p>
+<h2>Les points</h2><p class="doux">Victoire des civils : ${Moteur.POINTS.civil} points chacun. Victoire des infiltrés : ${Moteur.POINTS.undercover} points chacun. Mister White devine le mot : ${Moteur.POINTS.devine} points pour lui seul. Un éliminé qui mise sur le bon camp : ${Moteur.POINTS.pari} point.</p>
 <div class="bas">${btn("fermer", "Compris", "fort large")}${btn("roles", "Découvrir les rôles", "lien large")}</div>`);
+  $("#anim").replaceWith(Aides.regles([{ image: "../commun/objets/undercover.png", texte: "Chacun découvre son mot en secret. L'infiltré a un mot voisin, sans le savoir." }, { image: "personnages/civil.png", texte: "Dans l'ordre affiché, chacun donne un indice sur son mot, en un mot." },
+    { image: "personnages/juge.png", texte: "On discute, puis on vote pour éliminer un suspect." }, { image: "personnages/undercover.png", texte: "Son rôle est révélé. On recommence jusqu'à la victoire d'un camp." }]));
 }
 // La présentation : une page par rôle, à faire glisser. En partie, seulement les rôles en jeu.
 const CAMPS = ["civil", "undercover", "blanc"];
@@ -160,6 +161,7 @@ function allerRole(i) { const d = $(".defile", fenetre); d.scrollTo({ left: i * 
 
 /* ---------- Réglages, partagés entre la préparation et la salle d'attente ---------- */
 let zoneOptions = null, nombre = () => 3;
+const taille = () => { const h = nombre(); return Math.max(3, ecran === "preparer" || Essai.actif ? h : h + nbBots(h)); };
 function composition(n) {
   if (o.auto) return Moteur.conseil(n);
   const max = Moteur.maxInfiltres(n);
@@ -167,24 +169,44 @@ function composition(n) {
   if (undercovers + blancs < 1) undercovers = 1;
   return { undercovers, blancs };
 }
-const nbPaires = () => o.categories.reduce((n, c) => n + (c === "Nos mots" ? memo.maison : MOTS[c] ?? []).length, 0);
+const ecartee = p => memo.bannies.includes(p.join("/"));
+const nbPaires = () => o.categories.reduce((n, c) => n + (c === "Nos mots" ? memo.maison : MOTS[c] ?? []).filter(p => !ecartee(p)).length, 0);
 function options(avecEcrit) {
-  const n = Math.max(3, nombre()), c = composition(n), max = Moteur.maxInfiltres(n), total = c.undercovers + c.blancs;
+  const n = taille(), c = composition(n), max = Moteur.maxInfiltres(n), total = c.undercovers + c.blancs;
   const compteur = (cle, r) => `<div class="compteur">${Dessins.role(r)}<b>${ROLES[r].nom}</b><div>
 <button type="button" data-a="moins" data-v="${cle}" aria-label="Moins : ${ROLES[r].nom}" ${c[cle] < 1 || total < 2 ? "disabled" : ""}>−</button><output>${c[cle]}</output>
 <button type="button" data-a="plus" data-v="${cle}" aria-label="Plus : ${ROLES[r].nom}" ${total >= max ? "disabled" : ""}>+</button></div></div>`;
-  return `<h2>Les infiltrés</h2><p class="doux">Pour ${pl(n, "joueur")} : ${pl(n - total, "civil")} contre ${pl(total, "infiltré")}${o.auto ? ", dosage conseillé" : ""}.</p>
+  const h = nombre(), theme = Object.keys(THEMES).find(t => memeListe(o.categories, categoriesDe(t)));
+  return `<h2>Le rythme</h2><div data-formules="${n}"></div>${n > 8 && o.double ? `<p class="doux">Tant que vous êtes plus de 8, les deux joueurs les plus visés sortent à chaque vote.</p>` : ""}
+${avecEcrit && !salon?.essai && !Essai.actif ? `<h2>Des bots pour compléter</h2><div class="compteur"><b>Bots</b><div><button type="button" data-a="bots" data-v="-1" aria-label="Moins de bots" ${nbBots(h) <= Math.max(0, 3 - h) ? "disabled" : ""}>−</button><output>${nbBots(h)}</output><button type="button" data-a="bots" data-v="1" aria-label="Plus de bots" ${h + nbBots(h) >= 16 ? "disabled" : ""}>+</button></div></div>${h < 3 ? `<p class="doux">Il faut être 3 : les bots prennent les places vides.</p>` : ""}` : ""}
+<h2>On joue avec</h2><div class="puces"><button type="button" data-a="images" data-v="" aria-pressed="${!o.images}">Des mots</button><button type="button" data-a="images" data-v="1" aria-pressed="${o.images}">Des photos</button></div>
+${o.images ? `<p class="doux">Deux photos proches au lieu de deux mots, ${Object.values(PHOTOS).flat().length} paires. <a href="credits.html">Auteurs des photos</a></p>` : `<h2>Le thème de la soirée</h2><div class="puces">${Object.keys(THEMES).map(t => `<button type="button" data-a="theme" data-v="${e(t)}" aria-pressed="${t === theme}">${e(t)}</button>`).join("")}</div>`}
+<h2>Les infiltrés</h2><p class="doux">Pour ${pl(n, "joueur")} : ${pl(n - total, "civil")} contre ${pl(total, "infiltré")}${o.auto ? ", dosage conseillé" : ""}.</p>
 ${compteur("undercovers", "undercover")}${compteur("blancs", "blanc")}${o.auto ? "" : btn("auto", "Revenir au dosage conseillé", "lien large")}
 <h2>Les pouvoirs</h2><div class="pouvoirs">${Moteur.POUVOIRS.map(p => {
     const min = Moteur.MINIMUM[p] ?? 3, on = o.pouvoirs.includes(p);
     return `<button type="button" data-a="pouvoir" data-v="${p}" aria-pressed="${on}">${Dessins.role(p)}<b>${ROLES[p].nom}</b><span>${n < min ? `À partir de ${min} joueurs` : { juge: "Tranche les égalités", fantome: "Vote même éliminé", vengeur: "Emporte quelqu'un", mime: "Mime un tour sur deux", amoureux: "Sortent ensemble", bouffon: "Veut sortir en premier" }[p]}</span></button>`;
   }).join("")}</div>${btn("roles", "Comprendre les rôles", "lien large")}
-<h2>Les mots</h2><p class="doux">${nbPaires().toLocaleString("fr-FR")} paires dans le tirage.</p><div class="puces">${[...Object.keys(MOTS), "Nos mots"].map(c => `<button type="button" data-a="categorie" data-v="${e(c)}" aria-pressed="${o.categories.includes(c)}">${e(c)}${c === "Nos mots" ? ` (${memo.maison.length})` : ""}</button>`).join("")}</div>
-${btn("maison", "Ajouter nos propres mots", "large")}
+${o.images ? "" : `<details class="choix-mots" ${detailsOuverts ? "open" : ""}><summary>Choisir les mots en détail</summary><p class="doux">${nbPaires().toLocaleString("fr-FR")} paires dans le tirage${memo.bannies.length ? `, ${memo.bannies.length} écartée${memo.bannies.length > 1 ? "s" : ""} par toi` : ""}.</p><div class="puces">${[...Object.keys(MOTS), "Nos mots"].map(c => `<button type="button" data-a="categorie" data-v="${e(c)}" aria-pressed="${o.categories.includes(c)}">${e(c)}${c === "Nos mots" ? ` (${memo.maison.length})` : ""}</button>`).join("")}</div>${memo.bannies.length ? btn("debannir", "Remettre les paires écartées", "lien large") : ""}</details>
+${btn("maison", "Ajouter nos propres mots", "large")}`}
 <h2>Le débat</h2><div class="puces">${[[0, "Sans chrono"], [60, "1 min"], [120, "2 min"], [180, "3 min"]].map(([s, t]) => `<button type="button" data-a="chrono" data-v="${s}" aria-pressed="${o.chrono === s}">${t}</button>`).join("")}</div>
 ${avecEcrit ? `<h2>Les indices</h2><div class="puces"><button type="button" data-a="ecrit" data-v="1" aria-pressed="${o.ecrit}">Écrits dans l'app</button><button type="button" data-a="ecrit" data-v="" aria-pressed="${!o.ecrit}">Dits à voix haute</button></div>` : ""}`;
 }
-const redessiner = () => { garder(); if (ecran === "preparer") preparer(false); else if (zoneOptions) zoneOptions.innerHTML = options(true); };
+const redessiner = () => { garder(); if (ecran === "preparer") preparer(false); else if (zoneOptions) poserOptions(); };
+// Les réglages d'une partie en ligne, dans la salle d'attente.
+function poserOptions() { zoneOptions.querySelector(".ici")?.remove(); let z = $("#zone-options", zoneOptions); if (!z) { z = document.createElement("div"); z.id = "zone-options"; z.className = "options-salon"; zoneOptions.append(z); } z.innerHTML = options(true); formules(z); }
+// Des réglages tout faits, avec la durée estimée pour ce nombre de joueurs.
+function formules(racine) {
+  const el = racine.querySelector("[data-formules]"); if (!el) return; const n = Number(el.dataset.formules);
+  const duree = (chrono, double) => { const vite = double && n > 8 ? (n - 8) / 2 : 0, tours = Math.max(2, Math.ceil((n - 1) / 2) - vite / 2); return `Environ ${Math.max(3, Math.round(1 + tours * (chrono + n * 9 + 25) / 60))} min`; };
+  el.replaceWith(Aides.formules([["Rapide", 60, true], ["Normale", 120, false], ["Longue", 180, false]].map(([nom, chrono, double]) => ({ nom, detail: duree(chrono, double), valeurs: { chrono, double } })), o, v => { Object.assign(o, v); redessiner(); }));
+}
+let detailsOuverts = false;
+document.addEventListener("toggle", ev => { if (ev.target.matches?.(".choix-mots")) detailsOuverts = ev.target.open; }, true);
+// Un thème coche d'un coup les bonnes catégories.
+const THEMES = { "Tout": null, "Ciné et séries": ["Écrans et stars"], "Bouffe": ["À table"], "Voyage": ["Lieux", "Nature et sciences", "Animaux"], "Fête": ["Soirée et vie", "Sports et loisirs", "Marques et style"], "Souvenirs du groupe": ["Nos mots"] };
+const categoriesDe = t => THEMES[t] ?? Object.keys(MOTS), memeListe = (a, b) => a.length === b.length && b.every(c => a.includes(c));
+const nbBots = h => Math.min(16 - h, Math.max(o.bots, 3 - h, 0));
 function maison() {
   ouvrir(`<h2>Nos mots</h2><p class="doux">Ajoute des mots proches : vos potes, vos profs, vos soirées. Ils restent sur ce téléphone.</p>
 <form id="fmaison"><input class="champ" id="m1" maxlength="30" placeholder="Premier mot" aria-label="Premier mot" required autocomplete="off"><input class="champ" id="m2" maxlength="30" placeholder="Mot proche" aria-label="Mot proche" required autocomplete="off"><button class="btn fort">Ajouter</button></form>
@@ -206,13 +228,15 @@ ${reste.length ? `<div class="puces amis">${reste.map(j => `<button type="button
 ${options(false)}
 ${Object.values(memo.scores).some(Boolean) ? btn("zero", "Remettre les scores à zéro", "lien large") : ""}
 <div class="bas">${n < 3 ? `<p>Encore ${pl(3 - n, "joueur")} pour commencer</p>` : ""}${btn("distribuer", "Distribuer les mots", "fort large", "", n < 3 ? "disabled" : "")}</div>`, { titre: "Préparer la partie", nouvelle });
+  formules(scene);
 }
 
 /* ---------- Lancer une partie ---------- */
 function tirerPaire() {
-  const toutes = o.categories.flatMap(c => c === "Nos mots" ? memo.maison : MOTS[c] ?? []);
+  const toutes = (o.images ? Object.values(PHOTOS).flat().map(([a, , b]) => [a, b]) : o.categories.flatMap(c => c === "Nos mots" ? memo.maison : MOTS[c] ?? [])).filter(p => !ecartee(p));
   const sac = toutes.length ? toutes : Object.values(MOTS).flat();
-  let neuves = sac.filter(p => !memo.vues.includes(p.join("/")));
+  const autres = salon ? Salon.dejaVues(salon, sac.map(p => p.join("/"))) : []; // déjà eues sur le téléphone d'un autre
+  let neuves = sac.filter(p => !memo.vues.includes(p.join("/"))); if (neuves.some(p => !autres.includes(p.join("/")))) neuves = neuves.filter(p => !autres.includes(p.join("/")));
   if (!neuves.length) { const s = new Set(sac.map(p => p.join("/"))); memo.vues = memo.vues.filter(v => !s.has(v)); neuves = sac; }
   const p = neuves[Math.floor(Math.random() * neuves.length)];
   memo.vues.push(p.join("/"));
@@ -220,7 +244,7 @@ function tirerPaire() {
 }
 function nouvelle(joueurs, scores) {
   const paire = tirerPaire(); garder();
-  const p = Moteur.creer({ joueurs, paire, options: { ...composition(joueurs.length), pouvoirs: o.pouvoirs, chrono: o.chrono, ecrit: enLigne() && (o.ecrit || !!salon.essai) } });
+  const p = Moteur.creer({ joueurs, paire, options: { ...composition(joueurs.length), pouvoirs: o.pouvoirs, chrono: o.chrono, double: enLigne() && o.double, images: o.images, ecrit: enLigne() && (o.ecrit || !!salon.essai) } });
   return { ...p, numero: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), scores };
 }
 const total = (p = etat) => { const s = { ...p.scores }; for (const id in p.gains) s[id] = (s[id] ?? 0) + p.gains[id]; return s; };
@@ -228,6 +252,7 @@ const total = (p = etat) => { const s = { ...p.scores }; for (const id in p.gain
 function lancer() {
   if (enLigne()) {
     const js = salon.joueurs.map(j => ({ id: j.id, pseudo: j.pseudo }));
+    if (!salon.essai) { const noms = Robot.NOMS.filter(n => !js.some(j => j.pseudo.toLowerCase() === n.toLowerCase())); for (let i = nbBots(js.length); i > 0; i--) js.push({ id: "bot" + i, pseudo: noms[i % noms.length], bot: true }); }
     if (js.length < 3) return ouvrir(`<h2>Pas assez de joueurs</h2><p class="doux">Il faut être au moins 3 dans le salon.</p><div class="bas">${btn("fermer", "D'accord", "fort large")}</div>`);
     publier(nouvelle(js, scores));
   } else {
@@ -236,10 +261,11 @@ function lancer() {
   }
 }
 const sauver = () => { memo.partie = etat && etat.phase !== "fin" ? etat : null; if (etat?.phase === "fin") memo.scores = total(); garder(); };
+const heure = () => enLigne() ? salon.maintenant() : Date.now();
 
 function agir(action) {
   if (enLigne()) return salon.agir(action.type, { ...action, repere: repere(etat) }).catch(() => signaler("Pas envoyé. Vérifie ta connexion, puis réessaie."));
-  const s = Moteur.jouer(etat, action);
+  const s = Moteur.jouer(etat, { ...action, t: heure() });
   if (s === etat) return;
   etat = s; sauver(); jouerEcran();
 }
@@ -249,23 +275,39 @@ function agir(action) {
    et dans le canal « arbitre » la partie entière, que seul l'hôte (ou son remplaçant) peut lire. */
 let maitre = null, scores = {}, brut = "";
 const pause = ms => new Promise(ok => setTimeout(ok, ms));
+let envoyes = {}; // la partie secrète de chacun, telle qu'envoyée la dernière fois
 function publier(p) {
-  const debut = p.numero !== maitre?.numero; maitre = p;
-  salon.ecrireTout({
-    etat: { partie: Moteur.public(p) }, canaux: { arbitre: { membres: [salon.moi], data: p } },
-    ...(debut ? { prives: Object.fromEntries(p.joueurs.map(j => [j.id, { numero: p.numero, ...Moteur.prive(p, j.id) }])) } : {}),
-  }).catch(() => signaler("La partie n'a pas été envoyée aux autres. Vérifie ta connexion."));
+  if (p.numero !== maitre?.numero) envoyes = {};
+  maitre = p; const prives = {}, partie = { partie: Moteur.public(p) };
+  for (const { id, bot } of p.joueurs) if (!bot) { const d = { numero: p.numero, ...Moteur.prive(p, id) }, t = JSON.stringify(d); if (envoyes[id] !== t) { envoyes[id] = t; prives[id] = d; } }
+  salon.tele?.ecrire(partie, { leger: true }); // tout de suite sur la TV, avant le passage par Firestore
+  salon.ecrireTout({ etat: partie, canaux: { arbitre: { membres: [salon.moi], data: p } }, prives }).catch(() => { envoyes = {}; signaler("La partie n'a pas été envoyée aux autres. Vérifie ta connexion."); });
+  animerBots();
 }
-const HOTE = ["suite", "forcer", "accepter"];
+// Les bots qui complètent la table : le téléphone de l'hôte joue pour eux.
+let botsFaits = new Set();
+function animerBots() {
+  const p = maitre, s = salon; if (!p || !s?.estHote) return;
+  const e = Moteur.public(p), r = repere(p);
+  for (const { id, bot } of p.joueurs) if (bot) {
+    const d = Robot.decider(e, Moteur.prive(p, id), id, p.secrets, p.motCivil), c = r + id + d?.type; if (!d || botsFaits.has(c)) continue; botsFaits.add(c);
+    setTimeout(() => {
+      if (salon !== s || !s.estHote || !maitre || repere(maitre) !== r) return;
+      if (maitre.pause) return void botsFaits.delete(c); // la reprise les relance
+      const n = Moteur.jouer(maitre, { ...d.faire(), type: d.type, id, t: heure() }); if (n !== maitre) publier(n);
+    }, d.min + Math.random() * (d.max - d.min));
+  }
+}
+const HOTE = ["suite", "forcer", "accepter", "pause", "prolonger"], ELIMINE = ["parier", "bruit"];
 async function recevoirAction({ de: id, type, data }) {
   const s = salon;
   for (let i = 0; !maitre && i < 100 && salon === s; i++) await pause(100);
   if (!s || salon !== s || !s.estHote || !maitre) return;
   const p = maitre, dernier = p.sortis.at(-1)?.id;
-  if (HOTE.includes(type) ? id !== s.hote : ["deviner", "venger"].includes(type) ? id !== dernier : type === "trancher" ? p.secrets[id]?.pouvoir !== "juge" || !p.vivants.includes(id) : !["vu", "indice", "vote"].includes(type)) return;
+  if (HOTE.includes(type) ? id !== s.hote : ["deviner", "venger"].includes(type) ? id !== dernier : type === "trancher" ? p.secrets[id]?.pouvoir !== "juge" || !p.vivants.includes(id) : !["vu", "indice", "vote", ...ELIMINE].includes(type)) return;
   // Un bouton pressé deux fois, ou trop tard, ne doit pas agir sur l'étape d'après.
-  if (type !== "vu" && data?.repere !== repere(p)) return;
-  const n = Moteur.jouer(p, { ...data, type, id });
+  if (type !== "vu" && !ELIMINE.includes(type) && data?.repere !== repere(p)) return;
+  const n = Moteur.jouer(p, { ...data, type, id, t: heure() });
   if (n !== p) publier(n);
 }
 const repere = p => [p.numero, p.phase, p.tour, p.sortis.length, p.bilan?.second ? 1 : 0].join(".");
@@ -274,29 +316,32 @@ function recevoir() {
   const m = salon.prive?.numero === p.numero ? salon.prive : null, t = JSON.stringify([p, m]);
   if (t === brut) return;
   brut = t;
-  etat = { ...p, secrets: p.secrets ?? (m ? { [moi()]: { camp: m.blanc ? "blanc" : "", mot: m.mot, pouvoir: m.pouvoir, amour: m.amour } } : {}) };
+  etat = { ...p, secrets: p.secrets ?? (m ? { [moi()]: { camp: m.blanc ? "blanc" : "", mot: m.mot, pouvoir: m.pouvoir, amour: m.amour } } : {}), hors: m };
   if (etat.phase === "fin") scores = total();
+  Aides.pause({ oui: !!etat.pause, hote: jeSuisHote(), reprendre: () => agir({ type: "pause" }) });
+  if (etat.bruit && dernierBruit !== etat.numero + etat.bruit.n) { if (dernierBruit !== null) { Sons.commun(etat.bruit.nom); signaler("Un fantôme rôde autour de la table…"); } dernierBruit = etat.numero + etat.bruit.n; } dernierBruit ??= "";
   ecran = "partie"; jouerEcran();
 }
+let dernierBruit = null; // null : la page vient de s'ouvrir, un vieux bruit ne se rejoue pas
+const jeSuisHote = () => !!salon?.estHote;
 const infos = () => enLigne() ? etat : Moteur.public(etat);
-function attenteHote() { ecran = "salon"; etat = null; brut = ""; cle = ""; maitre = null; montrer(`<div class="attente">${Dessins.role("undercover")}<p>L'hôte mélange les mots…</p></div>`); }
+function attenteHote() { Aides.pause(); ecran = "salon"; etat = null; brut = ""; cle = ""; maitre = null; montrer(`<div class="attente">${Dessins.role("undercover")}<p>L'hôte mélange les mots…</p></div>`); }
 async function enligne() {
   if (typeof Salon === "undefined") return ouvrir(`<h2>Le mode en ligne ne se charge pas</h2><p class="doux">Vérifie ta connexion, puis rouvre le jeu.</p><div class="bas">${btn("fermer", "D'accord", "fort large")}</div>`);
   ecran = "salon";
   const s = await Salon.ouvrir({
-    jeu: "undercover", titre: JEU, min: 3, max: 16,
+    jeu: "undercover", titre: JEU, min: 2, max: 16, tv: true, memoire: () => ({ vues: memo.vues }),
     reglages(el, s) {
-      nombre = () => s.joueurs?.length ?? 3; zoneOptions = el; el.classList.add("options-salon");
-      s.ecouter("joueurs", () => { if (zoneOptions === el && el.isConnected) el.innerHTML = options(true); });
-      el.innerHTML = options(true);
+      nombre = () => s.joueurs?.length ?? 3; zoneOptions = el; s.tele = Tele.lier(s);
+      el.replaceChildren(aideTV(s)); poserOptions();
+      s.ecouter("joueurs", () => { if (zoneOptions === el && el.isConnected) poserOptions(); });
     },
   });
   if (!s) { zoneOptions = null; return accueil(); }
-  salon = s; scores = {}; attenteHote();
+  salon = s; s.tele ??= Tele.lier(s); scores = {}; envoyes = {}; botsFaits = new Set(); dernierBruit = null; attenteHote();
   const debuter = () => { if (s.estHote && !s.etat?.partie) lancer(); };
-  const reprendreMain = () => { if (!s.estHote) maitre = null; else if (!maitre && s.canaux.arbitre && s.canaux.arbitre.numero === s.etat?.partie?.numero) maitre = s.canaux.arbitre; };
-  s.surAction(recevoirAction);
-  arrets = [
+  const reprendreMain = () => { if (!s.estHote) maitre = null; else if (!maitre && s.canaux.arbitre && s.canaux.arbitre.numero === s.etat?.partie?.numero) { maitre = s.canaux.arbitre; animerBots(); } };
+  arrets = [s.tele.quand("message", recevoirAction),
     s.ecouter("etat", recevoir), s.ecouter("prive", recevoir), s.ecouter("canaux", reprendreMain),
     s.ecouter("joueurs", () => photos(scene)),
     s.ecouter("hote", () => { reprendreMain(); if (etat) jouerEcran(true); }),
@@ -305,6 +350,14 @@ async function enligne() {
   ];
   debuter();
 }
+// Dit à l'hôte comment mettre la partie sur une TV, puis qu'elle est reliée.
+function aideTV(s) {
+  const p = document.createElement("p"); p.className = "doux aide-tv"; p.setAttribute("role", "status");
+  if (s.essai) { if (parent === window) { const b = document.createElement("button"); b.type = "button"; b.className = "btn large"; b.textContent = "Avec une TV simulée"; b.onclick = () => { location.href = "../commun/essai.html?jeu=undercover"; }; return b; } return p; }
+  s.tele.quand("tv", ({ lien }) => { p.innerHTML = lien === "absente" ? `Avec une TV, si vous voulez : ouvre <b>${e(Salon.adresseTV)}</b> dessus et entre le code <b>${e(s.code)}</b>.` : "<b>La TV est reliée.</b>"; });
+  return p;
+}
+const surTV = () => !!salon?.tele && salon.tele.lienTV !== "absente";
 let bulle;
 function signaler(t) {
   bulle?.remove(); bulle = document.createElement("p"); bulle.className = "bulle"; bulle.setAttribute("role", "status"); bulle.textContent = t;
@@ -313,7 +366,7 @@ function signaler(t) {
 function partir(prevenir = true) {
   for (const a of arrets) a?.(); arrets = [];
   if (prevenir) try { salon?.quitter(); } catch {}
-  salon = null; maitre = null; zoneOptions = null; etat = null; clearInterval(chronoTic); fermer(); accueil();
+  salon = null; maitre = null; zoneOptions = null; Aides.pause(); etat = null; clearInterval(chronoTic); fermer(); accueil();
 }
 
 /* ---------- La carte secrète ---------- */
@@ -322,12 +375,14 @@ function dos(id) {
   try { im = Passe.skin("undercover", enLigne() || id === "moi" ? fiche(id) : undefined)?.image; } catch {}
   return im ? `<img src="${e(im)}" alt="">` : `<img class="objet-dos" src="../commun/photos/undercover.jpg" alt="">`;
 }
-const CONSIGNES = ["Touche la carte pour lire ton mot.", "Touche encore la carte pour la cacher."];
+const CONSIGNES = ["Touche la carte pour la voir.", "Touche encore la carte pour la cacher."];
 const carte = id => `<button type="button" class="secret" data-secret="${e(id)}" aria-label="Carte secrète, toucher pour la retourner"><span class="tourne"><span class="face dos">${dos(id)}</span><span class="face devant"></span></span></button>
 <p class="consigne">${CONSIGNES[0]}</p>`;
+const FICHIERS = Object.fromEntries(Object.values(PHOTOS).flat().flatMap(([a, x, b, y]) => [[a, x], [b, y]]));
+const image = mot => etat?.options.images && FICHIERS[mot] ? `<img class="photo" src="images/${FICHIERS[mot]}.jpg" alt="">` : "";
 function lire(id) {
   const s = Moteur.prive(etat, id), p = ROLES[s.pouvoir];
-  return `${s.blanc ? `${Dessins.role("blanc")}<b class="mot">Mister White</b><span>Tu n'as pas de mot. Écoute, bluffe et devine celui des civils.</span>` : `<span>Ton mot</span><b class="mot ${/\S{12}/.test(s.mot) ? "long" : ""}">${e(s.mot)}</b>`}
+  return `${s.blanc ? `${Dessins.role("blanc")}<b class="mot">Mister White</b><span>Tu n'as pas de mot. Écoute, bluffe et devine celui des civils.</span>` : image(s.mot) ? `<span>Ta photo</span>${image(s.mot)}` : `<span>Ton mot</span><b class="mot ${/\S{12}/.test(s.mot) ? "long" : ""}">${e(s.mot)}</b>`}
 ${p ? `<span class="pv">${Dessins.role(s.pouvoir)}<span><b>${s.amour ? `Amoureux ${e(de(pseudo(s.amour)))}` : p.nom}</b> ${s.amour ? "Si l'un sort, l'autre aussi." : p.bref}</span></span>` : ""}`;
 }
 // Un toucher retourne la carte, un autre la recache. « lue » : le joueur peut passer à la suite.
@@ -355,6 +410,7 @@ const ilJoue = id => enLigne() ? id === moi() : true;
 const meneur = () => !enLigne() || salon.estHote;
 const attendre = t => `<p class="patiente"><i></i>${t}</p>`;
 const suivant = (t = "Continuer") => meneur() ? btn("suite", t, "fort large") : attendre("L'hôte lance la suite");
+const pauser = () => meneur() && etat.options.chrono ? `<div class="duo">${btn("pause", "Mettre en pause", "lien")}${btn("prolonger", "Une minute de plus", "lien")}</div>` : "";
 const forcerVote = () => salon?.estHote ? btn("suite", "Passer au vote sans attendre", "lien large") : "";
 const forcer = t => enLigne() && salon.estHote ? btn("forcer", t, "lien large") : "";
 const tuiles = (ids, detail = () => "") => `<div class="tuiles">${ids.map(id => `<button type="button" data-a="choisir" data-v="${e(id)}" aria-pressed="${choix === id}">${av(id)}<b>${e(pseudo(id))}</b>${detail(id)}</button>`).join("")}</div>`;
@@ -367,9 +423,20 @@ function jouerEcran(memeEcran = false) {
   (ECRANS[etat.phase] ?? (() => {}))(neuf && !memeEcran);
   if (neuf && !memeEcran) Sons.commun({ distribution: "cartes", indices: "papier", vote: "gong", juge: "gong", blanc: "suspense", personne: "faux", vengeance: "gong", reponse: etat.reponse?.juste ? "bon" : "faux" }[etat.phase]);
 }
-const plateau = (html, neuf, titre) => montrer(html, { nouvelle: neuf, titre: titre ?? `Tour ${etat.tour}` });
-const monMot = () => !enLigne() || etat.secrets[moi()] ? btn("mot", enLigne() ? "Revoir mon mot" : "Revoir un mot", "lien large") : "";
+const plateau = (html, neuf, titre) => montrer(html.replace(/<div class="bas(?![\s\S]*<div class="bas)/, t => horsJeu() + t), { nouvelle: neuf, titre: titre ?? `Tour ${etat.tour}` });
+// Ce que fait un éliminé, en ligne : miser sur le camp gagnant, puis voir tous les mots, et faire peur aux vivants une fois.
+function horsJeu() {
+  const m = etat.hors, moiMeme = moi(); if (!enLigne() || !m || etat.phase === "fin" || !etat.sortis.some(s => s.id === moiMeme)) return "";
+  const dernier = etat.sortis.at(-1).id === moiMeme && ["revelation", "blanc", "reponse", "vengeance"].includes(etat.phase); if (dernier) return "";
+  const mise = m.misable ? `<h2>Mise sur le camp gagnant</h2><p class="doux">${Moteur.POINTS.pari} point si tu as raison.${m.pouvoir === "fantome" ? "" : " Ensuite, tu verras tous les mots."}</p><div class="miser">${btn("parier", `${Dessins.role("civil")}Civils`, "", "civils")}${btn("parier", `${Dessins.role("undercover")}Infiltrés`, "", "infiltres")}</div>${btn("parier", "Ne pas miser", "lien large", "")}` : m.pari ? `<p class="doux centre">Tu as misé sur les ${m.pari === "civils" ? "civils" : "infiltrés"}.</p>` : "";
+  const tout = m.tout ? `<h2>Tu vois tout</h2><p class="doux">Ne dis rien, même avec les yeux.</p><ul class="toutvoir">${m.tout.map(j => `<li class="${etat.vivants.includes(j.id) ? "" : "sorti"}">${av(j.id)}<div><b>${e(pseudo(j.id))}</b><small>${j.mot ? e(j.mot) : "Aucun mot"}</small></div>${Dessins.role(j.camp)}</li>`).join("")}</ul>` : "";
+  const peur = etat.bruits?.includes(moiMeme) ? "" : `<h2>Fais peur aux vivants</h2><p class="doux">Un seul bruit par partie${surTV() ? ", il sort de la TV" : ""}.</p><div class="puces">${[["porte", "Une porte"], ["tonnerre", "Le tonnerre"], ["gong", "Un gong"]].map(([b, t]) => `<button type="button" data-a="bruit" data-v="${b}">${t}</button>`).join("")}</div>`;
+  return `<section class="horsjeu">${mise}${tout}${peur}</section>`;
+}
+const monMot = () => !enLigne() || etat.secrets[moi()] ? btn("mot", etat.options.images ? (enLigne() ? "Revoir ma photo" : "Revoir une photo") : enLigne() ? "Revoir mon mot" : "Revoir un mot", "lien large") : "";
 
+// Le même calcul est dans tv.js : le temps de poser les votes, puis de tourner la carte.
+const attenteTV = p => { const s = p.sortis.at(-1), n = (s.cause === "vote" || s.cause === "juge") && p.sortis.at(-2)?.tour !== s.tour ? Object.keys(p.bilan?.votes ?? {}).length : 0; return 1600 + Math.min(4800, n * 600); };
 const ECRANS = {
   distribution(neuf) {
     const id = enLigne() ? moi() : etat.joueurs[etat.vus.length].id;
@@ -378,10 +445,10 @@ const ECRANS = {
     if (!present || (enLigne() && etat.vus.includes(id))) {
       const m = etat.joueurs.filter(j => !etat.vus.includes(j.id));
       return plateau(`<h2 class="centre">${present ? "C'est noté" : "Tu regardes cette partie"}</h2><p class="doux centre">On attend ${e(m.map(j => j.pseudo).join(", "))}.</p>
-<div class="rangee">${etat.joueurs.map(j => av(j.id, etat.vus.includes(j.id) ? "" : "gris")).join("")}</div>${monMot()}<div class="bas">${forcer("Commencer sans attendre")}</div>`, neuf, "Les mots secrets");
+<div class="rangee">${etat.joueurs.map(j => av(j.id, etat.vus.includes(j.id) ? "" : "gris")).join("")}</div>${monMot()}<div class="bas">${forcer("Commencer sans attendre")}</div>`, neuf, etat.options.images ? "Les photos secrètes" : "Les mots secrets");
     }
     plateau(`<div class="qui">${enLigne() ? "" : "<p>Passe le téléphone à</p>"}${av(id, "grand")}<h2>${e(pseudo(id))}</h2></div>${carte(id)}
-<div class="bas">${btn("vu", enLigne() ? "J'ai lu mon mot" : "J'ai lu, je cache", "fort large", id, `id="vu" ${lue === etat.numero + id ? "" : "disabled"}`)}</div>`, neuf, enLigne() ? "Ton mot secret" : `Mot ${etat.vus.length + 1} sur ${etat.joueurs.length}`);
+<div class="bas">${btn("vu", enLigne() ? (etat.options.images ? "J'ai vu ma photo" : "J'ai lu mon mot") : "J'ai vu, je cache", "fort large", id, `id="vu" ${lue === etat.numero + id ? "" : "disabled"}`)}</div>`, neuf, enLigne() ? (etat.options.images ? "Ta photo secrète" : "Ton mot secret") : `${etat.options.images ? "Photo" : "Mot"} ${etat.vus.length + 1} sur ${etat.joueurs.length}`);
   },
   // Chaque joueur dans l'ordre de passage : la table se débrouille, l'app ne fait pas défiler les tours.
   indices(neuf) {
@@ -389,17 +456,17 @@ const ECRANS = {
     const texte = id => etat.indices.find(i => i.tour === etat.tour && i.id === id)?.texte;
     const avant = id => ecrit ? etat.indices.filter(i => i.tour < etat.tour && i.id === id).map(i => e(i.texte)).join(", ") : "";
     const ecrire = ecrit && etat.ordre.includes(m) && !texte(m), restants = ecrit ? etat.ordre.filter(id => !texte(id)).length : 0;
-    plateau(`<h2 class="centre">L'ordre de passage</h2><p class="doux centre">${ecrit ? "Chacun écrit un indice en un mot, dans cet ordre." : "Chacun donne un indice en un mot, dans cet ordre."}</p>
+    plateau(`<h2 class="centre">L'ordre de passage</h2><p class="doux centre">${etat.options.images ? "Décris ta photo en un mot, dans cet ordre." : ecrit ? "Chacun écrit un indice en un mot, dans cet ordre." : "Chacun donne un indice en un mot, dans cet ordre."}</p>
 <ol class="passage ${etat.ordre.length > 8 ? "serre" : ""}">${etat.ordre.map((id, i) => `<li class="${enLigne() && id === m ? "toi" : ""}"><span class="rang">${i + 1}</span>${av(id)}<div><b>${e(pseudo(id))}</b>${p.mime === id ? `<small>${ecrit ? "Le Mime : en émojis" : "Le Mime : sans parler"}</small>` : ""}${avant(id) ? `<small>Avant : ${avant(id)}</small>` : ""}</div>${p.mime === id ? Dessins.role("mime") : ""}${texte(id) ? `<q>${e(texte(id))}</q>` : ""}</li>`).join("")}</ol>
 <div class="duo">${monMot()}${btn("roles", "Les rôles", "lien")}</div>
 <div class="bas">${ecrire ? `<form id="findice"><input class="champ" id="texte" data-cle="${cle}" maxlength="40" placeholder="${p.mime === m ? "Tes émojis" : "Ton indice"}" aria-label="Ton indice" autocomplete="off" enterkeyhint="send" required><button class="btn fort">Envoyer</button></form><p class="alerte" id="alerte" role="status"></p>` : ""}${ecrit ? (restants && !ecrire ? attendre(`Encore ${pl(restants, "indice")}`) : "") + forcerVote() : meneur() ? btn("suite", "Passer au vote", "fort large") : attendre("L'hôte lance le vote quand tout le monde a parlé")}</div>`, neuf);
+    if (neuf && etat.vivants.includes(m)) Aides.astuce("undercover.indice", "Un seul mot, ni trop clair ni trop vague. Si les indices des autres collent mal à ton mot, l'infiltré, c'est toi.");
   },
   vote(neuf) {
     const cibles = etat.candidats.length ? etat.candidats : etat.vivants, p = infos(), second = !!etat.bilan?.second;
     const fant = etat.sortis.filter(s => s.pouvoir === "fantome").map(s => s.id);
     const titre = second ? "Égalité, on revote" : "Qui est l'infiltré ?";
-    if (neuf) { chronoFin = etat.options.chrono ? Date.now() + etat.options.chrono * 1000 : 0; }
-    const chrono = etat.options.chrono ? `<button type="button" class="chrono" data-a="pause" aria-label="Chrono du débat"><span id="temps"></span></button>` : "";
+    const chrono = etat.options.chrono ? `<p class="chrono" role="timer"><span id="temps"></span></p>${pauser()}` : "";
     let corps;
     if (!enLigne()) corps = `<p class="doux centre">Débattez, puis votez à main levée. Touche le joueur qui sort.</p>${tuiles(cibles)}${monMot()}
 <div class="bas">${btn("designer", choix ? `Éliminer ${e(pseudo(choix))}` : "Choisis un joueur", "fort large", "", choix ? "" : "disabled")}${btn("egalite", second ? "Encore égalité, personne ne sort" : "Égalité", "large")}</div>`;
@@ -412,6 +479,7 @@ const ECRANS = {
     }
     plateau(`<h2 class="centre">${titre}</h2>${chrono}${fant.length ? `<p class="note">${Dessins.role("fantome")}<span>${e(fant.map(pseudo).join(" et "))} vote encore.</span></p>` : ""}${corps}`, neuf);
     if (chrono) battre();
+    if (neuf) Aides.astuce("undercover.vote", "Un indice trop vague, c'est louche. Trop précis aussi : Mister White écoute.");
   },
   juge(neuf) {
     const a = !enLigne() || (etat.vivants.includes(moi()) && etat.secrets[moi()]?.pouvoir === "juge");
@@ -425,8 +493,9 @@ ${a ? tuiles(etat.candidats) + `<div class="bas">${btn("trancher", choix ? `Éli
     const votes = enLigne() && s.cause !== "amour" && s.cause !== "vengeance" && etat.bilan ? `<ul class="bulletins">${Object.entries(etat.bilan.votes).map(([a, b]) => `<li>${av(a)}<span>${e(pseudo(a))} a voté contre <b>${e(pseudo(b))}</b></span></li>`).join("")}</ul>` : "";
     plateau(`<div class="revele ${joue ? "suspense" : ""}"><p>${av(s.id)}<span><b>${n}</b> ${cause}</span></p><div class="perso">${Dessins.role(s.camp)}</div>
 <div class="verdict"><h2>C'était ${ROLES[s.camp].un}</h2>${s.pouvoir ? `<p class="note">${Dessins.role(s.pouvoir)}<span>${s.pouvoir === "amoureux" ? `En couple avec ${e(pseudo(s.amour))}` : ROLES[s.pouvoir].nom}</span></p>` : ""}${votes}</div></div>
-<div class="bas ${joue ? "apres" : ""}">${suivant()}</div>`, neuf);
-    if (joue) {
+<div class="bas ${joue ? "apres" : ""}" ${joue && surTV() ? `style="animation-delay:${attenteTV(etat)}ms"` : ""}>${suivant()}</div>`, neuf);
+    if (joue && surTV()) minuteries.push(setTimeout(() => scene.querySelector(".suspense")?.classList.replace("suspense", "eclat"), attenteTV(etat))); // la TV fait tomber les votes un par un, le téléphone l'attend
+    else if (joue) {
       minuteries.push(setTimeout(() => { scene.querySelector(".suspense")?.classList.replace("suspense", "eclat"); Sons.commun("revele"); }, court ? 300 : 1550));
       if (!court) for (const [i, t] of [0, 350, 650, 900, 1120, 1300, 1430].entries()) minuteries.push(setTimeout(() => Sons.commun("suspense", { vitesse: 1 + i * .07 }), t));
     }
@@ -455,13 +524,24 @@ ${a ? tuiles(etat.vivants) + `<div class="bas">${btn("venger", choix ? `Emporter
     const heros = { civils: ["civil", "civil", "civil"], infiltres: etat.options.blancs ? ["undercover", "blanc"] : ["undercover"], devin: ["blanc"] }[g];
     const ordre = [...etat.joueurs].sort((a, b) => (t[b.id] ?? 0) - (t[a.id] ?? 0));
     plateau(`<div class="podium ${neuf ? "eclat" : ""}">${heros.map(r => `<i>${Dessins.role(r)}</i>`).join("")}</div><h2 class="gagne">${titre}</h2>
-<div class="mots"><div>${Dessins.role("civil")}<span>Civils</span><b>${e(etat.motCivil)}</b></div>${etat.options.undercovers ? `<div>${Dessins.role("undercover")}<span>Undercover</span><b>${e(etat.motUnder)}</b></div>` : ""}</div>
+<div class="mots"><div>${Dessins.role("civil")}<span>Civils</span>${image(etat.motCivil)}<b>${e(etat.motCivil)}</b></div>${etat.options.undercovers ? `<div>${Dessins.role("undercover")}<span>Undercover</span>${image(etat.motUnder)}<b>${e(etat.motUnder)}</b></div>` : ""}</div>
+${meneur() ? `<button type="button" class="btn lien large" data-a="bannir" aria-pressed="${ecartee(maPaire())}">${ecartee(maPaire()) ? "Paire écartée. La remettre ?" : "Trop facile ou trop dure ? Ne plus la revoir"}</button>` : ""}
 <div id="bilan"></div>
 <h2>Les points</h2><ol class="scores">${ordre.map(j => { const s = etat.secrets[j.id], x = etat.gains[j.id] ?? 0; return `<li class="${etat.gagnants.includes(j.id) ? "vainqueur" : ""}">${av(j.id)}<div><b>${e(j.pseudo)}</b><span>${ROLES[s.camp].nom}${s.pouvoir ? `, ${ROLES[s.pouvoir].nom.replace(/^Les? /, "").toLowerCase()}` : ""}</span></div><i>${Dessins.role(s.camp)}</i><em>${x ? `+${x}` : ""}</em><strong>${t[j.id] ?? 0}</strong></li>`; }).join("")}</ol>
+${moments()}
 <div class="bas">${meneur() ? btn("rejouer", "Rejouer", "fort large") + btn("changer", enLigne() ? "Changer les réglages ou inviter" : "Changer les réglages", "lien large") : attendre("L'hôte peut relancer une partie")}</div>`, neuf, "Fin de la partie");
     compter(); if (neuf) Sons.fin(etat.numero, enLigne() && etat.joueurs.some(j => j.id === moi()) ? etat.gagnants.includes(moi()) : undefined);
   },
 };
+const maPaire = () => { const p = [etat.motCivil, etat.motUnder], r = [...p].reverse(), k = memo.vues.at(-1); return k === r.join("/") ? r : p; };
+// Le vote le plus à côté de la plaque, les bons paris, puis tous les mots de la soirée.
+function moments() {
+  const l = Moteur.aCote(etat), noms = x => e(x.map(pseudo).join(" et ")), paris = etat.parieurs ?? [];
+  if (!memo.soiree.some(x => x.numero === etat.numero)) { memo.soiree = [...memo.soiree.filter(x => Date.now() - x.t < 12 * 3600e3), { numero: etat.numero, t: Date.now(), mots: [etat.motCivil, etat.options.undercovers ? etat.motUnder : ""], gagnant: etat.gagnant }].slice(-40); garder(); }
+  return `${l.length ? `<h2>Le vote le plus à côté</h2><ul class="bulletins">${l.map(x => `<li>${av(x.id)}<span><b>${e(pseudo(x.id))}</b>, côté civils, a voté contre ${noms([...new Set(x.contre)])}, du même camp.</span></li>`).join("")}</ul>` : ""}
+${paris.length ? `<p class="doux centre">${noms(paris)} ${paris.length > 1 ? "avaient" : "avait"} misé sur le bon camp : +${Moteur.POINTS.pari} point${paris.length > 1 ? " chacun" : ""}.</p>` : ""}
+${memo.soiree.length > 1 ? `<h2>Les mots de la soirée</h2><ul class="historique">${[...memo.soiree].reverse().map(x => `<li><span>${e(x.mots.filter(Boolean).join(" / "))}</span><small>${{ civils: "Civils", infiltres: "Infiltrés", devin: "Mister White" }[x.gagnant]}</small></li>`).join("")}</ul>` : ""}`;
+}
 let dernierBilan = null;
 function compter() {
   const id = moi();
@@ -475,13 +555,13 @@ function compter() {
   if (dernierBilan?.numero === etat.numero && dernierBilan.el) $("#bilan").append(dernierBilan.el);
 }
 function battre() {
-  clearInterval(chronoTic);
+  clearInterval(chronoTic); let avant = 0;
   const t = () => {
     const el = $("#temps"); if (!el) return clearInterval(chronoTic);
-    const s = Math.max(0, Math.ceil((chronoFin - Date.now()) / 1000));
+    const s = Math.max(0, Math.ceil(((etat?.fin || 0) - (etat?.pause || heure())) / 1000));
     el.textContent = s ? `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}` : "Votez";
     el.parentNode.classList.toggle("urgent", s <= 10); Sons.decompte(cle, s);
-    if (!s) clearInterval(chronoTic);
+    if (!s) { clearInterval(chronoTic); if (avant > 0) { document.body.classList.add("temps-ecoule"); setTimeout(() => document.body.classList.remove("temps-ecoule"), 1600); } } avant = s; // un éclair, pour ceux qui ont coupé le son
   };
   t(); chronoTic = setInterval(t, 250);
 }
@@ -491,7 +571,7 @@ const alterner = (l, v) => l.includes(v) ? l.filter(x => x !== v) : [...l, v];
 const dire = t => { const a = $("#alerte"); if (a) a.textContent = t; };
 const BOUTONS = {
   local: () => preparer(), enligne, regles, fermer,
-  reprendre() { etat = memo.partie; ecran = "partie"; cle = ""; jouerEcran(); },
+  reprendre() { etat = memo.partie; ecran = "partie"; cle = ""; jouerEcran(); pauseLocale(); },
   oter(v) { memo.joueurs = memo.joueurs.filter(j => j.id !== v); delete memo.scores[v]; redessiner(); },
   ami(v) {
     if (memo.joueurs.length >= 16) return dire("16 joueurs au maximum.");
@@ -514,21 +594,26 @@ const BOUTONS = {
   designer: () => agir({ type: "designer", cible: choix }), egalite: () => agir({ type: "egalite" }),
   voter: () => { agir({ type: "vote", id: moi(), cible: choix }); }, trancher: () => agir({ type: "trancher", cible: choix }), venger: () => agir({ type: "venger", cible: choix }),
   suite: () => agir({ type: "suite" }), forcer: () => agir({ type: "forcer" }), accepter: () => agir({ type: "accepter" }),
-  pause() { chronoFin = Date.now() + 60000; battre(); },
+  pause: () => { agir({ type: "pause" }); if (!enLigne()) pauseLocale(); }, prolonger: () => agir({ type: "prolonger" }),
+  parier: v => agir({ type: "parier", id: moi(), camp: v }), bruit: v => agir({ type: "bruit", id: moi(), nom: v }),
+  bots(v) { o.bots = nbBots(nombre()) + Number(v); redessiner(); }, images(v) { o.images = !!v; redessiner(); },
+  theme(v) { if (v === "Souvenirs du groupe" && !memo.maison.length) return maison(); o.categories = [...categoriesDe(v)]; redessiner(); },
+  bannir() { const k = maPaire().join("/"); memo.bannies = alterner(memo.bannies, k); garder(); jouerEcran(true); }, debannir() { memo.bannies = []; redessiner(); },
   mot() {
     if (enLigne()) return voirMot(moi());
     ouvrir(`<h2>À qui est le mot ?</h2><p class="doux">Les autres ne regardent pas.</p><div class="tuiles">${etat.joueurs.map(j => `<button type="button" data-a="voir" data-v="${e(j.id)}">${av(j.id)}<b>${e(j.pseudo)}</b></button>`).join("")}</div><div class="bas">${btn("fermer", "Fermer", "large")}</div>`);
   },
   voir: v => voirMot(v), quitter: () => { if (enLigne()) partir(); else { fermer(); accueil(); } },
 };
+function pauseLocale() { Aides.pause({ oui: !!etat?.pause, hote: true, reprendre: () => { agir({ type: "pause" }); pauseLocale(); }, detail: "Le chrono est arrêté." }); }
 function voirMot(id) { ouvrir(`<div class="qui">${av(id, "grand")}<h2>${e(pseudo(id))}</h2></div>${carte(id)}<div class="bas">${btn("fermer", "Fermer", "large")}</div>`); }
-function regler(v, d) { const c = composition(Math.max(3, nombre())); c[v] += d; Object.assign(o, c, { auto: false }); redessiner(); }
+function regler(v, d) { const c = composition(taille()); c[v] += d; Object.assign(o, c, { auto: false }); redessiner(); }
 
 document.addEventListener("click", ev => {
   const b = ev.target.closest?.("[data-a]"); if (!b || b.disabled) return;
   const muet = ["vu", "suite", "designer", "voter", "trancher", "venger"].includes(b.dataset.a);
   // En ligne, un bouton envoyé ne repart pas deux fois avant la réponse de l'hôte.
-  if (enLigne() && (muet || ["forcer", "indice", "accepter"].includes(b.dataset.a))) { b.disabled = true; setTimeout(() => { b.disabled = false; }, 4000); }
+  if (enLigne() && (muet || ["forcer", "indice", "accepter", "parier", "bruit", "pause"].includes(b.dataset.a))) { b.disabled = true; setTimeout(() => { b.disabled = false; }, 4000); }
   BOUTONS[b.dataset.a](b.dataset.v);
 });
 document.addEventListener("submit", ev => {
@@ -557,7 +642,9 @@ $("#retour").onclick = ev => {
   ev.preventDefault();
   if (ecran === "preparer") return accueil();
   if (ecran === "partie" && etat && !(etat.phase === "fin" && !enLigne()))
-    return ouvrir(`<h2>Quitter la partie ?</h2><p class="doux">${enLigne() ? "Les autres continuent sans toi." : "Tu pourras la reprendre depuis l'accueil du jeu."}</p><div class="bas">${btn("quitter", "Quitter", "fort large")}${btn("fermer", "Rester", "lien large")}</div>`);
+    return Aides.partie([{ texte: "Les règles", action: regles }, { texte: "Les rôles en jeu", action: () => roles() }, meneur() && etat.phase === "vote" && etat.fin > heure() && { texte: "Mettre en pause", detail: "Le chrono s'arrête chez tout le monde.", action: BOUTONS.pause },
+      enLigne() && salon.estHote && { texte: "Terminer la partie", detail: "Tout le monde revient dans la salle d'attente.", action: BOUTONS.changer, sur: true },
+      { texte: "Quitter", detail: enLigne() ? "Les autres continuent sans toi." : "Tu pourras la reprendre depuis l'accueil du jeu.", action: BOUTONS.quitter, sur: enLigne() }]);
   accueil();
 };
 accueil(); if (new URLSearchParams(location.search).get("code") || Essai.actif) enligne();

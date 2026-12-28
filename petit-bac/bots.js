@@ -15,17 +15,18 @@ const SUITES = ["", "", "", " en colère", " de mamie", " en plastique", " du di
 const maj = t => t[0].toUpperCase() + t.slice(1);
 
 Essai.robots(b => {
-  const remplir = e => { const mots = liste(e.lettre).map(m => [Math.random(), m]).sort((x, y) => x[0] - y[0]).map(x => x[1]); return e.themes.map((_, i) => Math.random() < .12 || !mots[i % mots.length] ? "" : maj(mots[i % mots.length] + b.pris(SUITES)).slice(0, Moteur.LONG)); };
+  const remplir = e => { const x = e.special, tri = m => !x || x.type !== "interdite" || Moteur.bonne(m, e), suite = () => x?.type === "trois" ? b.pris([" de mamie", " à roulettes", " du dimanche soir", " en plastique", " sans aucun fil"]) : b.pris(SUITES), mots = liste(e.lettre).filter(tri).map(m => [Math.random(), m]).sort((x, y) => x[0] - y[0]).map(x => x[1]); return e.themes.map((_, i) => Math.random() < .12 || !mots[i % mots.length] ? "" : maj(mots[i % mots.length] + (x?.type === "interdite" ? "" : suite())).slice(0, Moteur.LONG)); };
   return e => {
     if (e.phase === "ecrire") {
-      const cle = [e.id, e.manche], envoyer = () => b.s.agir("reponses", { manche: e.manche, textes: remplir(e), fini: true }), lire = Math.max(0, e.debut - b.s.maintenant());
+      const cle = [e.id, e.manche], envoyer = () => b.L.envoyer("hote", "reponses", { manche: e.manche, textes: remplir(e), fini: true }), lire = Math.max(0, e.debut - b.L.maintenant());
       if (e.premier) b.une([...cle, "vite"].join(), 1500, 6000, envoyer);
       b.une([...cle, "ecrit"].join(), lire + e.duree * 450, lire + e.duree * 850, envoyer);
     }
     if (e.phase === "vote" && !e.faits.includes(b.moi)) b.une([e.id, e.manche, e.theme, "vote"].join(), 1500, 5000, () => {
-      const permis = e.groupes.map((g, i) => i).filter(i => !e.groupes[i].hors), non = permis.filter(() => Math.random() < .12), reste = permis.filter(i => !non.includes(i));
-      return b.s.agir("vote", { manche: e.manche, theme: e.theme, non, coeur: reste.length ? b.pris(reste) : null });
+      const permis = e.groupes.map((g, i) => i).filter(i => !e.groupes[i].hors), non = permis.filter((x, i) => Math.random() < .2 || i === permis.length - 1 && e.theme === 0), reste = permis.filter(i => !non.includes(i));
+      b.L.envoyer("hote", "vote", { manche: e.manche, theme: e.theme, non, coeur: reste.length ? b.pris(reste) : null });
     });
+    if (e.phase === "defense" && !e.defense.auteurs.includes(b.moi) && !e.pause) b.une([e.id, e.manche, e.theme, "defense"].join(), Moteur.PAROLE + 1000, Moteur.PAROLE + 7000, () => b.L.envoyer("hote", "defense", { manche: e.manche, theme: e.theme, garde: Math.random() < .5 }));
   };
 });
 }

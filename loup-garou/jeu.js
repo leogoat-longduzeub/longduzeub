@@ -1,6 +1,6 @@
 // Écrans du loup-garou. Le jeu lui-même est dans moteur.js, l'arbitrage dans arbitre.js.
 (() => {
-  const app = document.getElementById("app"), couche = document.getElementById("feuilles"), JEU = "Loup-garou", MIN = 4, MAX = 18, ESSAI = new URLSearchParams(location.search).get("essai") === "1";
+  const app = document.getElementById("app"), couche = document.getElementById("feuilles"), JEU = "Loup-garou", MIN = 4, HUMAINS = 2, MAX = 18, ESSAI = new URLSearchParams(location.search).get("essai") === "1";
   const el = (nom, a = {}, ...enfants) => { const e = document.createElement(nom); for (const [k, v] of Object.entries(a ?? {})) k === "html" ? e.innerHTML = v : k.startsWith("on") ? e[k] = v : v === true ? e.setAttribute(k, "") : v !== false && v != null && e.setAttribute(k, v); e.append(...enfants.flat().filter(x => x != null && x !== false)); return e; };
   const bouton = (texte, onclick, classe = "", plus = {}) => el("button", { type: "button", class: "btn " + classe, onclick, ...plus }, texte);
   const pl = (n, m) => `${n} ${m}${n > 1 ? "s" : ""}`;
@@ -40,69 +40,88 @@
   function lesCartes(roles = Object.keys(ROLES)) {
     const compte = {}; roles.forEach(r => compte[r] = (compte[r] ?? 0) + 1);
     const partie = roles.length !== Object.keys(ROLES).length || roles.some((r, i) => compte[r] > 1);
-    feuille(partie ? "Les rôles de la partie" : "Les cartes", el("ul", { class: "catalogue" }, parCamp(Object.keys(ROLES).filter(r => compte[r]), r => el("li", {}, vignette(r), el("div", {}, el("b", {}, ROLES[r].nom + (compte[r] > 1 ? ` ×${compte[r]}` : "")), el("small", { class: "camp-" + ROLES[r].camp }, CAMPS[ROLES[r].camp]), el("p", {}, ROLES[r].texte))))));
+    feuille(partie ? "Les rôles de la partie" : "Les cartes", el("ul", { class: "catalogue" }, parCamp(Object.keys(ROLES).filter(r => compte[r]), r => el("li", {}, vignette(r), el("div", {}, el("b", {}, ROLES[r].nom + (compte[r] > 1 ? ` ×${compte[r]}` : "")), el("small", { class: "camp-" + ROLES[r].camp }, CAMPS[ROLES[r].camp]), el("p", {}, ROLES[r].texte, !partie && DES[r] ? ` Dès ${DES[r]} joueurs.` : ""))))));
   }
   function regles() {
     feuille("Comment jouer", el("div", { class: "texte" },
+      Aides.regles([{ image: "../commun/objets/loup-garou.png", texte: "Chacun reçoit une carte secrète. Des loups se cachent parmi les villageois." }, { image: "cartes/loup.jpg", texte: "La nuit, tout le monde ferme les yeux. Les loups choisissent une victime." }, { image: "cartes/voyante.jpg", texte: "Certains villageois ont un pouvoir : la voyante découvre une carte chaque nuit." }, { image: "cartes/villageois.jpg", texte: "Le jour, on débat, puis on vote pour condamner un suspect." }]),
       el("p", {}, "Des loups-garous se cachent dans le village. La nuit, ils dévorent quelqu'un. Le jour, tout le monde débat et vote pour condamner un suspect."),
       el("p", {}, "Le village gagne quand tous les loups sont morts. Les loups gagnent quand ils sont aussi nombreux que les autres."),
       el("h3", {}, "Un téléphone chacun"), el("p", {}, `Ton téléphone est ta carte. Dans la même pièce, seul le téléphone de l'hôte parle : posez-le au milieu. Avec une TV, ouvrez ${Salon.adresseTV} dessus et entrez le code de la partie : elle montre le village et la narratrice y parle. À distance, chaque téléphone raconte l'histoire et vous pouvez vous écrire ; un appel de groupe à côté, c'est encore mieux.`),
       el("h3", {}, "Un seul téléphone"), el("p", {}, "Chacun regarde sa carte à tour de rôle, puis le téléphone reste au milieu. La nuit, le joueur appelé ouvre les yeux et touche l'écran sans bruit."),
       el("h3", {}, "Détails"), el("p", {}, "La voix du capitaine compte double. En cas d'égalité, personne n'est condamné. Si les loups ne sont pas d'accord, la victime est tirée au sort parmi les plus visées."),
+      el("h3", {}, "Une fois mort"), el("p", {}, "Tu vois tous les rôles : ne dis rien. Tu peux miser sur le prochain condamné, souffler un mot au village une fois par nuit, et faire un bruit effrayant une fois dans la partie."),
       el("p", { class: "credits" }, "Voix de la narratrice : voix de synthèse faite avec Qwen3-TTS. Figurines 3D originales.")));
   }
 
   // ---------- Réglages
-  const BASE = { auto: true, roles: [], lieu: "piece", rythme: "normal", debat: 180, capitaine: true, reveler: true };
+  const BASE = { auto: true, roles: [], lieu: "piece", rythme: "normal", debat: 180, capitaine: true, reveler: true, parole: 0, evenements: false, bots: 0 };
   const lireReglages = () => ({ ...BASE, ...memo.lire("reglages", {}) });
   function rolesPour(r, n, col) {
-    if (r.auto) return composer(n, col);
-    let l = r.roles.filter(x => ROLES[x] && !(col && SANS_TELEPHONE.includes(x)));
-    if (!l.some(x => ROLES[x].camp === "loups")) l.unshift("loup");
-    while (l.length > n) { const i = l.lastIndexOf("villageois"), j = i >= 0 ? i : l.findLastIndex((x, k) => ROLES[x].camp !== "loups" || k), lot = ROLES[l[j]].lot; if (lot) { const x = l[j]; l = l.filter(y => y !== x); } else l.splice(j, 1); }
-    while (l.length < n) l.push("villageois");
-    return l;
+    if (r.auto) return (r.auto === "decouverte" ? decouverte : composer)(n, col);
+    return ajuster(r.roles, n, col);
   }
   function segment(nom, valeurs, actuel, change) {
     const d = el("div", { class: "segment", role: "radiogroup", "aria-label": nom });
     valeurs.forEach(([v, t]) => d.append(el("button", { type: "button", role: "radio", "aria-checked": String(v === actuel), onclick: e => { d.querySelectorAll("button").forEach(b => b.setAttribute("aria-checked", String(b === e.currentTarget))); change(v); } }, t)));
     return el("div", { class: "option" }, el("span", {}, nom), d);
   }
+  // Ce que le jeu retire d'une liste faite à la main quand le nombre de joueurs a changé.
+  function ecartes(r, n, col) {
+    const trop = [...new Set(r.roles)].filter(x => ROLES[x] && !possible(x, n)).map(x => ROLES[x].nom);
+    if (trop.length) return `Pas assez de joueurs pour : ${trop.join(", ")}. Le jeu ${trop.length > 1 ? "les" : "le"} remplace.`;
+    return r.roles.filter(x => ROLES[x] && estDeLaMeute(x)).length > loupsMax(n) ? `Trop de loups pour ${pl(n, "joueur")} : le jeu en garde ${loupsMax(n)}.` : "";
+  }
+  // Durée estimée : environ un jour pour deux joueurs et demi.
+  const duree = (n, v) => { const jours = Math.max(2, Math.ceil(n / 2.6)), nuit = { rapide: 45, normal: 75, tranquille: 110 }[v.rythme]; return `Environ ${Math.round((60 + jours * (nuit + v.debat * .8 + 50)) / 60)} min`; };
+  const formules = n => [["Rapide", { rythme: "rapide", debat: 60 }], ["Normale", { rythme: "normal", debat: n > 8 ? 120 : 180 }], ["Longue", { rythme: "tranquille", debat: n > 8 ? 180 : 300 }]].map(([nom, valeurs]) => ({ nom, detail: duree(n, valeurs), valeurs }));
   // Bloc de réglages. nombre() donne le nombre de joueurs, col = un seul téléphone.
-  function blocReglages(nombre, { col, enLigne }) {
-    const r = lireReglages(), garder = () => memo.ecrire("reglages", r), resume = el("div", { class: "resume" }), note = el("p", { class: "note" });
+  function blocReglages(nombre, { col, enLigne }) { // enLigne() : le nombre de vrais joueurs, en ligne seulement
+    const r = lireReglages(), garder = () => memo.ecrire("reglages", r), rythme = el("div", {}), plus = el("details", { class: "plus" }), force = el("p", { class: "note equilibre", role: "status" }), genre = el("div", { class: "segment", role: "radiogroup", "aria-label": "Les rôles" }), robotsLigne = el("div", { class: "ligne-roles" }), resume = el("div", { class: "resume" }), note = el("p", { class: "note" });
     const dessiner = () => {
       const n = nombre(), l = rolesPour(r, Math.max(n, MIN), col), c = {}; l.forEach(x => c[x] = (c[x] ?? 0) + 1);
       resume.replaceChildren(...Object.entries(c).map(([k, v]) => el("div", { class: "mini" }, vignette(k), v > 1 && el("i", {}, "×" + v), el("small", {}, ROLES[k].nom))));
-      note.textContent = r.auto ? `Conseillé pour ${Math.max(n, MIN)} joueurs` : r.roles.length === n ? "Rôles choisis par toi" : `Tu as choisi ${pl(r.roles.length, "rôle")} pour ${pl(n, "joueur")} : le jeu ajuste avec des villageois.`;
+      const b = equilibre(l); force.replaceChildren(el("b", {}, b.texte), b.conseil && !r.auto ? " " + b.conseil : ""); force.dataset.camp = b.avantage;
+      rythme.replaceChildren(Aides.formules(formules(Math.max(n, MIN)), r, v => { Object.assign(r, v); garder(); dessiner(); }));
+      genre.replaceChildren(...[["decouverte", "Découverte"], [true, "Conseillés"], [false, "Au choix"]].map(([v, t]) => el("button", { type: "button", role: "radio", "aria-checked": String(r.auto === v), onclick: () => { if (v === false) return choisirRoles(r, nombre, col, () => { garder(); dessiner(); }); r.auto = v; garder(); dessiner(); } }, t)));
+      if (enLigne) robotsLigne.replaceChildren(el("div", {}, el("b", {}, "Bots pour compléter"), el("small", { class: "note" }, enLigne() < MIN ? `Il faut être ${MIN} : ils prennent les places vides.` : "Ils jouent et votent, sans parler.")), el("div", { class: "compteur" }, el("button", { type: "button", "aria-label": "Moins de bots", disabled: nbBots(r, enLigne()) <= Math.max(0, MIN - enLigne()), onclick: () => { r.bots = nbBots(r, enLigne()) - 1; garder(); dessiner(); } }, "−"), el("b", {}, String(nbBots(r, enLigne()))), el("button", { type: "button", "aria-label": "Plus de bots", disabled: n >= MAX, onclick: () => { r.bots = nbBots(r, enLigne()) + 1; garder(); dessiner(); } }, "+")));
+      const ouvert = plus.open; plus.replaceChildren(el("summary", {}, "Options"), ...choix()); plus.open = ouvert;
+      note.textContent = r.auto === "decouverte" ? "Cinq rôles simples, pour une première partie" : r.auto ? `Conseillé pour ${Math.max(n, MIN)} joueurs` : ecartes(r, Math.max(n, MIN), col) || (r.roles.length === n ? "Rôles choisis par toi" : `Tu as choisi ${pl(r.roles.length, "rôle")} pour ${pl(n, "joueur")} : le jeu ajuste avec des villageois.`);
     };
-    const plus = el("details", { class: "plus" }, el("summary", {}, "Options"),
-      segment("Temps pour jouer", [["rapide", "Court"], ["normal", "Normal"], ["tranquille", "Long"], ["libre", "Libre"]], r.rythme, v => { r.rythme = v; garder(); }),
-      segment("Débat", [[60, "1 min"], [180, "3 min"], [300, "5 min"], [0, "Libre"]], r.debat, v => { r.debat = v; garder(); }),
+    const choix = () => [
+      segment("Temps pour jouer", [["rapide", "Court"], ["normal", "Normal"], ["tranquille", "Long"], ["libre", "Libre"]], r.rythme, v => { r.rythme = v; garder(); dessiner(); }),
+      segment("Débat", [[60, "1 min"], [120, "2 min"], [180, "3 min"], [300, "5 min"], [0, "Libre"]], r.debat, v => { r.debat = v; garder(); dessiner(); }),
       segment("Capitaine", [[true, "Oui"], [false, "Non"]], r.capitaine, v => { r.capitaine = v; garder(); }),
-      segment("Rôle des morts", [[true, "Montré"], [false, "Caché"]], r.reveler, v => { r.reveler = v; garder(); }));
+      segment("Rôle des morts", [[true, "Montré"], [false, "Caché"]], r.reveler, v => { r.reveler = v; garder(); }),
+      segment("Temps de parole de chacun, avant le débat", [[0, "Non"], [20, "20 s"], [30, "30 s"]], r.parole, v => { r.parole = v; garder(); }),
+      segment("Évènements surprises : brouillard, fête, orage, silence", [[false, "Non"], [true, "Oui"]], r.evenements, v => { r.evenements = v; garder(); })];
     const e = el("section", { class: "reglages" },
       enLigne && segment("Vous êtes", [["piece", "Dans la même pièce"], ["distance", "À distance"]], r.lieu, v => { r.lieu = v; garder(); }),
-      el("div", { class: "ligne-roles" }, el("h2", {}, "Les rôles"), el("div", { class: "petits" }, el("button", { type: "button", class: "petit", onclick: () => { r.roles = surprise(Math.max(nombre(), MIN), col); r.auto = false; garder(); dessiner(); } }, "Surprise"), el("button", { type: "button", class: "petit", onclick: () => choisirRoles(r, nombre, col, () => { garder(); dessiner(); }) }, "Modifier"))),
-      note, resume, plus);
+      el("h2", {}, "Le rythme"), rythme, enLigne && robotsLigne,
+      el("div", { class: "ligne-roles" }, el("h2", {}, "Les rôles"), el("button", { type: "button", class: "petit", onclick: () => { r.roles = surprise(Math.max(nombre(), MIN), col); r.auto = false; garder(); dessiner(); } }, "Surprise")), genre,
+      note, resume, force, plus);
     e.dessiner = dessiner; dessiner(); return e;
   }
   function choisirRoles(r, nombre, col, fini) {
-    if (r.auto) r.roles = composer(Math.max(nombre(), MIN), col);
-    const total = el("p", { class: "note" }), liste = el("ul", { class: "catalogue compteurs" });
+    if (r.auto) { r.roles = rolesPour(r, Math.max(nombre(), MIN), col); r.auto = false; }
+    const total = el("p", { class: "note" }), force = el("p", { class: "note equilibre", role: "status" }), liste = el("ul", { class: "catalogue compteurs" });
     const dessiner = () => {
+      const N = Math.max(nombre(), MIN), meute = r.roles.filter(x => ROLES[x] && estDeLaMeute(x)).length;
       total.textContent = `${pl(r.roles.length, "rôle")} pour ${pl(nombre(), "joueur")}`;
+      const b = equilibre(rolesPour({ ...r, auto: false }, N, col)), alerte = ecartes(r, N, col); force.replaceChildren(el("b", {}, alerte || b.texte), !alerte && b.conseil ? " " + b.conseil : ""); force.dataset.camp = alerte ? "loups" : b.avantage;
       liste.replaceChildren(...parCamp(Object.keys(ROLES).filter(k => !(col && SANS_TELEPHONE.includes(k))), k => {
-        const n = r.roles.filter(x => x === k).length, lot = ROLES[k].lot, change = d => { if (lot) r.roles = d > 0 ? [...r.roles, ...Array(lot).fill(k)] : r.roles.filter(x => x !== k); else if (d > 0) r.roles.push(k); else r.roles.splice(r.roles.lastIndexOf(k), 1); r.auto = false; dessiner(); fini(); };
-        return el("li", { class: n ? "" : "absent" }, vignette(k), el("div", {}, el("b", {}, ROLES[k].nom), el("p", {}, ROLES[k].court)),
-          el("div", { class: "compteur" }, el("button", { type: "button", "aria-label": "Enlever " + ROLES[k].nom, disabled: !n, onclick: () => change(-1) }, "−"), el("b", {}, String(n)), el("button", { type: "button", "aria-label": "Ajouter " + ROLES[k].nom, disabled: (ROLES[k].unique || lot) && n > 0, onclick: () => change(1) }, "+")));
+        const n = r.roles.filter(x => x === k).length, lot = ROLES[k].lot, ok = possible(k, N), plein = estDeLaMeute(k) && meute >= loupsMax(N);
+        const change = d => { if (lot) r.roles = d > 0 ? [...r.roles, ...Array(lot).fill(k)] : r.roles.filter(x => x !== k); else if (d > 0) r.roles.push(k); else r.roles.splice(r.roles.lastIndexOf(k), 1); r.auto = false; dessiner(); fini(); };
+        return el("li", { class: ok ? n ? "" : "absent" : "impossible" }, vignette(k), el("div", {}, el("b", {}, ROLES[k].nom), el("p", {}, ok ? ROLES[k].court : `Dès ${DES[k]} joueurs`)),
+          (ok || n > 0) && el("div", { class: "compteur" }, el("button", { type: "button", "aria-label": "Enlever " + ROLES[k].nom, disabled: !n, onclick: () => change(-1) }, "−"), el("b", {}, String(n)), el("button", { type: "button", "aria-label": "Ajouter " + ROLES[k].nom, disabled: !ok || plein || (ROLES[k].unique || lot) && n > 0, onclick: () => change(1) }, "+")));
       }));
     };
     dessiner();
-    const f = feuille("Choisir les rôles", [total, liste, bouton("Remettre les rôles conseillés", () => { r.auto = true; fini(); f.sortir(); }, "lien")]);
+    const f = feuille("Choisir les rôles", [total, force, liste, bouton("Remettre les rôles conseillés", () => { r.auto = true; fini(); f.sortir(); }, "lien")]);
     fini();
   }
-  const partieAvec = (n, col, plus) => { const { auto, roles, ...options } = lireReglages(); return { roles: rolesPour({ auto, roles }, n, col), options: { ...options, ...plus } }; };
+  const nbBots = (r, h) => Math.min(MAX - h, Math.max(r.bots ?? 0, MIN - h, 0));
+  const partieAvec = (n, col, plus) => { const { auto, roles, bots, ...options } = lireReglages(); return { roles: rolesPour({ auto, roles }, n, col), options: { ...options, ...plus } }; };
 
   // ---------- Accueil
   const entete = (titre, retour, droite = Sons.bouton()) => el("header", { class: "haut" }, typeof retour === "string" ? el("a", { href: retour, "aria-label": "Retour au menu", html: FLECHE }) : el("button", { type: "button", "aria-label": "Retour", onclick: () => { retour(); }, html: FLECHE }), el("h1", {}, titre), droite);
@@ -110,14 +129,14 @@
   function ecran(...e) { app.className = "page"; app.replaceChildren(...e); scrollTo(0, 0); }
   function accueil() {
     moment("nuit"); arreter(); Sons.musique("loup-nuit");
-    ecran(entete(JEU, "../"), Accueil.creer({ teinte: "#1c2647", photo: "../commun/photos/loup-garou.jpg", film: { src: "../commun/scenes/loup-garou", net: true, bruits: [[.75, "loup"]] }, nom: "Loup-garou", phrase: "Le village s'endort. Les loups, non.", detail: `De ${MIN} à ${MAX} joueurs`,
+    ecran(entete(JEU, "../"), Accueil.creer({ teinte: "#1c2647", photo: "../commun/photos/loup-garou.jpg", film: { src: "../commun/scenes/loup-garou", net: true, bruits: [[.75, "loup"]] }, nom: "Loup-garou", phrase: "Le village s'endort. Les loups, non.", detail: `De ${HUMAINS} à ${MAX} joueurs`,
       boutons: [{ icone: "chacun", texte: "Un téléphone chacun", detail: "Ensemble ou à distance", action: enLigne, fort: true }, { icone: "seul", texte: "Un seul téléphone", detail: "Posé au milieu de la table", action: unSeul }, { icone: "robot", texte: "Essayer avec des bots", detail: "Seul, rien n'est compté", action: robots }],
-      liens: [{ texte: "Comment jouer", action: regles }, { texte: "Les cartes", action: () => lesCartes() }] }));
+      liens: [{ texte: "Comment jouer", action: regles }, { texte: "Les cartes", action: () => lesCartes() }, { texte: "Crédits", action: () => { location.href = "credits.html"; } }] }));
   }
 
   async function enLigne() {
     let bloc = null;
-    const s = await Salon.ouvrir({ jeu: "loup-garou", titre: JEU, min: MIN, max: MAX, tv: true, reglages(zone, s) { bloc = blocReglages(() => s.joueurs.length, { enLigne: true }); zone.replaceChildren(aideTV(s), bloc); s.ecouter("joueurs", () => bloc.dessiner()); } });
+    const s = await Salon.ouvrir({ jeu: "loup-garou", titre: JEU, min: HUMAINS, max: MAX, tv: true, reglages(zone, s) { const h = () => s.joueurs.length; bloc = blocReglages(() => h() + nbBots(lireReglages(), h()), { enLigne: h }); zone.replaceChildren(aideTV(s), bloc); s.ecouter("joueurs", () => bloc.dessiner()); } });
     if (!s) return accueil();
     s.ecouter("lancement", () => jouer(s)); s.ecouter("attente", () => arreter());
     jouer(s);
@@ -147,14 +166,13 @@
       jouer(new Local(l.map((pseudo, i) => ({ id: "j" + i, pseudo, photo: "" })), false), partieAvec(l.length, true, { collectif: true, lieu: "piece" }));
     }, "fort")));
   }
-  const ROBOTS = ["Basile", "Odette", "Gaspard", "Marceline", "Firmin", "Léontine", "Anatole", "Suzon", "Barnabé", "Philomène", "Honoré", "Clotilde", "Eustache", "Ondine", "Gontran", "Zélie", "Ambroise"];
   function robots() {
     let n = memo.lire("robots", 7);
     const bloc = blocReglages(() => n + 1, {}), nb = el("b", {}, String(n));
     const change = d => { n = Math.min(17, Math.max(3, n + d)); nb.textContent = n; memo.ecrire("robots", n); bloc.dessiner(); };
-    ecran(entete("Avec des bots", ESSAI ? () => top.location.replace("./") : accueil), el("div", { class: "ligne-roles" }, el("h2", {}, "Robots"), el("div", { class: "compteur" }, el("button", { type: "button", "aria-label": "Moins de robots", onclick: () => change(-1) }, "−"), nb, el("button", { type: "button", "aria-label": "Plus de robots", onclick: () => change(1) }, "+"))), el("p", { class: "note" }, "Ces parties ne comptent pas dans tes statistiques."), ESSAI ? "" : bouton("Avec une TV simulée", () => { location.href = "../commun/essai.html?jeu=loup-garou"; }), bloc,
+    ecran(entete("Avec des bots", ESSAI ? () => top.location.replace("./") : accueil), el("div", { class: "ligne-roles" }, el("h2", {}, "Bots"), el("div", { class: "compteur" }, el("button", { type: "button", "aria-label": "Moins de bots", onclick: () => change(-1) }, "−"), nb, el("button", { type: "button", "aria-label": "Plus de bots", onclick: () => change(1) }, "+"))), el("p", { class: "note" }, "Ces parties ne comptent pas dans tes statistiques."), ESSAI ? "" : bouton("Avec une TV simulée", () => { location.href = "../commun/essai.html?jeu=loup-garou"; }), bloc,
       el("div", { class: "pied" }, bouton("Commencer", () => {
-        const l = [...ROBOTS].sort(() => Math.random() - .5).slice(0, n).map((pseudo, i) => ({ id: "r" + i, pseudo, photo: "" }));
+        const l = [...Robot.NOMS].sort(() => Math.random() - .5).slice(0, n).map((pseudo, i) => ({ id: "r" + i, pseudo, photo: "" }));
         jouer(new Local([{ id: "moi", ...Compte.moi(), pseudo: Compte.moi().pseudo || "Toi" }, ...l], true), partieAvec(n + 1, false, { lieu: "piece" }));
       }, "fort")));
   }
@@ -180,23 +198,24 @@
       if (p.arbitre && !p.arbitre.fini) return;
       const G = s.canaux?.arbitre;
       if (s.etat?.etape && !s.local) { if (G?.etape) { p.arbitre = new Arbitre(s, G); p.recus.splice(0).forEach(m => p.arbitre.recevoir(m)); } return; } // reprise : on attend l'état complet
-      p.arbitre = Arbitre.nouvelle(s, config ?? partieAvec(s.joueurs.length, false));
+      p.arbitre = Arbitre.nouvelle(s, config ?? (() => { const h = s.joueurs.length, bots = nbBots(lireReglages(), h); return { ...partieAvec(h + bots, false), bots }; })());
     };
     const voir = () => { if (partie === p) afficher(p); };
     p.arrets.push(s.ecouter("etat", voir), s.ecouter("prive", voir), s.ecouter("canaux", () => { arbitrer(); voir(); }), s.ecouter("hote", arbitrer),
-      s.ecouter("joueurs", () => { if (s.joueurs.some(j => j.id === s.moi)) for (const id of p.arbitre?.G.ordre ?? []) if (!s.joueurs.some(j => j.id === id)) p.arbitre.commande("partir", id); voir(); }),
+      s.ecouter("joueurs", () => { if (s.joueurs.some(j => j.id === s.moi)) p.arbitre?.presents(s.joueurs.map(j => j.id)); voir(); }),
       s.ecouter("fin", r => { if (partie !== p) return; arreter(); ecran(entete(JEU, accueil), el("p", { class: "attente" }, r === "exclu" ? "L'hôte t'a retiré de la partie." : r === "perdu" ? "La connexion est perdue. Reviens par « Un téléphone chacun » pour reprendre." : "La partie est fermée."), bouton("Retour", accueil, "fort")); }));
     arbitrer();
     p.h = setInterval(() => battre(p), 150);
   }
 
-  const TITRES = { cartes: "Les cartes", nuit: "La nuit tombe", cupidon: "Cupidon vise deux cœurs", amoureux: "Les amoureux", garde: "Le garde fait sa ronde", voyante: "La voyante regarde", vision: "Un secret se dévoile", sauvage: "L'enfant sauvage", chien: "Le chien-loup hésite", trappeur: "Le trappeur pose son piège", louvoyant: "Le loup devin flaire", renard: "Le renard renifle", detective: "Le détective enquête", colere: "La colère des loups", grand: "Le grand méchant loup", hurleur: "Un hurlement", pretre: "Le prêtre prie", assassin: "L'assassin rôde", pyromane: "Une odeur d'essence", dictateur: "Le dictateur", peur: "Trop peur pour voter", coup: "Coup d'État", loups: "Les loups chassent", noir: "Le loup noir hésite", blanc: "Le loup blanc rôde", sorciere: "La sorcière", corbeau: "Le corbeau s'envole", flute: "Une flûte résonne", charmes: "Les envoûtés", aube: "Le jour se lève", capitaine: "Élection du capitaine", elu: "Le nouveau capitaine", corbeau_jour: "Le signe du corbeau", debat: "Débat", vote: "Vote", verdict: "Verdict", chasseur: "Le dernier tir", tir: "Coup de feu", succession: "Le successeur", fin: "Fin de la partie" };
+  const TITRES = { cartes: "Les cartes", nuit: "La nuit tombe", cupidon: "Cupidon vise deux cœurs", amoureux: "Les amoureux", garde: "Le garde fait sa ronde", voyante: "La voyante regarde", vision: "Un secret se dévoile", sauvage: "L'enfant sauvage", chien: "Le chien-loup hésite", trappeur: "Le trappeur pose son piège", louvoyant: "Le loup devin flaire", renard: "Le renard renifle", detective: "Le détective enquête", colere: "La colère des loups", grand: "Le grand méchant loup", hurleur: "Un hurlement", pretre: "Le prêtre prie", assassin: "L'assassin rôde", pyromane: "Une odeur d'essence", dictateur: "Le dictateur", peur: "Trop peur pour voter", coup: "Coup d'État", loups: "Les loups chassent", noir: "Le loup noir hésite", blanc: "Le loup blanc rôde", sorciere: "La sorcière", corbeau: "Le corbeau s'envole", flute: "Une flûte résonne", charmes: "Les envoûtés", aube: "Le jour se lève", capitaine: "Élection du capitaine", elu: "Le nouveau capitaine", corbeau_jour: "Le signe du corbeau", debat: "Débat", parole: "Temps de parole", evenement: "Un évènement", vote: "Vote", verdict: "Verdict", chasseur: "Le dernier tir", tir: "Coup de feu", succession: "Le successeur", fin: "Fin de la partie" };
   const ACTIVE = { chasseur: "chasseur", garde: "garde", voyante: "voyante", sauvage: "sauvage", chien: "chien", trappeur: "trappeur", louvoyant: "louvoyant", renard: "renard", detective: "detective", colere: "louveteau", grand: "grand", hurleur: "hurleur", pretre: "pretre", assassin: "assassin", pyromane: "pyromane", dictateur: "dictateur", loups: "loup", noir: "noir", blanc: "blanc", sorciere: "sorciere", corbeau: "corbeau", flute: "flute", cupidon: "cupidon" };
   const CAUSES = { loups: "Victime des loups", poison: "Empoisonné par la sorcière", rouille: "Blessé par l'épée rouillée", piege: "Pris dans un piège", eau: "Brûlé par l'eau bénite", eau_rate: "S'est trompé de cible", assassin: "Tué par l'assassin", feu: "Mort dans l'incendie", coup: "Condamné par le dictateur", coup_rate: "Renversé par le village", bouc: "Payé pour les autres", chagrin: "Mort de chagrin", vote: "Condamné par le village", chasseur: "Abattu par le chasseur", blanc: "Tué par le loup blanc", depart: "A quitté la partie" };
 
   const nomDe = (p, id) => p.s.etat.noms?.[id] ?? p.s.joueurs.find(j => j.id === id)?.pseudo ?? "?";
   const joueur = (p, id) => p.s.joueurs.find(j => j.id === id) ?? { id, pseudo: nomDe(p, id), photo: "" };
   const avatar = (p, id) => { const j = joueur(p, id), a = Compte.avatar(j); if (!j.photo) { let h = 0; for (const c of j.pseudo) h = (h * 31 + c.charCodeAt(0)) % 360; a.style.background = `hsl(${h} 45% 42%)`; } return a; };
+  const m0 = p => p.s.etat.joueurs.find(x => x.id === p.s.moi);
   const moiDans = p => { const j = p.s.etat.joueurs.find(x => x.id === p.s.moi); return j && p.masque?.includes(j.id) ? { ...j, vivant: true } : j; };
   // Dans la même pièce, une TV dont la voix marche raconte à la place du téléphone de l'hôte. Elle le confirme régulièrement : si elle s'éteint, l'hôte reprend.
   const surTV = p => p.s.etat.options.lieu === "piece" && Date.now() < (p.voixTV ?? 0);
@@ -230,12 +249,14 @@
     if (p.lu !== e.n) { p.lu = e.n; p.ligne = -1; p.bientot = false; p.ouvert = false; }
     if (i > p.ligne) {
       p.ligne = i; const k = e.narr[i], fini = t > e.debut + 1500;
-      p.recit.textContent = NARRATION.textes[k]; p.recit.classList.remove("entre"); void p.recit.offsetWidth; p.recit.classList.add("entre");
+      p.recit.textContent = NARRATION.textes[k].replace(/ ([?!:;])/g, "\u00a0$1"); p.recit.classList.remove("entre"); void p.recit.offsetWidth; p.recit.classList.add("entre");
       if (parle(p) && !fini) Narrateur.dire(k);
     }
     if (!p.ouvert && t >= e.ouvert) { p.ouvert = true; if (parle(p) && e.data?.morts?.length && t < e.ouvert + 1500) Sons.jouer("gong", { force: true }); afficher(p, true); }
+    if (!p.s.estHote && e.fin && e.nom !== "fin" && p.retard !== e.n && t > Math.max(e.fin, e.ouvert) + 8000) { p.retard = e.n; p.recit.textContent = "Le téléphone de l'hôte ne répond plus. Garde cet écran allumé : un autre téléphone prend le relais dans une minute."; }
     const reste = e.fin && t >= e.ouvert ? Math.max(0, Math.ceil((e.fin - t) / 1000)) : null, montre = reste !== null && (e.acteurs || p.demande) && !["fin"].includes(e.nom);
     if (p.minuteur) { p.minuteur.hidden = !montre; if (montre) { const x = reste > 59 ? `${Math.floor(reste / 60)}:${String(reste % 60).padStart(2, "0")}` : String(reste); if (p.minuteur.textContent !== x) { p.minuteur.textContent = x; p.minuteur.classList.toggle("presse", reste <= 10); } } }
+    if (montre && reste === 0 && p.eclair !== e.n) { p.eclair = e.n; if (["debat", "parole", "vote"].includes(e.nom)) { document.body.classList.add("temps-ecoule"); setTimeout(() => document.body.classList.remove("temps-ecoule"), 1600); } }
     if (e.nom === "debat" && reste === 15 && !p.bientot && e.fin - e.ouvert > 40000) { p.bientot = true; if (parle(p)) Narrateur.dire("bientot"); }
   }
   function lumiere(p) {
@@ -253,9 +274,11 @@
     if (p.nEtape !== e.n) { p.nEtape = e.n; p.choix = []; p.potions = { vie: false }; p.passage = 0; if (!p.col) couche.replaceChildren(); lumiere(p); }
     // Tant que le narrateur n'a pas fini, on ne montre pas qui vient de mourir.
     p.masque = !ouvert && ["aube", "tir", "verdict", "coup"].includes(e.nom) ? (e.data.morts ?? []).map(x => x.id) : [];
+    // Le bruit d'un fantôme sort de la TV si elle parle, sinon du téléphone de l'hôte (de tous, à distance).
+    const br = E.id + "." + (E.bruit?.n ?? 0); if (p.bruit !== undefined && p.bruit !== br && E.bruit) { if (parle(p)) Sons.jouer(E.bruit.nom, { force: true }); if (e.nom === "fin" || !m0(p)?.vivant || E.options.lieu === "distance") alerter("Un fantôme rôde dans le village…"); } p.bruit = br;
     const m = moiDans(p); dessinerHaut(p); dessinerBas(p, m, prive);
-    const cle = JSON.stringify([e.n, ouvert, E.pause, p.demande, e.faits, e.data, s.canaux.loups?.choix, s.canaux.loups?.repere, E.joueurs, s.estHote, p.col && p.passage]);
-    if (cle !== p.cle || force === "choix") { p.cle = cle; const y = scrollY; p.zone.replaceChildren(...[contenu(p, { E, e, m, prive, ouvert })].flat().filter(Boolean)); p.zone.className = "zone z-" + e.nom; scrollTo(0, y); }
+    const cle = JSON.stringify([e.n, ouvert, E.pause, p.demande, e.faits, e.data, s.canaux.loups?.choix, s.canaux.loups?.repere, E.joueurs, E.noms, s.estHote, p.col && p.passage, prive?.mort]);
+    if (cle !== p.cle || force === "choix") { p.cle = cle; const y = scrollY; p.zone.replaceChildren(...[contenu(p, { E, e, m, prive, ouvert }), m && !m.vivant && !p.col && !E.pause && e.nom !== "fin" && outreTombe(p, E, prive)].flat().filter(Boolean)); p.zone.className = "zone z-" + e.nom; scrollTo(0, y); }
     dessinerFil(p, canal);
     if (e.nom === "fin") cloturer(p);
   }
@@ -268,7 +291,7 @@
     if (p.col || !prive || !m) { p.bas.replaceChildren(); return; }
     const cle = JSON.stringify([prive.role, prive.infecte, prive.contrat, prive.amoureux, prive.charme, m.vivant, prive.infos.length, p.s.etat.etape.nom === "fin"]); if (p.cleBas === cle) return; p.cleBas = cle;
     if (p.s.etat.etape.nom === "fin") { p.bas.replaceChildren(); return; }
-    p.bas.replaceChildren(el("button", { type: "button", class: "ma-carte", onclick: () => maCarte(p) }, el("span", { class: "vignette", html: Dessins.dos() }), el("span", {}, el("b", {}, m.vivant ? "Ma carte" : "Tu es mort"), el("small", {}, m.vivant ? "Touche pour la revoir en secret" : "Regarde la suite, sans rien dire"))));
+    p.bas.replaceChildren(el("button", { type: "button", class: "ma-carte", onclick: () => maCarte(p) }, el("span", { class: "vignette", html: Dessins.dos() }), el("span", {}, el("b", {}, m.vivant ? "Ma carte" : "Tu es mort"), el("small", {}, m.vivant ? "Touche pour la revoir en secret" : "Mise, souffle un mot, mais ne dis rien"))));
   }
   // Carte à toucher pour la retourner, puis à toucher encore pour la cacher.
   function carteSecrete(p, id, prive, vue) {
@@ -311,6 +334,31 @@
   const VALIDER = { cupidon: "Tirer la flèche", garde: "Protéger", voyante: "Voir sa carte", loups: "Dévorer", colere: "Dévorer", sauvage: "Prendre pour modèle", trappeur: "Poser le piège", louvoyant: "Voir sa carte", renard: "Flairer", detective: "Comparer", grand: "Dévorer", hurleur: "Hurler", pretre: "Jeter la fiole", assassin: "Tuer", dictateur: "Condamner", blanc: "Trahir", corbeau: "Maudire", flute: "Envoûter", chasseur: "Tirer", succession: "Désigner", capitaine: "Voter", vote: "Condamner" };
   const SANS = { corbeau: "Personne", blanc: "Personne", hurleur: "Personne", pretre: "Pas cette nuit", assassin: "Personne", dictateur: "Pas demain", chasseur: "Ne pas tirer", vote: "Voter blanc" };
 
+  // Ce que fait un mort : miser, souffler un mot, faire peur, et tout voir.
+  function outreTombe(p, E, prive) {
+    const o = prive?.mort; if (!o) return null; const jouer = d => p.s.agir("jeu", { fantome: d }).catch(() => alerter("Pas envoyé. Vérifie ta connexion, puis réessaie."));
+    const roles = p.s.canaux.morts?.roles, puces = (l, actif, action) => el("div", { class: "puces" }, l.map(([v, t]) => el("button", { type: "button", "aria-pressed": String(v === actif), disabled: action === null, onclick: () => action(v) }, t)));
+    return el("section", { class: "outre" },
+      o.cibles && [el("h2", {}, "Qui sera condamné ?"), el("p", { class: "note" }, `Mise avant la fin du vote.${o.points ? ` Paris gagnés : ${o.points}.` : ""}`), puces(o.cibles.map(id => [id, nomDe(p, id)]), o.pari, id => jouer({ pari: id }))],
+      o.mots && [el("h2", {}, "Laisse un signe"), el("p", { class: "note" }, o.signe ? "Un seul signe apparaîtra à l'aube, tiré au sort parmi ceux des morts." : "Le village verra peut-être ce mot à l'aube, sans savoir de qui il vient."), puces(o.mots.map(x => [x, x]), o.signe, o.signe ? null : x => jouer({ signe: x }))],
+      o.bruit && [el("h2", {}, "Fais peur aux vivants"), el("p", { class: "note" }, "Un seul bruit par partie."), puces([["porte", "Une porte"], ["tonnerre", "Le tonnerre"], ["gong", "Un gong"]], null, b => jouer({ bruit: b }))],
+      roles && [el("h2", {}, "Tu vois tout"), el("p", { class: "note" }, "Ne dis rien, même avec les yeux."), el("ul", { class: "scrutin tout" }, E.joueurs.map(j => el("li", { class: j.vivant ? "" : "sorti" }, avatar(p, j.id), el("div", {}, el("b", {}, nomDe(p, j.id)), el("small", {}, ROLES[roles[j.id]].nom)), vignette(roles[j.id]))))]);
+  }
+  const SURPRISES = { brouillard: ["Brouillard", "On ne saura pas qui a voté contre qui"], fete: ["Jour de fête", "Plus de temps pour débattre"], orage: ["Orage", "Le débat sera très court"], silence: ["Jour de silence", "Pas un mot jusqu'au vote"] };
+  // Le récit de la partie, nuit par nuit, à la fin.
+  function recit(p, E) {
+    const n = l => l.map(id => nomDe(p, id)).join(" et ");
+    const MORTS = { loups: "est dévoré par les loups", poison: "est empoisonné par la sorcière", rouille: "meurt de l'épée rouillée", piege: "tombe dans le piège", eau: "est brûlé par l'eau bénite", eau_rate: "se trompe de cible et meurt", assassin: "est tué par l'assassin", feu: "meurt dans l'incendie", coup: "est condamné par le dictateur", coup_rate: "est renversé par le village", bouc: "paie pour l'égalité", chagrin: "meurt de chagrin", chasseur: "est abattu par le chasseur", blanc: "est trahi par le loup blanc", depart: "quitte la partie" };
+    const nomRole = x => ROLES[x]?.nom ?? "", phrase = l => { const a = l.a, qui = n(a); switch (l.q) {
+      case "cupidon": return `Cupidon unit ${qui}.`; case "loups": return `Les loups visent ${qui}.`; case "protege": return `Le garde sauve ${qui}.`; case "sauve": return `La sorcière sauve ${qui}.`; case "resiste": return `${qui}, l'ancien, survit à l'attaque.`;
+      case "voyante": case "louvoyant": return `${nomDe(p, a[0])} (${nomRole(l.q)}) découvre que ${nomDe(p, a[1])} est ${nomRole(l.x)}.`; case "renard": return `${nomDe(p, a[0])} (Renard) flaire autour de ${nomDe(p, a[1])} : ${l.x ? "un loup est là" : "aucun loup"}.`; case "detective": return `${nomDe(p, a[0])} (Détective) compare ${n(a.slice(1))} : ${l.x ? "même camp" : "camps différents"}.`;
+      case "converti": return `${qui} ${{ noir: "est transformé par le loup noir", chien: "choisit la meute", modele: "perd son modèle et devient loup" }[l.x] ?? "devient loup"}.`; case "peur": return `Le loup hurleur effraie ${qui}.`; case "essence": return `Le pyromane asperge ${qui}.`; case "corbeau": return `Le corbeau maudit ${qui}.`; case "flute": return `Le joueur de flûte envoûte ${qui}.`;
+      case "calme": return "Personne ne meurt."; case "signe": return `Les morts soufflent « ${l.x} ».`; case "capitaine": return `${qui} devient capitaine.`; case "evenement": return SURPRISES[l.x][0] + "."; case "vote": return `Le village condamne ${qui}, ${nomRole(E.joueurs.find(j => j.id === a[0])?.role)}, avec ${l.x} voix.`; case "egalite": return "Le vote ne condamne personne."; case "gracie": return `${qui}, l'idiot, est gracié.`; case "mort": return l.x === "vote" ? "" : `${qui} ${MORTS[l.x] ?? "meurt"}.`; } return ""; };
+    const jours = []; for (const l of E.recit ?? []) { const t = phrase(l), k = l.t + "." + l.j; if (!t) continue; if (jours.at(-1)?.k !== k) jours.push({ k, titre: (l.j ? "Jour " : "Nuit ") + l.t, l: [] }); jours.at(-1).l.push(t); }
+    const f = Object.entries(E.fantomes ?? {}).sort((a, b) => b[1] - a[1]);
+    return [f.length > 0 && el("p", { class: "note centre" }, `Meilleur flair de fantôme : ${nomDe(p, f[0][0])}, ${pl(f[0][1], "pari")} gagné${f[0][1] > 1 ? "s" : ""}.`), jours.length > 0 && el("details", { class: "plus recit-partie" }, el("summary", {}, "Le récit de la partie"), jours.map(j => el("section", {}, el("h3", {}, j.titre), el("ul", {}, j.l.map(t => el("li", {}, t))))))];
+  }
+
   function dormir(p, E, e) {
     const m = moiDans(p), piece = E.options.lieu === "piece";
     if (piece && !p.col && (!m || m.vivant)) return el("div", { class: "dodo" }, el("div", { class: "oeil", html: ICONES.oeil }), el("p", {}, "Ferme les yeux"));
@@ -325,8 +373,10 @@
     if (E.pause) return el("div", { class: "spectacle" }, el("p", {}, "Partie en pause"), s.estHote && bouton("Reprendre", () => p.arbitre.commande("pause"), "fort"));
     // Ce que l'on montre à tout le monde
     switch (e.nom) {
-      case "aube": return ouvert ? [deces(p, e.data.morts, "Personne n'est mort cette nuit."), e.data.ours !== null && el("p", { class: "info signe" + (e.data.ours ? " alerte-info" : "") }, e.data.ours ? "L'ours grogne : un loup est à côté de son maître." : "L'ours est calme ce matin.")] : grille(p, vivantsAvant(E, e));
+      case "aube": return ouvert ? [deces(p, e.data.morts, "Personne n'est mort cette nuit."), typeof e.data.ours === "boolean" && el("p", { class: "info signe" + (e.data.ours ? " alerte-info" : "") }, e.data.ours ? "L'ours grogne : un loup est à côté de son maître." : "L'ours est calme ce matin."), e.data.signe && el("p", { class: "souffle" }, el("small", {}, "Les morts soufflent"), el("b", {}, `« ${e.data.signe} »`))] : grille(p, vivantsAvant(E, e));
       case "coup": return ouvert ? deces(p, e.data.morts) : grille(p, vivantsAvant(E, e));
+      case "evenement": return ouvert ? el("div", { class: "vedette" }, el("b", {}, SURPRISES[e.data.quoi][0]), el("p", {}, SURPRISES[e.data.quoi][1])) : grille(p, vivants(E));
+      case "parole": { const id = e.data.id, a = p.col || id === s.moi; return el("div", { class: "vedette parole" }, avatar(p, id), el("b", {}, a && !p.col ? "À toi de parler" : nomDe(p, id)), el("p", {}, a && !p.col ? "Tout le monde t'écoute." : "A la parole. Les autres écoutent."), ouvert && d?.type === "ok" ? bouton("J'ai fini", () => agir(p, {}), "fort") : s.estHote && ouvert && !a && bouton("Passer au suivant", () => p.arbitre.commande("passer"), "lien")); }
       case "peur": return ouvert ? el("div", { class: "vedette" }, avatar(p, e.data.id), el("b", {}, nomDe(p, e.data.id)), el("p", {}, "Ne vote pas aujourd'hui")) : null;
       case "tir": return ouvert ? deces(p, e.data.morts) : null;
       case "elu": return ouvert ? el("div", { class: "vedette" }, avatar(p, e.data.id), el("i", { class: "couronne", html: ICONES.capitaine }), el("b", {}, nomDe(p, e.data.id))) : null;
@@ -397,8 +447,8 @@
     return el("div", { class: "deces" }, morts.map(m => { const j = E.joueurs.find(x => x.id === m.id); return el("div", { class: "defunt" }, j.role ? carteRetournee(j.role, joueur(p, m.id)) : el("span", { class: "tombe" }, avatar(p, m.id)), el("b", {}, nomDe(p, m.id)), el("small", {}, m.cause === "chagrin" || E.options.reveler || m.cause === "vote" ? CAUSES[m.cause] : "")); }));
   }
   function verdict(p, E, e, ouvert) {
-    const V = e.data.voix, l = Object.entries(V).sort((a, b) => b[1] - a[1]), blancs = Object.values(e.data.choix).filter(x => !x).length;
-    const table = !p.col && el("ul", { class: "scrutin" }, l.map(([id, n]) => el("li", {}, avatar(p, id), el("div", {}, el("b", {}, nomDe(p, id)), el("small", {}, Object.keys(e.data.choix).filter(k => e.data.choix[k] === id).map(k => nomDe(p, k)).join(", ") || "Le corbeau")), el("strong", {}, String(n)))), blancs > 0 && el("li", { class: "blanc" }, el("div", {}, el("small", {}, pl(blancs, "vote") + " blanc" + (blancs > 1 ? "s" : "")))));
+    const V = e.data.voix, l = Object.entries(V).sort((a, b) => b[1] - a[1]), blancs = e.data.blancs ?? Object.values(e.data.choix).filter(x => !x).length;
+    const table = !p.col && el("ul", { class: "scrutin" }, l.map(([id, n]) => el("li", {}, avatar(p, id), el("div", {}, el("b", {}, nomDe(p, id)), el("small", {}, Object.keys(e.data.choix).filter(k => e.data.choix[k] === id).map(k => nomDe(p, k)).join(", ") || (e.data.brume ? "Dans le brouillard" : "Le corbeau"))), el("strong", {}, String(n)))), blancs > 0 && el("li", { class: "blanc" }, el("div", {}, el("small", {}, pl(blancs, "vote") + " blanc" + (blancs > 1 ? "s" : "")))));
     if (!ouvert) return table;
     if (e.data.gracie) return [el("div", { class: "deces" }, el("div", { class: "defunt" }, carteRetournee("idiot", joueur(p, e.data.id)), el("b", {}, nomDe(p, e.data.id)), el("small", {}, "Gracié, mais ne vote plus"))), table];
     return [e.data.morts.length ? deces(p, e.data.morts) : el("p", { class: "question" }, "Personne n'est condamné"), table];
@@ -410,6 +460,7 @@
     return [el("div", { class: "victoire" }, r && el("div", { class: "medaillon", html: Dessins.role(r) }), el("h2", {}, titre), moi && el("p", { class: "resultat " + (g.includes(p.s.moi) ? "gagne" : "perdu") }, g.includes(p.s.moi) ? "Tu as gagné !" : "Tu as perdu cette fois")),
       p.bilan ??= el("div", {}),
       el("ul", { class: "scrutin revele" }, [...E.joueurs].sort((a, b) => g.includes(b.id) - g.includes(a.id)).map(j => el("li", { class: g.includes(j.id) ? "gagnant" : "" }, avatar(p, j.id), el("div", {}, el("b", {}, nomDe(p, j.id)), el("small", {}, ROLES[j.role].nom + (j.infecte ? ", devenu loup" : "") + (E.amoureux?.includes(j.id) ? ", amoureux" : "") + (j.vivant ? "" : `. ${CAUSES[j.cause]}`))), vignette(j.infecte ? "loup" : j.role)))),
+      p.recitFin ??= el("div", { class: "recits" }, recit(p, E).filter(Boolean)),
       p.s.local ? bouton("Rejouer", () => { const c = p.s.robots ? partieAvec(p.s.joueurs.length, false, { lieu: "piece" }) : partieAvec(p.s.joueurs.length, true, { collectif: true, lieu: "piece" }); const s = new Local(p.s.joueurs, p.s.robots); p.s.quitter(); jouer(s, c); }, "fort") : p.s.estHote ? bouton("Rejouer ensemble", ev => { ev.currentTarget.disabled = true; p.arbitre.arreter(); p.s.rejouer().catch(() => alerter("Impossible pour l'instant. Vérifie ta connexion.")); }, "fort") : el("p", { class: "note" }, "L'hôte peut relancer une partie."),
       bouton("Quitter", () => quitter(p), "lien")];
   }

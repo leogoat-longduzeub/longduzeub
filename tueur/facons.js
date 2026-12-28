@@ -181,6 +181,36 @@ d|Fais lire un panneau à voix haute à {c}|
 d|Fais dire bonjour à un inconnu par {c}|
 d|Fais caresser un animal à {c}|
 d|Fais marcher {c} sans toucher les lignes du sol|
+mtd|Fais compter jusqu'à dix à {c}|
+mtd|Fais épeler son prénom à {c}|
+mtd|Fais dire l'alphabet à {c}, au moins jusqu'à G|
+mtd|Fais fermer un œil à {c}|
+mtd|Fais croiser les bras à {c}|
+mtd|Fais mettre les mains dans les poches à {c}|
+mtd|Fais dire « Je te l'avais dit » à {c}|
+mtd|Fais dire « C'est pas moi » à {c}|
+mtd|Fais dire « N'importe quoi » à {c}|
+mtd|Fais montrer sa montre ou son poignet à {c}|
+mtd|Fais souffler sur quelque chose à {c}|
+mtd|Fais ouvrir un sac à {c}|
+mtd|Fais porter un sac à {c}|
+mtd|Fais comparer la taille de vos mains à {c}|Paume contre paume.
+mtd|Fais toucher son coude à {c}|
+mtd|Fais essayer tes lunettes ou ta casquette à {c}|
+mtd|Fais raconter son dernier repas à {c}|
+mtd|Fais dire le prénom de son premier amour à {c}|
+mtd|Fais choisir entre deux mains fermées à {c}|
+mtd|Fais regarder derrière son épaule à {c}|
+mt|Fais plier une serviette ou un papier à {c}|
+mt|Fais goûter quelque chose à {c}|Demande d'abord ses allergies.
+mt|Fais remplir un verre à {c}|
+mt|Fais débarrasser quelque chose à {c}|
+mt|Fais éteindre ou allumer une lampe à {c}|
+m|Fais ouvrir le frigo à {c}|
+m|Fais fermer une fenêtre ou un rideau à {c}|
+m|Fais caler un coussin dans son dos à {c}|
+d|Fais montrer un nuage du doigt à {c}|
+d|Fais dire le nom de la rue à {c}|
 `.trim().split("\n").map(l => { const [lieux, texte, aide] = l.split("|"); return { lieux, texte, aide }; }),
 };
 if (typeof module !== "undefined") module.exports = FACONS;

@@ -20,7 +20,7 @@ button{touch-action:manipulation}
 .vide{display:grid;justify-items:center;gap:16px;margin:auto!important;text-align:center}
 /* Options */
 .options{display:grid;gap:12px}
-.options h2{font-size:18px}.options h2:not(:first-child){margin-top:8px}
+.options p{margin:0}.options h2{font-size:18px}.options h2:not(:first-child){margin-top:8px}
 .puces{display:flex;flex-wrap:wrap;gap:8px}.puces.egales .puce{flex:1}
 .puce{min-height:44px;padding:8px 16px;border:2px solid transparent;border-radius:22px;background:var(--carte);color:var(--doux);cursor:pointer}
 .puce[aria-pressed=true]{border-color:var(--clair);background:var(--actif);color:#fff}
@@ -47,9 +47,13 @@ button{touch-action:manipulation}
 .declencheur .appareil{width:min(52vw,24vh,220px)}.declencheur b{padding:12px 24px;border-radius:26px;background:#fff;color:#111;font-size:18px;font-weight:600}
 .tirage{position:relative;max-width:100%}
 .tirage img{display:block;max-width:100%;max-height:46vh;max-height:46dvh;border-radius:18px}
-.tampon{position:absolute;left:8px;top:8px;padding:4px 10px;border-radius:12px;background:color-mix(in srgb,var(--nuit) 90%,#0000);font-size:14px;font-weight:600}
+.tampon{position:absolute;left:8px;top:8px;max-width:calc(100% - 16px);padding:4px 10px;border-radius:12px;background:color-mix(in srgb,var(--nuit) 90%,#0000);font-size:14px;font-weight:600}
 .bas .compte{font-weight:400;color:var(--doux);font-size:16px}
+.equipe{display:flex;align-items:center;gap:14px;padding:12px 16px;border-radius:20px;background:var(--carte)}.equipe>div{display:flex;flex:none}.equipe .av+.av{margin-left:-14px}.equipe p{margin:0;color:var(--doux)}.equipe b{display:block;color:#fff;font-weight:600}
 /* Photos */
+.numero{position:absolute;right:8px;bottom:8px;min-width:32px;padding:3px 8px;border-radius:16px;background:#fff;color:#111;font-style:normal;font-weight:600;font-size:16px;text-align:center}
+.categories{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%}.categories .puce{padding:8px 4px;font-size:15px;line-height:1.2}
+.enregistrer{display:grid;gap:8px}
 .mur{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .photo{position:relative;display:block;width:100%;padding:0;overflow:hidden;border:0;border-radius:18px;background:var(--carte);text-align:left;cursor:pointer}
 .photo img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover}
@@ -87,4 +91,30 @@ h2.sous{margin-top:8px!important;font-size:18px}
 #fenetre form{display:grid;gap:10px}
 .maison li{padding-right:4px;background:var(--carte)}.maison span{flex:1;overflow-wrap:anywhere}.maison button{flex:none;width:44px;height:44px;border:0;background:none;color:var(--doux);font-size:26px;line-height:1;cursor:pointer}
 #fenetre .champ,#fenetre .btn:not(.fort){background:var(--carte)}
-@media(prefers-reduced-motion:reduce){.tete.anime .photo{animation:none}.cadran u,.declencheur,.bascule i::before{transition:none}}
+.mot{display:block;padding:8px 10px 0;font-size:14px;line-height:1.25;color:var(--clair);overflow-wrap:anywhere}.mur .vue+.mot{padding-bottom:10px}
+.vue{position:relative;display:block}
+input.mot{padding:0 16px;color:#fff;font-size:16px;text-align:center}.bas:has(input.mot){gap:10px}
+.modele{display:flex;align-items:center;gap:14px;padding:10px;border-radius:20px;background:var(--carte)}.modele .photo{flex:none;width:84px;border-radius:14px}.modele p{margin:0;color:var(--doux)}.modele b{display:block;color:#fff;font-weight:600}
+/* Mouvements : la mise au point du défi, l'éclair, le tirage qui se révèle, les photos qu'on étale, le tampon */
+.defi:not(.petit) h2{animation:nette .7s ease-out both}
+@keyframes nette{from{opacity:0;filter:blur(12px);transform:scale(1.06)}}
+.eclat{position:fixed;z-index:80;inset:0;background:#fff;pointer-events:none;animation:eclat .6s ease-out both}
+@keyframes eclat{from{opacity:.95}to{opacity:0}}
+.tirage.neuf img{animation:tirage 1.3s ease-out both}
+@keyframes tirage{from{filter:brightness(2.6) saturate(0) blur(3px)}55%{filter:brightness(1.4) saturate(.4)}}
+.tampon.rendu{animation:tampon .35s cubic-bezier(.3,1.5,.5,1) both}
+@keyframes tampon{from{opacity:0;transform:scale(1.9) rotate(-8deg)}}
+.mur>.photo{animation:etaler .5s cubic-bezier(.2,.8,.3,1) both;animation-delay:calc(min(var(--i,0),10)*60ms)}
+@keyframes etaler{from{opacity:0;transform:translateY(46px) rotate(5deg)}}
+.scores li{animation:ligne .4s ease-out both;animation-delay:calc(var(--i,0)*50ms)}
+@keyframes ligne{from{opacity:0;transform:translateX(-18px)}}
+.elus .av{animation:surgir .6s cubic-bezier(.3,1.5,.5,1) both}
+.devoile .appareil{width:min(48vw,200px);animation:viser 1.6s ease-in-out infinite alternate}
+@keyframes viser{from{transform:rotate(-6deg)}to{transform:rotate(6deg) scale(1.06)}}
+.confettis{position:fixed;z-index:70;inset:0;overflow:hidden;pointer-events:none}
+.confettis i{position:absolute;top:-20px;width:9px;height:15px;border-radius:2px;background:var(--c);animation:tomber var(--v) var(--d) ease-in both}
+@keyframes tomber{to{transform:translate(var(--x),105vh) rotate(var(--r));opacity:.7}}
+@media(prefers-reduced-motion:reduce){.defi h2,.tirage.neuf img,.tampon.rendu,.mur>.photo,.scores li,.elus .av,.devoile .appareil,.eclat{animation:none!important}.eclat{display:none}.tete.anime .photo{animation:none}.cadran u,.declencheur,.bascule i::before{transition:none}}
+
+/* La bulle de conseil passe au-dessus de « Prendre la photo » */
+body>.aide-bulle{bottom:calc(230px + var(--bas))}

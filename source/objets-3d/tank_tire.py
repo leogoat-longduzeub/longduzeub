@@ -3,8 +3,11 @@
 import bpy, math, os, random, sys
 from math import pi, sin, cos, exp, radians as R
 from mathutils import Vector, Matrix, Euler
-import studio
-from studio import mat, cyl, sph, tor, BR, ST, IV
+import studio, styles
+from studio import cyl, sph, tor, BR, ST, IV
+
+def mat(h, rough=.38, metal=0, coat=0, emit=0, trans=0):   # les effets (fumée, éclairs, ombres) gardent une matière simple, les objets prennent le style
+    return (styles.base_mat if rough >= .5 and not metal else styles.mat)(h, rough, metal, coat, emit, trans)
 
 FPS, DUREE, BAS = 60, 2.7, .63
 TIR = 1.0                                   # moment du tir
@@ -125,13 +128,13 @@ if __name__ == "__main__":
     large = "large" in sys.argv; larg, qual = int(sys.argv[1]), int(sys.argv[2]); g = next(x for x in studio.G if x[0] == "tanks")
     # monter la scène de studio.py, puis l'animer
     def monte(c): scene(c); [montrer(o, False) for k in ("bouche", "trainee", "vapeur") for o, *_ in P[k]]
-    studio.render("tanks", monte, g[2], g[3], 40, 87, 1)
+    styles.rendre("photos", "tanks", 40, 87, 1, lambda: monte(g[3]))
     T, B = P["T"], P["B"]; P["E"].location.x -= GAUCHE; T.rotation_euler.z = VISE; B.rotation_euler.y = -PENTE; bpy.context.view_layer.update()
     m0 = B.matrix_world @ Vector((1.40, 0, .075)); a0 = B.matrix_world @ Vector((.2, 0, -.05)); P["tir0"] = (m0, (m0 - a0).normalized())
     s = bpy.context.scene; r = s.render; r.resolution_x, r.resolution_y, s.cycles.samples = larg, round(larg * 1495 / 690), qual
     r.use_border = r.use_crop_to_border = True; r.use_persistent_data = False
     r.border_min_x, r.border_max_x, r.border_min_y, r.border_max_y = 0, 1, 1 - BAS, 1
-    if large: r.resolution_x, r.resolution_y, r.use_border = round(larg * 2.2), larg, False; ob = s.camera.data; q = 2.2 * 1495 / 690; ob.sensor_width *= q; ob.shift_x /= q; ob.shift_y /= q; next(o for o in bpy.data.objects if o.type == "MESH" and o.data.name.startswith("bg")).scale.x = 1.6   # toute la largeur d'un écran d'ordinateur, en petit
+    if large: r.resolution_x, r.resolution_y, r.use_border = round(larg * 2.2), larg, False; ob = s.camera.data; q = 2.2 * 1495 / 690; ob.sensor_width *= q; ob.shift_x /= q; ob.shift_y /= q; next(o for o in bpy.data.objects if o.type == "MESH" and o.data.name.startswith("f") and o.name.startswith("f")).scale.x = 1.6   # toute la largeur d'un écran d'ordinateur, en petit
     n = round(FPS * DUREE) + 1; d = studio.W + ("out/tank-large/" if large else "out/tank-tire/"); os.makedirs(d, exist_ok=True)
     for k in ([int(x) for x in sys.argv[3].split(",")] if len(sys.argv) > 3 and sys.argv[3] != "large" else range(n)):
         if os.path.exists(f"{d}{k:03d}.png"): continue

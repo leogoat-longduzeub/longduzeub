@@ -16,7 +16,7 @@ const Essai = (() => {
     constructor(options) { this.options = options; this.gens = []; this.phase = "attente"; this.partie = 0; this.etat = {}; this.prives = {}; this.canaux = {}; this.positions = {}; this.file = Promise.resolve(); this.lies = new Map(); this.tv = null; }
     get hote() { return this.gens[0]; }
     diffuser(quoi) { for (const g of [...this.gens]) g._recevoir(quoi); }
-    fiches() { return this.gens.map(g => ({ ...g.fiche, id: g.moi, data: g.maData })); }
+    fiches() { return Compte.distinguer(this.gens.map(g => ({ ...g.fiche, id: g.moi, data: g.maData }))); }
   }
 
   class Joueur {

@@ -1,3 +1,27 @@
+// Ce que joue un bot, dans une partie d'essai comme dans une vraie partie qu'il complète.
+//   id : le bot, p : sa partie privée, d : ce qu'on lui demande, etat : l'état public, loups : { membres, choix } de la meute
+const Robot = {
+  NOMS: ["Basile", "Odette", "Gaspard", "Marceline", "Firmin", "Léontine", "Anatole", "Suzon", "Barnabé", "Philomène", "Honoré", "Clotilde", "Eustache", "Ondine", "Gontran", "Zélie", "Ambroise"],
+  choisir({ id, p, d, etat, loups }) {
+    const h = l => l[Math.floor(Math.random() * l.length)], n = d.n, meute = loups?.membres ?? [], loup = meute.includes(id);
+    const vivant = x => etat.joueurs.find(j => j.id === x).vivant;
+    if (d.type === "espion") return { n, espion: true };
+    if (d.type === "chien") return { n, oui: Math.random() < .5 };
+    if (d.type === "pyromane") return d.essence.length > 2 && Math.random() < .6 ? { n, feu: true } : { n, id: h(d.cibles) ?? null };
+    if (d.type === "noir") return { n, oui: Math.random() < .5 };
+    if (d.type === "sorciere") return { n, vie: !!d.victime && Math.random() < .6, mort: d.mort && Math.random() < .2 ? h(d.cibles) : null };
+    if (d.type !== "cible") return { n };
+    if (d.max === 2) return { n, ids: [...d.cibles].sort(() => Math.random() - .5).slice(0, 2) };
+    let c = d.cibles.filter(x => x !== p.amoureux);
+    if (loup && ["vote", "chasseur", "hurleur", "louvoyant"].includes(d.etape)) c = c.filter(x => !meute.includes(x));
+    if (["loups", "colere"].includes(d.etape)) { const deja = Object.values(loups?.choix ?? {}); if (deja.length) c = [h(deja)]; }
+    if (!loup && ["vote", "chasseur"].includes(d.etape)) { const vus = p.infos.filter(i => i.type === "vision" && (ROLES[i.role].camp === "loups" || i.role === "blanc") && vivant(i.ids[0])).map(i => i.ids[0]), louches = c.filter(x => meute.includes(x)); if (vus.length) c = [vus[0]]; else if (louches.length && Math.random() < .3) c = louches; } // un peu de flair, sinon les loups gagnent toujours
+    if (["pretre", "dictateur"].includes(d.etape) && Math.random() < .75) return { n, id: null };
+    if (d.min === 0 && (d.etape === "corbeau" || !c.length) && Math.random() < .3) return { n, id: null };
+    return { n, id: h(c.length ? c : d.cibles) ?? null };
+  },
+};
+
 // L'arbitre : fait tourner le moteur sur le téléphone de l'hôte et envoie à chacun ce qu'il a le droit de voir.
 // Toute la partie est gardée dans un canal sans membre ("arbitre"), que seul l'hôte peut lire : un nouvel hôte peut donc reprendre.
 class Arbitre {
@@ -7,12 +31,25 @@ class Arbitre {
     this.h = setInterval(() => { if (!s.estHote) return this.arreter(); if (Moteur.tic(this.G, s.maintenant())) this.publier(); }, 400);
     this.publier();
   }
-  static nouvelle(s, { roles, options }) {
-    const G = Moteur.nouvelle({ joueurs: s.joueurs, roles, options }, s.maintenant() + 1200);
-    G.noms = Object.fromEntries(s.joueurs.map(j => [j.id, j.pseudo]));
+  // bots : combien de bots complètent la table. Le téléphone de l'hôte joue pour eux.
+  static nouvelle(s, { roles, options, bots = 0 }) {
+    const pris = s.joueurs.map(j => j.pseudo.toLowerCase()), noms = Robot.NOMS.filter(x => !pris.includes(x.toLowerCase())).sort(() => Math.random() - .5);
+    const joueurs = [...s.joueurs, ...noms.slice(0, bots).map((pseudo, i) => ({ id: "bot" + i, pseudo }))];
+    const G = Moteur.nouvelle({ joueurs, roles, options }, s.maintenant() + 1200);
+    G.noms = Object.fromEntries(joueurs.map(j => [j.id, j.pseudo])); G.bots = joueurs.slice(s.joueurs.length).map(j => j.id);
     G.id = Math.random().toString(36).slice(2, 10);
     G.fils = { village: [], loups: [], morts: [] };
     return new Arbitre(s, G);
+  }
+  // Quelqu'un quitte la partie : un bot prend sa carte, et la lui rend s'il revient. La table garde ainsi ses rôles.
+  presents(ids) {
+    const G = this.G; if (this.fini || G.etape.nom === "fin") return; let change = false; G.bots ??= [];
+    for (const id of G.ordre) {
+      const la = ids.includes(id), remplace = G.remplaces?.[id];
+      if (!la && !G.bots.includes(id)) { (G.remplaces ??= {})[id] = G.noms[id]; G.bots.push(id); G.noms[id] += " (bot)"; change = true; }
+      else if (la && remplace) { G.noms[id] = remplace; delete G.remplaces[id]; G.bots = G.bots.filter(x => x !== id); this.vu = {}; change = true; }
+    }
+    if (change) this.publier();
   }
   arreter() { clearInterval(this.h); this.fini = true; }
   recevoir({ de, type, data }) {
@@ -43,15 +80,32 @@ class Arbitre {
     const change = (cle, v) => { const t = JSON.stringify(v); if (vu[cle] === t) return false; vu[cle] = t; return true; };
     const etat = { ...Moteur.publique(G), id: G.id, noms: G.noms };
     if (change("etat", etat)) envoi.etat = etat;
-    for (const id of G.ordre) { const p = Moteur.privee(G, id); if (change("p" + id, p)) envoi.prives[id] = p; }
+    const vrais = l => l.filter(id => !G.bots?.includes(id));
+    for (const id of vrais(G.ordre)) { const p = Moteur.privee(G, id); if (change("p" + id, p)) envoi.prives[id] = p; }
     const canal = (nom, membres, data) => { if (membres.length && change("c" + nom, [membres, data])) envoi.canaux[nom] = { membres, data }; };
     const m = Moteur.meute(G), c = Moteur.cimetiere(G);
-    canal("loups", m.membres, { ...m, fil: G.fils.loups });
-    canal("morts", c.membres, { ...c, fil: G.fils.morts });
-    if (G.fils.village.length) canal("village", G.ordre, { fil: G.fils.village });
+    canal("loups", vrais(m.membres), { ...m, fil: G.fils.loups });
+    canal("morts", vrais(c.membres), { ...c, fil: G.fils.morts });
+    if (G.fils.village.length) canal("village", vrais(G.ordre), { fil: G.fils.village });
     if (change("g", G)) envoi.canaux.arbitre = { membres: [], data: G };
     if (envoi.etat) s.tele?.ecrire(envoi.etat, { leger: true }); // tout de suite sur la TV, avant le passage par Firestore
+    this.animer();
     return s.ecrireTout(envoi).catch(() => { this.vu = {}; });
+  }
+  animer() {
+    const { G, s } = this, E = G.etape; if (!G.bots?.length || E.nom === "fin" || G.pause) return; this.faits ??= new Set();
+    const vrais = Moteur.vivants(G).filter(id => !G.bots.includes(id));
+    for (const id of G.bots) {
+      const d = Moteur.demande(G, id), cle = id + ":" + E.n; if (!d || ["fait", "espionne"].includes(d.type) || this.faits.has(cle)) continue;
+      if (E.nom === "debat" && !vrais.every(x => E.valides.includes(x))) continue; // les bots attendent que les vrais joueurs aient fini de débattre
+      this.faits.add(cle);
+      setTimeout(() => {
+        if (this.fini || !s.estHote || this.G.etape.n !== d.n) return;
+        if (this.G.pause) return void this.faits.delete(cle);
+        const etat = Moteur.publique(this.G); if (d.juge && Math.random() < .15) Moteur.action(this.G, id, { n: d.n, juge: true }, s.maintenant());
+        if (Moteur.action(this.G, id, Robot.choisir({ id, p: Moteur.privee(this.G, id), d, etat, loups: Moteur.meute(this.G) }), s.maintenant())) this.publier();
+      }, Math.max(0, E.ouvert - s.maintenant()) + 900 + Math.random() * (E.nom === "vote" ? 7000 : 3200));
+    }
   }
 }
 
@@ -84,26 +138,8 @@ class Local {
       // Débat et lecture des cartes : ils attendent que tu aies fini.
       if (["debat", "cartes"].includes(E.nom) && vivant && !E.faits.includes(moi)) continue;
       this.fait[cle] = 1;
-      setTimeout(() => { if (!this.parti) this.agir("jeu", this.choisir(j.id, p, d), j.id); }, Math.max(0, E.ouvert - Date.now()) + 900 + Math.random() * 3200);
+      setTimeout(() => { if (!this.parti) { if (d.juge && Math.random() < .15) this.agir("jeu", { n: d.n, juge: true }, j.id); this.agir("jeu", Robot.choisir({ id: j.id, p, d, etat: this.etat, loups: this.tous?.loups }), j.id); }; }, Math.max(0, E.ouvert - Date.now()) + 900 + Math.random() * 3200);
     }
   }
-  choisir(id, p, d) {
-    const h = l => l[Math.floor(Math.random() * l.length)], n = d.n, meute = this.tous?.loups?.membres ?? [], loup = meute.includes(id);
-    const vivant = x => this.etat.joueurs.find(j => j.id === x).vivant;
-    if (d.type === "espion") return { n, espion: true };
-    if (d.type === "chien") return { n, oui: Math.random() < .5 };
-    if (d.type === "pyromane") return d.essence.length > 2 && Math.random() < .6 ? { n, feu: true } : { n, id: h(d.cibles) ?? null };
-    if (d.juge && Math.random() < .15) setTimeout(() => this.agir("jeu", { n, juge: true }, id), 0);
-    if (d.type === "noir") return { n, oui: Math.random() < .5 };
-    if (d.type === "sorciere") return { n, vie: !!d.victime && Math.random() < .6, mort: d.mort && Math.random() < .2 ? h(d.cibles) : null };
-    if (d.type !== "cible") return { n };
-    if (d.max === 2) return { n, ids: [...d.cibles].sort(() => Math.random() - .5).slice(0, 2) };
-    let c = d.cibles.filter(x => x !== p.amoureux);
-    if (loup && ["vote", "chasseur", "hurleur", "louvoyant"].includes(d.etape)) c = c.filter(x => !meute.includes(x));
-    if (["loups", "colere"].includes(d.etape)) { const deja = Object.values(this.tous.loups.choix); if (deja.length) c = [h(deja)]; }
-    if (!loup && ["vote", "chasseur"].includes(d.etape)) { const vus = p.infos.filter(i => i.type === "vision" && (ROLES[i.role].camp === "loups" || i.role === "blanc") && vivant(i.ids[0])).map(i => i.ids[0]); if (vus.length) c = [vus[0]]; }
-    if (["pretre", "dictateur"].includes(d.etape) && Math.random() < .75) return { n, id: null };
-    if (d.min === 0 && (d.etape === "corbeau" || !c.length) && Math.random() < .3) return { n, id: null };
-    return { n, id: h(c.length ? c : d.cibles) ?? null };
-  }
 }
+if (typeof module !== "undefined") module.exports = { Robot };

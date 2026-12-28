@@ -57,7 +57,7 @@ const Aides = (() => {
   }
 
   document.head.append(el("style", "", `
-.aide-bulle{position:fixed;z-index:80;left:50%;bottom:calc(92px + var(--bas));translate:-50%;width:max-content;max-width:min(88vw,440px);padding:14px 20px;border:0;border-radius:24px;background:#fff;color:#111;font:500 16px/1.35 inherit;font-family:inherit;text-align:center;box-shadow:0 10px 40px #0008;cursor:pointer;animation:aide-monte .4s cubic-bezier(.22,1,.36,1)}
+.aide-bulle{position:fixed;z-index:80;left:50%;bottom:calc(148px + var(--bas));translate:-50%;width:max-content;max-width:min(88vw,440px);padding:14px 20px;border:0;border-radius:24px;background:#fff;color:#111;font:500 16px/1.35 inherit;font-family:inherit;text-align:center;box-shadow:0 10px 40px #0008;cursor:pointer;animation:aide-monte .4s cubic-bezier(.22,1,.36,1)}
 @keyframes aide-monte{from{opacity:0;transform:translateY(24px)}}
 .aide-regles{display:grid;justify-items:center;align-content:start;gap:12px;width:100%;min-height:250px;padding:14px 12px;border:0;border-radius:24px;background:#ffffff12;color:#fff;font-family:inherit;cursor:pointer;overflow:hidden}
 .aide-image{display:grid;place-items:center;height:140px}.aide-image img{max-width:200px;max-height:140px;object-fit:contain}.aide-regles p{margin:0;min-height:2.7em;max-width:22em;font-size:18px;line-height:1.35;text-align:center;color:#fff}

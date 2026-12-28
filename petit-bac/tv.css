@@ -1,0 +1,50 @@
+/* Écran TV de « Petit bac express » : une scène de 1600 x 900 agrandie d'un bloc. Pas de grid, de gap ni de variables, pour les vieux navigateurs de TV. */
+html,body{height:100%;margin:0;overflow:hidden;background:#0b2219;color:#fff;font-family:"Host Grotesk",Arial,sans-serif}
+body{background:#0b2219;background:radial-gradient(circle at 50% 35%,#17483a,#0a2018 75%)}
+#bac{position:absolute;left:50%;top:50%;width:1600px;height:900px;margin:-450px 0 0 -800px;overflow:hidden}
+#bac div,#bac img{position:absolute}
+#bac .t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.2}
+#bac .c{text-align:center}#bac .droite{text-align:right}
+.gros{font-weight:800}.moyen{font-weight:600}.gris{color:#c3d6ce}.clair{color:#aed9c7}
+/* Un texte centré en hauteur, sur une ou deux lignes */
+.mots{overflow:hidden}.mots:before{content:"";display:inline-block;height:100%;width:0;vertical-align:middle}
+.mots span{display:inline-block;max-width:98%;vertical-align:middle;line-height:1.12}
+.lettre{background:#f3ece0;color:#1d5b47;text-align:center;font-weight:800;box-shadow:0 14px 0 #c4b9a6}
+.lettre.fixe{-webkit-animation:pose .5s cubic-bezier(.3,1.7,.5,1);animation:pose .5s cubic-bezier(.3,1.7,.5,1)}
+@-webkit-keyframes pose{from{-webkit-transform:scale(.7) rotate(-9deg)}}
+@keyframes pose{from{transform:scale(.7) rotate(-9deg)}}
+.arrive{-webkit-animation:arrive .5s cubic-bezier(.25,1.2,.45,1) both;animation:arrive .5s cubic-bezier(.25,1.2,.45,1) both}
+@-webkit-keyframes arrive{from{-webkit-transform:translateY(50px);opacity:0}}
+@keyframes arrive{from{transform:translateY(50px);opacity:0}}
+.theme,.reponse,.rang{border-radius:28px;background:#1b4637}
+.reponse.refusee .mots:not(.gris) span{color:#a9bdb4;text-decoration:line-through}
+.reponse.refusee{background:#13342a}
+.reponse.aimee{background:#f3ece0;color:#14382c}.reponse.aimee .gris{color:#3c5b50}
+.points{text-align:right;color:#aed9c7}.aimee .points{color:#1d5b47}.refusee .points{color:#a9bdb4}
+.voile{opacity:0;-webkit-transform:scale(.9);transform:scale(.9);-webkit-transition:-webkit-transform .45s cubic-bezier(.3,1.5,.5,1),opacity .25s;transition:transform .45s cubic-bezier(.3,1.5,.5,1),opacity .25s}
+.voile.montre{opacity:1;-webkit-transform:none;transform:none}
+.temps{left:0;top:0;height:14px;width:1600px;background:#aed9c7;-webkit-transform-origin:0 0;transform-origin:0 0}
+.presse .temps{background:#ff5d6c}.presse .chrono{color:#ff8b8b}
+/* Fin du temps : le bord rougit. Après la cloche, il bat comme un cœur. */
+#bac:after{content:"";position:absolute;left:0;top:0;right:0;bottom:0;opacity:0;pointer-events:none;box-shadow:inset 0 0 0 10px #ff5d6c,inset 0 0 180px 40px #c2203a}
+#bac.presse:after{opacity:.6}
+#bac.coeur:after{-webkit-animation:coeur 1s infinite;animation:coeur 1s infinite}
+@-webkit-keyframes coeur{0%,45%,100%{opacity:.35}12%{opacity:1}22%{opacity:.55}32%{opacity:.95}}
+@keyframes coeur{0%,45%,100%{opacity:.35}12%{opacity:1}22%{opacity:.55}32%{opacity:.95}}
+.coeur .chrono{-webkit-animation:pouls 1s infinite;animation:pouls 1s infinite}
+@-webkit-keyframes pouls{0%,45%,100%{-webkit-transform:none}12%{-webkit-transform:scale(1.2)}22%{-webkit-transform:scale(1.05)}32%{-webkit-transform:scale(1.15)}}
+@keyframes pouls{0%,45%,100%{transform:none}12%{transform:scale(1.2)}22%{transform:scale(1.05)}32%{transform:scale(1.15)}}
+.cloche{opacity:0;color:#ffb3b8}.cloche.sonne{opacity:1}
+.tete{border-radius:50%;background:#2f7a61;text-align:center;font-weight:700;overflow:hidden}
+#bac .tete img{left:0;top:0;width:100%;height:100%;object-fit:cover}
+.joueur{-webkit-transition:opacity .3s,-webkit-transform .3s;transition:opacity .3s,transform .3s;opacity:.5}
+.joueur.fait{opacity:1;-webkit-transform:translateY(-8px);transform:translateY(-8px)}.joueur.efface{opacity:.15}
+.coche{display:none;border-radius:50%;background:#25b866;border:5px solid #0a2018}
+.coche:after{content:"";position:absolute;left:33%;top:14%;width:26%;height:50%;border:solid #fff;border-width:0 6px 6px 0;-webkit-transform:rotate(42deg);transform:rotate(42deg)}
+.fait .coche{display:block}
+.rang.premier{background:#f3ece0;color:#14382c}.rang.premier .clair{color:#1d5b47}
+.marche{border-radius:26px 26px 0 0;text-align:center;font-weight:800}
+.m0{background:#d9a03a}.m1{color:#1c2e27;background:#cfd8d4}.m2{background:#a96a3d}
+.coupe{padding-top:8px;border-radius:18px 18px 0 0;background:#8f2a3c}
+.pause{background:rgba(6,20,15,.93)}
+@media(prefers-reduced-motion:reduce){#bac *,#bac:after{-webkit-animation:none!important;animation:none!important;-webkit-transition:none!important;transition:none!important}}

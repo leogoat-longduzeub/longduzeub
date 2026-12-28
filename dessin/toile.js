@@ -4,6 +4,14 @@
 var Toile = (function () {
   "use strict";
   var L = 1200, H = 1000, COULEURS = ["#17172b", "#ffffff", "#e5263c", "#ff8a1f", "#ffcf1f", "#22a84a", "#2a7bea", "#8a3fd1", "#f27fb2", "#8a5528"], TAILLES = [10, 24, 58];
+  // Les défis : nom, ce que lit le dessinateur, ce que lisent les autres.
+  var DEFIS = {
+    yeux: ["Les yeux fermés", "Rien ne s'affichera sur ta feuille. Ne regarde pas la TV !", "ne voit pas son dessin"],
+    trait: ["Un seul trait", "Dès que tu lèves le doigt, c'est fini.", "ne peut pas lever le doigt"],
+    main: ["L'autre main", "Dessine avec la main dont tu ne te sers jamais. Les autres te surveillent.", "dessine avec sa mauvaise main"],
+    couleur: ["Une seule couleur", "La couleur est tirée au sort.", "n'a droit qu'à une couleur"],
+    duo: ["À deux", "Chacun dessine sa moitié de la feuille, sans se parler.", "partage la feuille"]
+  };
   function creer(canvas) {
     var g = canvas.getContext("2d"), traits = [], t = { traits: traits };
     function preparer() { g.setTransform(canvas.width / L, 0, 0, canvas.height / H, 0, 0); g.lineCap = g.lineJoin = "round"; }
@@ -31,5 +39,5 @@ var Toile = (function () {
     t.remplacer = function (l) { var i; traits.length = 0; for (i = 0; i < l.length; i++) traits.push({ c: l[i].c, e: l[i].e, p: l[i].p.slice() }); t.redessiner(); };
     t.redessiner(); return t;
   }
-  return { L: L, H: H, COULEURS: COULEURS, TAILLES: TAILLES, creer: creer };
+  return { L: L, H: H, COULEURS: COULEURS, TAILLES: TAILLES, DEFIS: DEFIS, creer: creer };
 })();

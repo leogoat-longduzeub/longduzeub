@@ -25,3 +25,7 @@ h1{margin:0;font-size:7vh;font-size:7vmin;line-height:1.1;font-weight:700}
 @-webkit-keyframes cli{0%{opacity:1}100%{opacity:0}}
 @keyframes cli{0%{opacity:1}100%{opacity:0}}
 @media(prefers-reduced-motion:reduce){.clignote,.gyro{-webkit-animation:none;animation:none}}
+
+.compteur{-webkit-animation:compteur 8s linear both;animation:compteur 8s linear both}
+@-webkit-keyframes compteur{from{-webkit-transform:scaleX(0)}}
+@keyframes compteur{from{transform:scaleX(0)}}

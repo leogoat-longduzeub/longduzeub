@@ -97,7 +97,7 @@ button:disabled{opacity:.45}
 #vie.bas i{background:var(--c)}
 #infos{display:flex;flex-direction:column;align-items:center;gap:6px;margin:8px 54px 0}
 #infos div{display:flex;align-items:center;gap:8px;padding:6px 14px;border:1px solid var(--trait);border-radius:17px;background:color-mix(in srgb,var(--nuit) 95%,#0000);color:#fffffff0;font-size:15px;line-height:1.3;font-variant-numeric:tabular-nums;white-space:nowrap}
-#infos svg{flex:none}
+#infos .ic{flex:none}
 #infos b{color:#ffc42e;font-weight:600}
 #infos .chaud{color:#ffc42e}
 #messages{position:absolute;z-index:1001;top:var(--sous,calc(152px + var(--haut)));left:12px;right:68px;display:grid;gap:6px;justify-items:start;pointer-events:none}
@@ -106,7 +106,7 @@ button:disabled{opacity:.45}
 @keyframes entre{from{transform:translateX(-30px);opacity:0}}
 .rondbtn{display:grid;place-items:center;width:48px;height:48px;padding:0;border:1px solid var(--trait);border-radius:16px;background:color-mix(in srgb,var(--nuit) 95%,#0000)}
 #cote,#menujeu{position:absolute;z-index:1001;top:calc(100px + var(--haut))}
-#cote{right:12px}#menujeu{left:12px}
+#cote{right:12px;display:grid;gap:8px}#menujeu{left:12px}
 #gauche,#restants{position:absolute;z-index:1000;bottom:calc(96px + var(--bas))}
 #gauche{left:12px;display:flex;gap:8px}
 #moncode{display:flex;align-items:center;gap:7px;width:auto;padding:0 14px;font-size:16px;font-weight:600}
@@ -143,12 +143,39 @@ button:disabled{opacity:.45}
 .moi>div{transform:translateY(-14px)}
 .ici{position:relative;display:grid;place-items:center;width:28px;height:28px;color:var(--teinte)}
 .ici u{position:absolute;width:80px;height:80px;left:-26px;top:-26px}
+/* Balises et signaux */
+.balise>div>div,.signal>div>div{display:grid;place-items:center;position:relative;width:40px;height:40px;border-radius:50%;background:#ffc42e;color:#1f1000;box-shadow:0 3px 10px #0008}
+.objet.balise>div,.signal>div{transform:translateY(-20px)}
+.balise i{position:absolute;inset:-6px;border-radius:50%;border:2px solid #ffc42e;animation:balise 2.4s ease-out infinite}
+@keyframes balise{from{transform:scale(.8);opacity:1}to{transform:scale(1.7);opacity:0}}
+.balise.prise>div>div{background:var(--f);color:#032}.balise.prise i{display:none}
+.balise.charge i{inset:-8px;border:0;opacity:1;animation:none;background:conic-gradient(#fff calc(var(--fait)*360deg),#ffffff40 0);-webkit-mask:radial-gradient(closest-side,#0000 82%,#000 84%);mask:radial-gradient(closest-side,#0000 82%,#000 84%)}
+.signal>div>div{width:34px;height:34px;border-radius:12px;background:#fff;animation:tombe .5s cubic-bezier(.3,1.4,.5,1) both}.signal.rouge>div>div{background:#ff5a4d;color:#fff}
+.retirer{min-height:44px;padding:0 14px;border:0;border-radius:15px;background:var(--bouton);font-weight:600}
+.rangs .nom em{display:block;margin-top:3px;color:#ffc42e;font-size:14px;font-style:normal;font-weight:600}
+/* Mouvements : ce qui apparaît sur la carte tombe du ciel, la zone qui rétrécit respire, un grand moment remplit l'écran */
+.objet:not(.balise)>div>div{animation:tombe .6s cubic-bezier(.3,1.3,.5,1) both}
+@keyframes tombe{from{transform:translateY(-90px) scale(1.5);opacity:0}}
+.serre #compteurs{animation:serre 1.2s ease-in-out infinite}
+@keyframes serre{50%{border-color:#ffc42e;box-shadow:0 0 22px #ffc42e66}}
+.moment{position:absolute;inset:0;z-index:1005;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;pointer-events:none;text-align:center;background:radial-gradient(circle at 50% 45%,color-mix(in srgb,var(--nuit) 88%,#0000) 30%,color-mix(in srgb,var(--nuit) 45%,#0000));animation:voile 1.9s ease-in-out both}
+.moment .ic{width:150px;height:150px;animation:arrive .6s cubic-bezier(.2,1.5,.4,1) both}
+.moment b{padding:0 20px;font-size:44px;line-height:1.05;font-weight:700;letter-spacing:-.03em;animation:frappe .45s .15s cubic-bezier(.2,1.3,.4,1) both}
+.moment::before,.moment::after{content:"";position:absolute;inset:0 50% 0 0;background:radial-gradient(circle at 0 50%,#2f6bff99,#0000 70%);opacity:0;animation:gyro .5s .1s 3}
+.moment::after{inset:0 0 0 50%;background:radial-gradient(circle at 100% 50%,#ff2f3f99,#0000 70%);animation-delay:.35s}
+.moment:not(.subi)::before,.moment:not(.subi)::after{display:none}
+@keyframes voile{0%,100%{opacity:0}12%,80%{opacity:1}}
+@keyframes frappe{from{transform:scale(2.2);opacity:0}}
+@keyframes gyro{50%{opacity:1}}
+#role b{animation:bat 1s ease-in-out infinite}@keyframes bat{50%{transform:scale(1.12)}}
+.rangs li{animation:entre .4s ease-out both}.rangs li:nth-child(2){animation-delay:.07s}.rangs li:nth-child(3){animation-delay:.14s}.rangs li:nth-child(n+4){animation-delay:.2s}
 /* Feuilles */
 dialog{width:100%;max-width:520px;max-height:86dvh;margin:auto auto 0;padding:20px 16px calc(20px + var(--bas));border:0;border-radius:26px 26px 0 0;background:var(--nuit);color:#fff;overflow-y:auto;overscroll-behavior:contain}
 dialog[open]{animation:monte .22s ease-out}
 dialog::backdrop{background:#0009}
 @keyframes monte{from{transform:translateY(50%)}}
 dialog h2{display:flex;align-items:center;justify-content:space-between;margin:0 0 14px;font-size:22px;font-weight:700}
+.passe-ouverture h2{justify-content:center}
 dialog h2 button{width:44px;height:44px;border:0;border-radius:50%;background:var(--bouton);font-size:20px}
 dialog p{margin:8px 0;color:var(--doux)}
 .liste-p{display:grid;gap:8px}
@@ -183,7 +210,38 @@ dialog h3{margin:22px 0 12px;font-size:18px;font-weight:600}
 #noir b{font-size:64px;font-weight:600;font-variant-numeric:tabular-nums}
 #noir p{margin:6px 0;font-size:19px}
 #noir #noiraide{position:absolute;bottom:calc(30px + var(--bas));max-width:280px;font-size:15px;color:var(--doux)}
-@media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-iteration-count:1!important}}
+@media(prefers-reduced-motion:reduce){.moment::before,.moment::after{display:none}.moment{animation:none!important}*{animation-duration:.01s!important;animation-iteration-count:1!important}}
 #xp:not(:empty){margin-top:10px;text-align:left}
 .rangs .perdu{opacity:.35}
-
+/* Terrain */
+.outils{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.outils button{min-height:44px;padding:8px 16px;border:0;border-radius:22px;background:var(--carte);font-size:16px;font-weight:600}
+.outils [aria-pressed=true]{background:#fff;color:#111}
+.trace #minicarte{touch-action:none;cursor:crosshair}#choixcarte.trace{box-shadow:0 0 0 3px #fff}
+#montrajet{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px;padding:12px 16px;border-radius:18px;background:var(--carte);font-weight:600;cursor:pointer}
+#montrajet small{display:block;color:var(--doux);font-size:14px;line-height:1.3;font-weight:400}
+#montrajet input{appearance:none;-webkit-appearance:none;flex:none;width:54px;height:32px;margin:0;border-radius:16px;background:var(--bouton);cursor:pointer}
+#montrajet input::before{content:"";display:block;width:26px;height:26px;margin:3px;border-radius:50%;background:#fff;transition:transform .15s}
+#montrajet input:checked{background:#fff}#montrajet input:checked::before{background:var(--teinte);transform:translateX(22px)}
+.liste-choix{display:grid;gap:8px}.liste-choix button{display:grid;align-content:center;gap:2px;min-height:64px;padding:10px 18px;border:0;border-radius:20px;background:var(--carte);text-align:left}
+.liste-choix b{font-size:18px;font-weight:600}.liste-choix small{color:var(--doux);font-size:15px}.liste-choix [aria-pressed=true]{background:#fff;color:#111}.liste-choix [aria-pressed=true] small{color:#444}
+dialog form{display:grid;gap:4px}
+/* Problème, lampe, nuit */
+#secours{position:absolute;z-index:1003;left:12px;right:12px;bottom:calc(12px + var(--bas));max-width:500px;margin:auto;padding:18px;border-radius:24px;background:#8f1f2c}
+#secours b{display:block;font-size:22px;line-height:1.15;font-weight:600}#secours p{margin:8px 0 4px}#secours .gros:not(.fort){background:#ffffff24}
+.pion.aide .point{width:24px;height:24px;border:3px solid #fff;background:#ff3b3b;box-shadow:0 0 0 8px #ff3b3b66}
+.nuit .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.75) contrast(.85) saturate(.4)}
+#blanc{position:fixed;inset:0;z-index:60;display:grid;place-items:end center;padding:0 0 calc(40px + var(--bas));border:0;background:#fff;color:#555;font-size:17px}
+#noir #noiralerte{min-height:2.6em;max-width:320px;color:#fff;font-size:24px;line-height:1.3;font-weight:600;opacity:0}
+#noir #noiralerte.vu{animation:alerte 8s}#noir.eclair{animation:eclair .9s}
+@keyframes alerte{0%,85%{opacity:1}}@keyframes eclair{0%,40%{background:var(--actif)}20%{background:#000}}
+/* Film */
+#film{position:fixed;inset:0;z-index:40;background:var(--nuit)}
+#filmcarte{position:absolute;inset:0 0 calc(150px + var(--bas))}
+#filmtitre{position:absolute;z-index:1000;top:calc(14px + var(--haut));left:16px;right:16px;max-width:460px;margin:auto;padding:12px 18px;border-radius:20px;background:color-mix(in srgb,var(--nuit) 92%,#0000);text-align:center;font-size:18px;font-weight:600}
+#filmtitre:empty{display:none}
+#filmbas{position:absolute;left:0;right:0;bottom:0;display:grid;grid-template-columns:56px 1fr auto;align-items:center;gap:0 12px;max-width:520px;margin:auto;padding:12px 16px calc(12px + var(--bas))}
+#filmbas>button:first-child{display:grid;place-items:center;width:56px;height:56px;border:0;border-radius:50%;background:var(--actif)}
+#filmbas input{width:100%;height:44px;margin:0;accent-color:#fff;appearance:auto;-webkit-appearance:auto}#filmbas b{min-width:3.2em;text-align:right;font-variant-numeric:tabular-nums}
+#filmbas .gros{grid-column:1/-1}
+.pion.sorti{opacity:.35}

@@ -11,7 +11,7 @@ button{touch-action:manipulation}
 .bulle{position:fixed;z-index:60;left:16px;right:16px;bottom:calc(100px + var(--bas));margin:auto;max-width:420px;padding:12px 16px;border-radius:16px;background:#8f2a3c;text-align:center}
 .vide{display:grid;justify-items:center;gap:16px;margin:auto!important;text-align:center}
 .vide .objet,.vide img{width:150px;height:150px}.vide b{font-size:34px;font-weight:700;line-height:1.1}
-.objet svg{display:block;width:100%;height:100%;overflow:visible}
+.objet img{display:block;width:100%;height:100%;overflow:visible}
 .av{display:block;flex:none;width:44px;height:44px}.av .rond{width:100%;height:100%}
 .av.geant{width:132px;height:132px}.av.geant .rond{font-size:58px}
 /* Options */
@@ -61,3 +61,19 @@ button{touch-action:manipulation}
 #fenetre .btn:not(.fort){background:var(--carte)}
 @media(max-height:640px){.enonce .objet{display:none}.reglage{gap:8px}}
 @media(prefers-reduced-motion:reduce){.curseur.neuf .bouton{animation:none}}
+.enonce .photo,.vide .photo{width:auto;height:112px;aspect-ratio:4/3;border-radius:18px;object-fit:cover}.vide .photo{height:150px}
+.av.plein{width:100%;height:100%}.av.plein .rond{font-size:34px}.vide .av.plein .rond{font-size:64px}
+.double.toi{background:#fff;color:#111}
+.moi.non{background:#6b1f2c;color:#ffc4cd}
+.bascule{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;padding:10px 16px;border:0;border-radius:18px;background:var(--carte);text-align:left;cursor:pointer}
+.bascule span{flex:1}.bascule b{display:block;font-weight:600}.bascule small{color:var(--doux);font-size:14px}
+.bascule i{flex:none;width:52px;height:32px;padding:3px;border-radius:16px;background:var(--actif)}
+.bascule i::before{content:"";display:block;width:26px;height:26px;border-radius:50%;background:#fff;transition:transform .15s}
+.bascule[aria-checked=true] i{background:#fff}.bascule[aria-checked=true] i::before{background:var(--teinte);transform:translateX(20px)}
+.bas .bascule{min-height:56px;margin-bottom:6px;padding-block:6px}
+/* Les dix dernières secondes : un cadre rouge, pour ceux qui jouent sans le son */
+.presse::after{content:"";position:fixed;z-index:50;inset:0;pointer-events:none;box-shadow:inset 0 0 0 5px #ff4d6d,inset 0 0 70px 12px #c2203a;animation:alarme 1s infinite}
+@keyframes alarme{50%{opacity:.35}}
+@media(max-height:760px){.enonce .photo{height:84px}}
+@media(max-height:640px){.enonce .photo{display:none}}
+@media(prefers-reduced-motion:reduce){.presse::after{animation:none;opacity:.6}.bascule i::before{transition:none}}

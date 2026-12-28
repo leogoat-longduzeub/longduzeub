@@ -1,0 +1,76 @@
+/* L'image de la TV du tournoi, 1600 x 900. Vieux navigateurs : couleurs écrites en dur, pas de grid, de gap ni de variables. À charger après rafale/ecran.css. */
+.tn-cadre{position:relative;overflow:hidden;background:#070b22}
+.tn-jeu{position:absolute;left:0;top:0;right:0;bottom:0}
+.tn-cadre .re-cadre{background:#070b22}.tn-cadre .tn-jeu{position:absolute}
+.tn-cadre .re{background:#0a1138;background:radial-gradient(circle at 50% 38%,#223a9c 0,#101a55 55%,#070b22 100%)}
+.tn-cadre .re-rond{background-color:#101a55}
+.tn-cadre .re-feu{border-color:#060a22}
+.tn{position:absolute;left:0;top:0;width:1600px;height:900px;-webkit-transform-origin:0 0;transform-origin:0 0;color:#fff;font:600 40px/1.15 "Host Grotesk",Arial,sans-serif;background:#0a1138;background:radial-gradient(circle at 50% 38%,#223a9c 0,#101a55 55%,#070b22 100%);overflow:hidden;text-align:center}
+.tn *{box-sizing:border-box}.tn-corps{position:absolute;left:0;top:0;right:0;bottom:0}
+.tn h1{margin:0;font-weight:700;letter-spacing:-.02em}
+.tn-rond{display:inline-block;border-radius:50%;background:#101a55;font-weight:700;overflow:hidden;text-align:center;vertical-align:top}
+.tn-rond img{display:block;width:100%;height:100%;object-fit:cover;border-radius:50%}
+/* Le tableau */
+.tn-haut{position:absolute;left:0;right:0;top:36px;height:100px}.tn-haut h1{font-size:76px;line-height:100px;white-space:nowrap}.tn-haut img{display:none}
+.tn-haut.petit h1{font-size:68px;-webkit-animation:tn-pop .5s both;animation:tn-pop .5s both}
+.tn-tour{position:absolute;height:40px;line-height:40px;font-size:28px;font-weight:500;color:#c3cdf5}
+.tn-match{position:absolute;border-radius:18px;background:#1b2a7a}
+.tn-match.ici{box-shadow:0 0 0 4px #ffc93c}
+.tn-case{position:relative;margin:2px 3px 0;padding:0 56px 0 46px;border-radius:15px;text-align:left;white-space:nowrap}
+.tn-case em{position:absolute;left:14px;top:50%;width:20px;height:20px;margin-top:-10px;border-radius:50%}
+.tn-case b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis}.tn-case u{position:absolute;right:18px;top:0;text-decoration:none;font-weight:700}
+.tn-case.gagne{background:#fff;color:#0c1440}.tn-case.perd{color:#9aa6da}.tn-case.neuf{background:#ffc93c;color:#1c1500;-webkit-animation:tn-pop .6s .9s both;animation:tn-pop .6s .9s both}
+.tn-case b.vide{height:1em}
+.tn-fil{position:absolute;background:#5068d4}
+/* L'affiche */
+.tn-affiche,.tn-point{position:absolute;left:0;top:0;right:0;bottom:0}
+.tn-camp,.tn-cote{position:absolute;top:0;bottom:0;width:800px;overflow:hidden}.tn-camp.gauche,.tn-cote.gauche{left:0;-webkit-animation:tn-gauche .55s both;animation:tn-gauche .55s both}.tn-camp.droite,.tn-cote.droite{right:0;-webkit-animation:tn-droite .55s both;animation:tn-droite .55s both}
+.tn-fond{position:absolute;left:0;top:0;right:0;bottom:0}.tn-fond:after{content:"";position:absolute;left:0;top:0;right:0;bottom:0;background:rgba(5,8,30,.58)}
+.tn-camp.gauche{border-right:3px solid #fff}.tn-camp.droite{border-left:3px solid #fff}
+.tn-gens{position:absolute;left:0;right:0;top:220px;height:280px}.tn-camp .tn-gens{padding:0 110px}.tn-gens.groupe{top:200px;height:320px}
+.tn-tete{position:relative;display:inline-block;margin:0 7px 10px}
+.tn-pret{position:absolute;right:0;bottom:0;width:30%;height:30%;border-radius:50%;background:#1fbf7d url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M24 53 43 71 77 31' fill='none' stroke='%23fff' stroke-width='13' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain;-webkit-transform:scale(0);transform:scale(0);transition:transform .2s}
+.tn-tete.pret .tn-pret{-webkit-transform:none;transform:none}
+.tn-nom{position:absolute;left:60px;right:60px;top:540px;font-weight:700;line-height:1.2;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tn-pari{position:absolute;left:0;right:0;top:680px;font-size:46px;color:#ffc93c}
+.tn-titre{position:absolute;left:480px;width:640px;top:0;height:104px;line-height:100px;border-radius:0 0 36px 36px;background:#070b22;font-size:52px;font-weight:700;letter-spacing:-.01em}
+.tn-contre{position:absolute;left:700px;width:200px;top:310px;height:100px;line-height:96px;border-radius:50px;background:#fff;color:#0c1440;font-size:42px}
+.tn-regle{position:absolute;left:380px;right:380px;bottom:0;height:84px;line-height:84px;border-radius:36px 36px 0 0;background:#070b22;font-size:36px;font-weight:500;color:#fff}
+.finale .tn-titre{font-size:92px;height:134px;line-height:126px;color:#ffc93c}.finale .tn-camp{border-color:#ffc93c}
+.tn-coupe{position:absolute;left:640px;top:250px;width:320px;-webkit-animation:tn-pop .7s .4s both;animation:tn-pop .7s .4s both}.finale .tn-gens{padding:0 180px 0 60px}.finale .droite .tn-gens{padding:0 60px 0 180px}
+/* Le point */
+.tn-cote .tn-nom{top:140px}.tn-score{position:absolute;left:0;right:0;top:220px;font-size:170px;line-height:180px;font-weight:700}
+.tn-cote.perd .tn-fond{opacity:.35}.tn-cote.gagne .tn-score{color:#ffc93c;-webkit-animation:tn-pop .6s .3s both;animation:tn-pop .6s .3s both}
+.tn-tiret{position:absolute;left:700px;width:200px;top:280px;font-size:54px}
+.tn-ligne{position:absolute;left:70px;right:70px;padding:0 24px;border-radius:18px;background:rgba(5,8,30,.45);text-align:left;white-space:nowrap;-webkit-animation:tn-monte .4s both;animation:tn-monte .4s both}
+.tn-ligne b{display:block;padding-right:290px;overflow:hidden;text-overflow:ellipsis;font-weight:600}.tn-ligne b.seul{padding:0;text-align:center}.tn-ligne u{position:absolute;right:24px;top:0;text-decoration:none;font-weight:500}
+.tn-verdict{position:absolute;left:0;right:0;bottom:0;height:140px;padding-top:18px;background:#070b22;font-weight:700;line-height:1.1}.tn-verdict small{display:block;margin-top:4px;font-size:28px;font-weight:500;color:#c3cdf5}
+/* Le sacre et la fin */
+.tn-sacre{position:absolute;left:0;top:0;right:0;bottom:0;overflow:hidden}.tn-sacre img{position:absolute;left:450px;top:100px;width:700px;-webkit-animation:tn-sacre 2.4s both;animation:tn-sacre 2.4s both}
+.tn-rayons{position:absolute;left:50%;top:50%;width:1400px;height:1400px;margin:-700px;border-radius:50%;background:radial-gradient(circle,rgba(255,201,60,.55),rgba(255,201,60,0) 65%);-webkit-animation:tn-lueur 1.2s infinite alternate;animation:tn-lueur 1.2s infinite alternate}
+.tn-fin img{position:absolute}.tn-fin>img{left:80px;top:170px;width:520px}.tn-fin .tn-rond img{position:static}
+.tn-fin .tn-gens{left:640px;right:60px;top:70px;height:270px;text-align:left}
+.tn-champion{position:absolute;left:640px;right:60px;top:350px;height:150px;line-height:150px;font-weight:700;letter-spacing:-.03em;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#ffc93c}
+.tn-mot{position:absolute;left:644px;top:500px;font-size:54px;text-align:left}
+.tn-suite{position:absolute;left:644px;right:60px;top:610px;text-align:left;font-size:38px}.tn-suite p{margin:0 0 14px}.tn-suite i{display:inline-block;width:320px;font-style:normal;font-weight:500;color:#c3cdf5}
+.tn-confetti{position:absolute;top:-60px;width:18px;height:28px;border-radius:4px;-webkit-animation:tn-tombe 4.2s linear infinite;animation:tn-tombe 4.2s linear infinite}
+/* Salle d'attente et pause */
+.tn-salle img{position:absolute;left:170px;top:70px;width:500px}.tn-salle h1{position:absolute;left:740px;top:100px;font-size:150px;line-height:1.1}.tn-salle p{position:absolute;left:746px;top:300px;margin:0;font-size:44px;font-weight:500;color:#c3cdf5}
+.tn-code{position:absolute;left:740px;top:350px;font-size:170px;line-height:1.1;font-weight:700;letter-spacing:.05em;color:#ffc93c}
+.tn-arrives{position:absolute;left:40px;right:40px;top:620px;font-size:46px}.tn-arrive{display:inline-block;vertical-align:top;margin-bottom:10px}.tn-arrive b{display:block;margin-top:4px;padding:0 6px;font-size:28px;font-weight:600;line-height:34px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tn-pause{position:absolute;left:0;right:0;top:0;bottom:0;background:rgba(7,11,34,.9);font-size:46px}.tn-pause b{display:block;margin-top:290px;font-size:190px;line-height:220px}
+@-webkit-keyframes tn-pop{0%{-webkit-transform:scale(.5);opacity:0}70%{-webkit-transform:scale(1.06)}100%{-webkit-transform:none;opacity:1}}
+@keyframes tn-pop{0%{transform:scale(.5);opacity:0}70%{transform:scale(1.06)}100%{transform:none;opacity:1}}
+@-webkit-keyframes tn-gauche{0%{-webkit-transform:translateX(-800px)}100%{-webkit-transform:none}}
+@keyframes tn-gauche{0%{transform:translateX(-800px)}100%{transform:none}}
+@-webkit-keyframes tn-droite{0%{-webkit-transform:translateX(800px)}100%{-webkit-transform:none}}
+@keyframes tn-droite{0%{transform:translateX(800px)}100%{transform:none}}
+@-webkit-keyframes tn-monte{0%{-webkit-transform:translateY(40px);opacity:0}100%{-webkit-transform:none;opacity:1}}
+@keyframes tn-monte{0%{transform:translateY(40px);opacity:0}100%{transform:none;opacity:1}}
+@-webkit-keyframes tn-sacre{0%{-webkit-transform:translateY(700px) scale(.6)}60%{-webkit-transform:translateY(-20px) scale(1.04)}100%{-webkit-transform:none}}
+@keyframes tn-sacre{0%{transform:translateY(700px) scale(.6)}60%{transform:translateY(-20px) scale(1.04)}100%{transform:none}}
+@-webkit-keyframes tn-lueur{0%{opacity:.5}100%{opacity:1}}
+@keyframes tn-lueur{0%{opacity:.5}100%{opacity:1}}
+@-webkit-keyframes tn-tombe{100%{-webkit-transform:translateY(1020px) rotate(720deg)}}
+@keyframes tn-tombe{100%{transform:translateY(1020px) rotate(720deg)}}
+@media(prefers-reduced-motion:reduce){.tn *{-webkit-animation:none!important;animation:none!important}.tn-confetti{display:none}}

@@ -72,3 +72,22 @@ main.dessine .papier{grid-row:1/3;width:auto;height:calc(100vh - 20px - var(--ha
 /* Partie d'essai avec des bots */
 .dit{font-size:28px;font-weight:700;line-height:1.2}
 .ecrire{display:grid;gap:12px;width:100%}
+
+.bascule{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;padding:10px 16px;border:0;border-radius:18px;background:var(--carte);text-align:left;cursor:pointer}
+.bascule span{flex:1}.bascule b{display:block;font-weight:600}.bascule small{color:var(--doux);font-size:14px}
+.bascule i{flex:none;width:52px;height:32px;padding:3px;border-radius:16px;background:var(--actif)}
+.bascule i::before{content:"";display:block;width:26px;height:26px;border-radius:50%;background:#fff;transition:transform .15s}
+.bascule[aria-checked=true] i{background:#fff}.bascule[aria-checked=true] i::before{background:var(--teinte);transform:translateX(20px)}
+.maison li{background:var(--actif)}.maison span{flex:1;overflow-wrap:anywhere}.maison button{flex:none;width:44px;height:44px;border:0;background:none;color:var(--doux);font-size:26px;line-height:1;cursor:pointer}
+#fenetre form{display:grid;gap:10px}
+/* Défis */
+.defi{display:grid;gap:4px;padding:14px 18px;border-radius:22px;background:var(--actif);text-align:center}.defi b{font-size:20px;font-weight:700}.defi span{color:var(--doux);font-size:16px;line-height:1.35}
+.papier p{position:absolute;z-index:1;pointer-events:none;color:#5a6380;font-size:17px;text-align:center}
+.papier.aveugle canvas{opacity:0}.cache{inset:0;display:grid;place-items:center;padding:24px}
+.moitie{top:0;bottom:0;left:0;width:50%;display:grid;place-items:center;padding:10px;background:#dfe4f1;border-right:3px dashed #9aa5c4}.moitie.droite{left:50%;border-right:0;border-left:3px dashed #9aa5c4}
+/* Galerie */
+.galerie{display:grid;grid-template-columns:1fr 1fr;gap:10px}.galerie figure{margin:0;padding-bottom:8px;border-radius:16px;background:#fff;color:#101524;overflow:hidden;text-align:center}.galerie canvas{display:block;width:100%;height:auto}.galerie figcaption{padding:0 6px;font-size:14px;line-height:1.25;overflow-wrap:anywhere}.galerie b{display:block;font-size:16px}
+/* Les dix dernières secondes : un cadre rouge, pour ceux qui jouent sans le son */
+.presse::after{content:"";position:fixed;z-index:50;inset:0;pointer-events:none;box-shadow:inset 0 0 0 5px #ff4d6d,inset 0 0 70px 12px #b3223c;animation:alarme 1s infinite}
+@keyframes alarme{50%{opacity:.35}}
+@media(prefers-reduced-motion:reduce){.presse::after{animation:none;opacity:.6}.bascule i::before{transition:none}}

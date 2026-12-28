@@ -43,15 +43,25 @@ var Ecran = (function () {
     var a = el("bout", Moteur.mesure(e.q.min, e.q), parent), b = el("bout droite", Moteur.mesure(e.q.max, e.q), parent);
     placer(a, G - 14, REGLE + 52); placer(b, D - 386, REGLE + 52, 400); return [a, b];
   }
+  // La photo de la question, le visage du joueur visé, ou l'objet du thème si la photo manque.
+  function image(q, classe, parent) {
+    var d, i;
+    if (q.sur) { d = el("photo ronde " + classe, null, parent); avatar(q.sur, classe === "grande" ? 300 : 92, d); return d; }
+    if (!q.photo) return html("objet " + (classe === "grande" ? "geant" : "petit"), Objets.image(q.theme), parent);
+    d = el("photo " + classe, null, parent); i = document.createElement("img"); i.alt = ""; i.onerror = function () { d.className = "objet " + (classe === "grande" ? "geant" : "petit"); d.innerHTML = Objets.image(q.theme); };
+    i.src = "../bon-ordre/images/" + q.photo + ".jpg"; d.appendChild(i); return d;
+  }
   function surRegle(v, q) { return G + (D - G) * (v - q.min) / (q.max - q.min); }
   function numero(e) { return "Question " + e.numero + " sur " + e.total; }
 
   /* ---------- La question ---------- */
   function question(e) {
-    var f = el("vue question"), t = e.q.texte, objet = html("objet geant", Objets.svg(e.q.theme), f), i, n = e.gens.length, pas = Math.min(190, 1400 / n), tete = Math.min(104, pas - 22), files = {};
-    var halo = el("halo", null, f); halo.style.backgroundImage = "radial-gradient(closest-side," + Objets.teinte(e.q.theme) + ",transparent)"; f.insertBefore(halo, objet);
-    el("numero", numero(e), f); el("theme", e.q.theme, f);
+    var f = el("vue question"), t = e.q.texte, objet = image(e.q, "grande", f), i, n = e.gens.length, pas = Math.min(190, 1400 / n), tete = Math.min(104, pas - 22), files = {};
+    var halo = el("halo", null, f); halo.style.backgroundImage = "radial-gradient(closest-side," + (e.q.sur ? "#8f2236" : Objets.teinte(e.q.theme)) + ",transparent)"; f.insertBefore(halo, objet);
+    el("numero", numero(e), f); el("theme", e.q.sur ? "Question sur " + nom(e.q.sur) : e.q.theme, f);
     if (e.double) el("double", "Dernière question : points doublés", f);
+    if (e.annule && e.annule.tour === e.tour) el("double", nom(e.annule.qui) + " n'a pas répondu, on change", f);
+    if (e.q.sur) el("double dit", nom(e.q.sur) + " répond en secret", f);
     var q = el("texte" + (t.length > 75 ? " long" : ""), null, f); ecrire(el("", null, q), t);
     regle(e, f); var curseur = el("mystere", "?", f); placer(curseur, 760, REGLE - 40);
     var chrono = el("chrono", "", f);
@@ -59,13 +69,13 @@ var Ecran = (function () {
       var id = e.gens[i].id, b = placer(el("joueur", null, f), 800 - pas * n / 2 + pas * i, 694, pas); avatar(id, tete, b); html("coche", '<svg viewBox="0 0 24 24"><path d="M5 13l5 5 9-11" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>', b).style.marginLeft = tete / 2 - 26 + "px"; el("nom", nom(id), b); files[id] = b;
     }
     return { el: f, files: files, suivre: function (x) { for (var k in files) if (x.faits.indexOf(k) >= 0) plus(files[k], "pret"); },
-      battre: function (m) { var s = Math.max(0, Math.ceil((e.fin - m) / 1000)); if (chrono.firstChild.nodeValue !== String(s)) { chrono.firstChild.nodeValue = s; Sons.decompte(e.tour, s); if (s <= 10) plus(chrono, "vite"); } } };
+      battre: function (m) { var s = Math.max(0, Math.ceil((e.fin - m) / 1000)); if (chrono.firstChild.nodeValue !== String(s)) { chrono.firstChild.nodeValue = s; if (!vue || !vue.pause) Sons.decompte(e.tour, s); if (s <= 10) { plus(chrono, "vite"); plus(f, "presse"); } } } };
   }
 
   /* ---------- La révélation ---------- */
   function revelation(e) {
     var f = el("vue revele"), r = e.revele, q = e.q, ids = [], id, i, n, t = Moteur.rythme(Object.keys(r.rep).length), fait = 0, mini = 118, cols = [], marques = {}, lignes, svg = "";
-    html("objet petit", Objets.svg(q.theme), f); el("numero", numero(e), f); el("titre" + (q.texte.length > 52 ? " long" : ""), insecable(q.texte), f);
+    image(q, "mini", f); el("numero", numero(e), f); el("titre" + (q.texte.length > 52 ? " long" : ""), insecable(q.texte), f);
     for (id in r.rep) ids.push(id);
     ids.sort(function (a, b) { return r.rep[a].valeur - r.rep[b].valeur; }); n = ids.length; mini = Math.min(170, 1440 / Math.max(1, n));
     // Chaque joueur se place au-dessus de son nombre ; on écarte ceux qui se chevauchent, sans changer l'ordre.
@@ -76,15 +86,15 @@ var Ecran = (function () {
     lignes = html("fils", '<svg width="1600" height="900" viewBox="0 0 1600 900">' + svg + "</svg>", f).getElementsByTagName("path");
     var bouts = regle(e, f);
     for (i = 0; i < n; i++) {
-      id = ids[i]; var p = placer(el("pion", null, f), cols[i] - mini / 2, 212, mini), a = avatar(id, taille, p); el("nom", nom(id), p);
+      id = ids[i]; var p = placer(el("pion", null, f), cols[i] - mini / 2, 212, mini), a = avatar(id, taille, p); el("nom", nom(id), p); if (r.rep[id].sur) plus(p, "sur");
       // À beaucoup de joueurs, l'unité est enlevée quand elle ne tient pas (elle reste écrite sur la règle).
-      var v = Moteur.mesure(r.rep[id].valeur, q), ec = Moteur.ecartTexte(r.rep[id], q); if (v.length * 13 > mini) { v = Moteur.nombre(r.rep[id].valeur, q.date); ec = r.rep[id].ecart ? "à " + Moteur.nombre(r.rep[id].ecart) : "pile dessus"; }
+      var v = Moteur.mesure(r.rep[id].valeur, q), ec = Moteur.ecartTexte(r.rep[id], q); if (v.length * 17 > mini) { v = Moteur.nombre(r.rep[id].valeur, q.date); ec = r.rep[id].ecart ? "à " + Moteur.nombre(r.rep[id].ecart) : "pile dessus"; }
       el("valeur" + (v.length * 18 > mini ? " petite" : ""), v, p); el("ecart", ec, p);
-      var g = el("gain", "+" + r.rep[id].gain, a.parentNode); g.style.left = mini / 2 + taille / 2 - 30 + "px"; if (!r.rep[id].gain) g.style.display = "none";
+      var g = el("gain", (r.rep[id].gain < 0 ? "−" : "+") + Math.abs(r.rep[id].gain), a.parentNode); if (r.rep[id].gain < 0) plus(g, "perte"); g.style.left = mini / 2 + taille / 2 - 30 + "px"; if (!r.rep[id].gain) g.style.display = "none";
       var point = placer(el("point", null, f), surRegle(r.rep[id].valeur, q) - 11, REGLE - 11); marques[id] = [p, lignes[i], point];
     }
     if (!n) el("personne", "Personne n'a répondu", f);
-    var aiguille = el("aiguille", null, f), nombre = el("nombre", " ", f), anecdote = el("anecdote", insecable(r.info), f), bande = el("bande", null, f), but = (r.bonne - q.min) / (q.max - q.min);
+    var aiguille = el("aiguille", null, f), nombre = el("nombre", " ", f), anecdote = el("anecdote", q.sur ? nom(q.sur) + " gagne 2 points" : insecable(r.info), f), bande = el("bande", null, f), but = (r.bonne - q.min) / (q.max - q.min);
     placer(aiguille, -22, REGLE - 22);
     var rangs = Moteur.classement(e), l = Math.min(200, 1440 / rangs.length);
     for (i = 0; i < rangs.length; i++) { var c = placer(el("place", null, bande), 800 - l * rangs.length / 2 + l * i, 0, l); avatar(rangs[i].id, 54, c); el("points", String(e.points[rangs[i].id]), c); if (e.points[rangs[i].id] === e.points[rangs[0].id] && e.points[rangs[0].id] > 0) plus(c, "tete"); }
@@ -100,7 +110,7 @@ var Ecran = (function () {
       if (d >= t.resultat && fait < 2) { fait = 2; if (d < t.resultat + 3000) Sons.jouer("revele"); if (!(d < t.resultat + 60000)) plus(f, "calme"); var x = pointer(1); plus(f, "trouve");
         // Le nombre passe devant les bouts de la règle : on efface celui qu'il cacherait.
         if (x < 560) plus(bouts[0], "cache"); if (x > 1040) plus(bouts[1], "cache");
-        for (i = 0; i < n; i++) { var y = r.rep[ids[i]]; plus(marques[ids[i]][0], y.rang === 0 ? "premier" : y.gain ? "marque" : "rate"); marques[ids[i]][1].setAttribute("class", y.rang === 0 ? "vu premier" : y.gain ? "vu" : "vu rate"); } }
+        for (i = 0; i < n; i++) { var y = r.rep[ids[i]]; plus(marques[ids[i]][0], y.rang === 0 ? "premier" : y.gain > 0 ? "marque" : "rate"); marques[ids[i]][1].setAttribute("class", y.rang === 0 ? "vu premier" : y.gain > 0 ? "vu" : "vu rate"); } }
       if (d >= t.points && fait === 2) { fait = 3; plus(f, "fini"); if (d < t.points + 3000) Sons.jouer("piece"); }
     }
     function animer() { if (vue === null || vue.el !== f || fait > 1) return; var p = (heure() - r.t0 - t.aiguille) / t.balayage; pointer(Math.max(0, Math.min(1, p))); if (p < 1) (window.requestAnimationFrame || function (g) { setTimeout(g, 33); })(animer); }
@@ -123,12 +133,14 @@ var Ecran = (function () {
   }
 
   function montrer(o) {
-    var e = o.etat, i, k; heure = o.maintenant || heure; joueurs = {};
+    var e = o.etat, i, k; heure = e && e.pause ? function () { return e.pause; } : o.maintenant || heure; joueurs = {};
     if (!e || !e.phase) { effacer(); return; }
     for (i = 0; i < e.gens.length; i++) joueurs[e.gens[i].id] = e.gens[i];
     for (i = 0; i < (o.joueurs || []).length; i++) joueurs[o.joueurs[i].id] = o.joueurs[i];
     k = [e.id, e.tour, e.phase].join();
     if (k !== cle) { cle = k; if (e.phase === "fin") Sons.fin(e.id); else Sons.jouer(e.phase === "question" ? "nouvelle" : "suspense"); scene.innerHTML = ""; vue = e.phase === "question" ? question(e) : e.phase === "revele" ? revelation(e) : podium(e); scene.appendChild(vue.el); }
+    if (e.pause && !vue.pause) { vue.pause = el("arret", null, scene); el("", "Pause", vue.pause); el("doux", "L'hôte reprend quand tout le monde est là", vue.pause); }
+    else if (!e.pause && vue.pause) { scene.removeChild(vue.pause); vue.pause = null; }
     if (vue.suivre) vue.suivre(e); if (vue.battre) vue.battre(heure());
   }
   /* ---------- La salle d'attente ---------- */

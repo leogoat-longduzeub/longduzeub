@@ -205,3 +205,32 @@ q{quotes:"« " " »";font-weight:600;overflow-wrap:anywhere}
 .page-role dl{margin:14px 0;text-align:left}
 .page-role dt{font-weight:600;font-size:17px}
 .page-role dd{margin:2px 0 14px;color:#ecd9de;font-size:17px;line-height:1.4}
+/* Réglages, éliminés, photos, historique */
+.choix-mots summary{min-height:44px;padding:10px 0;font-weight:600;cursor:pointer}
+.choix-mots .puces{margin-top:10px}
+#scene .aide-formules,.options-salon .aide-formules{margin:0}
+.horsjeu{display:grid;gap:10px;margin-top:8px!important;padding:16px;border-radius:22px;background:#2b0f19}
+.horsjeu h2:not(:first-child){margin-top:12px!important}
+.miser{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.miser .btn{display:flex;flex-direction:column;align-items:center;gap:6px;height:auto;padding:12px 6px}
+.miser svg{width:60px;height:60px}
+.toutvoir{display:grid;gap:6px}
+.toutvoir li{display:flex;align-items:center;gap:10px;padding:6px 10px;border-radius:16px;background:var(--carte)}
+.toutvoir li.sorti{opacity:.5}
+.toutvoir div{flex:1;min-width:0}
+.toutvoir b,.toutvoir small{display:block;line-height:1.25;overflow-wrap:anywhere}
+.toutvoir small{font-size:15px;color:var(--doux)}
+.toutvoir svg{width:36px;height:36px}
+.photo{display:block;width:100%;max-width:210px;aspect-ratio:1;border-radius:18px;object-fit:cover}
+.mots .photo{max-width:130px;margin:4px 0}
+.historique{display:grid;gap:6px}
+.historique li{display:flex;align-items:center;gap:10px;justify-content:space-between;padding:10px 14px;border-radius:16px;background:var(--carte)}
+.historique span{overflow-wrap:anywhere}
+.historique small{flex:none;font-size:14px;color:var(--doux)}
+p.chrono{display:grid;place-items:center;margin:0 auto!important;padding:0 18px}
+.temps-ecoule:after{content:"";position:fixed;z-index:70;inset:0;pointer-events:none;background:#ff5a6e;animation:eclair 1.5s both}
+@keyframes eclair{0%,40%,80%{opacity:0}20%,60%{opacity:.6}100%{opacity:0}}
+.bas>.btn.lien:only-of-type{grid-column:1/-1}
+
+/* La bulle de conseil passe au-dessus du champ et des boutons du bas */
+body>.aide-bulle{bottom:calc(196px + var(--bas))}

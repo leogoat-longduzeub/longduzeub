@@ -6,7 +6,7 @@
 const Moteur = (() => {
   const POUVOIRS = ["juge", "fantome", "vengeur", "mime", "amoureux", "bouffon"];
   const MINIMUM = { amoureux: 5, vengeur: 5 };
-  const POINTS = { civil: 2, undercover: 5, blanc: 5, devine: 6, bouffon: 3 };
+  const POINTS = { civil: 2, undercover: 5, blanc: 5, devine: 6, bouffon: 3, pari: 1 };
 
   const melanger = l => {
     l = [...l];
@@ -48,6 +48,7 @@ const Moteur = (() => {
       phase: "distribution", joueurs, options, motCivil, motUnder, secrets, vivants: ids, vus: [],
       tour: 0, premier: "", ordre: [], indices: [], votes: {}, candidats: [], bilan: null,
       sortis: [], file: [], restes: [], gagnant: "", gagnants: [], gains: {},
+      scrutins: [], paris: {}, voient: [], bruits: [], bruit: null, fin: 0, pause: 0,
     };
   }
 
@@ -97,7 +98,14 @@ const Moteur = (() => {
     e.bilan = { votes: e.votes, compte, second };
     if (!haut) { e.phase = "personne"; return; }
     const tete = Object.keys(compte).filter(c => compte[c] === haut);
-    if (tete.length > 1) egalite(e, tete); else sortir(e, tete[0], "vote");
+    e.scrutins.push({ tour: e.tour, votes: { ...e.votes } });
+    if (tete.length > 1) return egalite(e, tete);
+    // Partie rapide à plus de 8 : le deuxième du vote sort aussi, s'il est seul à sa place.
+    if (e.options.double && e.vivants.length > 8 && !second) {
+      const reste = Object.entries(compte).filter(([c]) => c !== tete[0]), max = Math.max(0, ...reste.map(([, n]) => n)), l = reste.filter(([, n]) => n === max);
+      if (l.length === 1) e.file.push({ id: l[0][0], cause: "vote" });
+    }
+    sortir(e, tete[0], "vote");
   }
 
   function finir(e, gagnant) {
@@ -108,6 +116,9 @@ const Moteur = (() => {
       e.gains[id] = (e.gains[id] ?? 0) + (gagne ? (gagnant === "devin" ? POINTS.devine : POINTS[c]) : 0);
       if (gagne) e.gagnants.push(id);
     }
+    // Un éliminé qui a misé sur le bon camp marque un point.
+    e.parieurs = Object.keys(e.paris).filter(id => e.paris[id] && e.paris[id] === (gagnant === "devin" ? "infiltres" : gagnant));
+    for (const id of e.parieurs) e.gains[id] += POINTS.pari;
     const premier = e.sortis[0];
     if (premier?.pouvoir === "bouffon" && premier.cause === "vote") {
       e.gains[premier.id] += POINTS.bouffon; e.bouffon = premier.id;
@@ -164,6 +175,21 @@ const Moteur = (() => {
       if (e.phase !== "vengeance" || !e.vivants.includes(cible)) return false;
       sortir(e, cible, "vengeance");
     },
+    // Les éliminés : une mise sur le camp gagnant, puis ils voient tous les mots (sauf le Fantôme, qui vote encore). Un bruit effrayant par partie.
+    parier(e, { id, camp }) {
+      if (!peutParier(e, id) || !["civils", "infiltres", ""].includes(camp)) return false;
+      e.paris[id] = camp; voir(e);
+    },
+    bruit(e, { id, nom }) {
+      if (e.phase === "fin" || !horsJeu(e, id) || e.bruits.includes(id) || !BRUITS.includes(nom)) return false;
+      e.bruits.push(id); e.bruit = { n: e.bruits.length, nom, id };
+    },
+    // Le chrono du débat, en heure commune : t est donnée par l'hôte.
+    pause(e, { t }) {
+      if (e.phase !== "vote" || !e.fin) return false;
+      if (e.pause) { e.fin += t - e.pause; e.pause = 0; } else if (t < e.fin) e.pause = t; else return false;
+    },
+    prolonger(e, { t }) { if (e.phase !== "vote" || !e.options.chrono || e.pause) return false; e.fin = Math.max(e.fin, t) + 60000; },
     suite(e) {
       // Les joueurs gèrent eux-mêmes l'ordre de passage : on passe au vote quand tout le monde a parlé.
       if (e.phase === "indices") { e.phase = "vote"; return; }
@@ -185,27 +211,45 @@ const Moteur = (() => {
       else return false;
     },
   };
+  const BRUITS = ["porte", "tonnerre", "gong"];
+  // Sorti pour de bon : il n'a plus rien à choisir (mot à deviner, vengeance).
+  const horsJeu = (e, id) => e.sortis.some(s => s.id === id) && !(e.sortis.at(-1).id === id && ["revelation", "blanc", "reponse", "vengeance"].includes(e.phase));
+  // On mise au plus tard pendant le tour qui suit sa sortie : après, ce serait trop facile.
+  const peutParier = (e, id) => e.phase !== "fin" && horsJeu(e, id) && e.paris[id] === undefined && e.tour - e.sortis.find(s => s.id === id).tour <= 1;
+  const voir = e => { e.voient = e.sortis.map(s => s.id).filter(id => horsJeu(e, id) && !peutParier(e, id) && e.secrets[id].pouvoir !== "fantome"); };
   // Au second tour de vote, quelqu'un qui n'a personne à désigner (seul face à lui-même) ne bloque pas le vote.
   const votants = e => electeurs(e).filter(id => (e.candidats.length ? e.candidats : e.vivants).some(c => c !== id));
 
+  // Un vote qui s'ouvre lance le chrono, si l'action porte l'heure commune (t).
+  function minuter(e, avant, { t }) {
+    const ouvert = p => p.phase === "vote" ? [p.tour, !!p.bilan?.second].join() : "";
+    if (e.phase !== "vote") { e.fin = 0; e.pause = 0; } else if (ouvert(e) !== ouvert(avant)) { e.fin = e.options.chrono && t ? t + e.options.chrono * 1000 : 0; e.pause = 0; }
+  }
   function jouer(etat, action) {
-    const e = copie(etat);
-    return !Object.hasOwn(ACTIONS, action?.type) || ACTIONS[action.type](e, action) === false ? etat : e;
+    const e = { scrutins: [], paris: {}, voient: [], bruits: [], bruit: null, fin: 0, pause: 0, ...copie(etat) }; // une partie gardée d'avant n'a pas ces champs
+    return !Object.hasOwn(ACTIONS, action?.type) || ACTIONS[action.type](e, action) === false ? etat : (voir(e), minuter(e, etat, action), e);
   }
 
   function publique(e) {
-    const { secrets, motCivil, motUnder, votes, vus, file, restes, ...p } = e;
+    const { secrets, motCivil, motUnder, votes, vus, file, restes, paris, voient, ...p } = e;
     return copie({
-      ...p, vus, ontVote: Object.keys(votes), votants: votants(e), mime: e.phase === "indices" ? e.ordre.find(id => mime(e, id)) ?? "" : "",
-      ...(e.phase === "fin" ? { secrets, motCivil, motUnder } : {}),
+      ...p, vus, ontParie: Object.keys(paris), ontVote: Object.keys(votes), votants: votants(e), mime: e.phase === "indices" ? e.ordre.find(id => mime(e, id)) ?? "" : "",
+      ...(e.phase === "fin" ? { secrets, motCivil, motUnder, paris } : {}),
     });
   }
   // Le camp n'est pas donné : un undercover ne sait pas qu'il l'est.
   function prive(e, id) {
     const s = e.secrets[id];
-    return { mot: s.mot, blanc: s.camp === "blanc", pouvoir: s.pouvoir, amour: s.amour };
+    return { mot: s.mot, blanc: s.camp === "blanc", pouvoir: s.pouvoir, amour: s.amour, pari: e.paris?.[id], misable: !!e.paris && peutParier(e, id),
+      ...(e.voient?.includes(id) ? { tout: e.joueurs.map(j => ({ id: j.id, camp: e.secrets[j.id].camp, mot: e.secrets[j.id].mot })) } : {}) };
+  }
+  // Le joueur qui a le plus souvent voté contre son propre camp : « le vote le plus à côté ».
+  function aCote(e) {
+    const n = {}; for (const { votes } of e.scrutins ?? []) for (const [de, a] of Object.entries(votes)) if (e.secrets[de]?.camp === "civil" && e.secrets[a]?.camp === "civil") (n[de] ??= []).push(a);
+    const max = Math.max(0, ...Object.values(n).map(l => l.length)), l = Object.entries(n).filter(([, x]) => x.length === max);
+    return max && l.length < 4 ? l.map(([id, contre]) => ({ id, contre })) : [];
   }
 
-  return { creer, jouer, public: publique, prive, conseil, maxInfiltres, simplifier, melanger, POUVOIRS, MINIMUM, POINTS };
+  return { creer, jouer, public: publique, prive, conseil, maxInfiltres, simplifier, melanger, aCote, POUVOIRS, MINIMUM, POINTS, BRUITS };
 })();
 if (typeof module !== "undefined") module.exports = Moteur;

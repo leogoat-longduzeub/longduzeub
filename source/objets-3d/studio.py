@@ -102,27 +102,18 @@ def fugitif(c):
     cyl(.42,.16,(0,-.74,1.75),IV(),FX,.05);tor(.42,.05,(0,-.8,1.75),BR(),FX);
     for r in(.55,.95):tor(r,.028,(0,0,.03),BR())
     group((0,R(9),0),(0,0,.12))
-def loup(c):
-    m=mat(c,.42,0,.25)
-    H=dict(et=(.86,.12,1.62),ei=(.2,-.1,.86),eo=(.94,.2,.62),ec=(.55,.32,.95),fc=(0,-.28,.78),br=(.34,-.5,.42),nb=(0,-.62,.34),eo2=(.68,-.2,.34),ck=(1.08,.25,-.02),cl=(.66,.02,-.42),mt=(.2,-.86,-.12),nt=(0,-1.28,-.2),ns=(.17,-1.2,-.3),ms=(.27,-.8,-.46),ch=(0,-.98,-.66),jw=(.4,-.12,-.78),jc=(0,-.3,-.95),bk=(0,.6,0))
-    K=list(H);V=[];ix={}
-    for s in(1,-1):
-        for k in K:
-            x,y,z=H[k]
-            if x==0 and s==-1:ix[k,s]=ix[k,1];continue
-            ix[k,s]=len(V);V.append((x*s,y,z))
-    T='et ei ec,et ec eo,et eo ei,ei eo eo2,ei eo2 br,fc ei br,fc br nb,br eo2 mt,br mt nb,nb mt nt,mt ns nt,mt ms ns,eo2 cl ms,eo2 ms mt,eo ck eo2,eo2 ck cl,cl jw ms,ms jw ch,jw jc ch,ns ms ch,nt ns ch,ck bk cl,cl bk jw,jw bk jc,eo bk ck,ei bk eo,fc bk ei'
-    F=[]
-    for t in T.split(','):
-        a=t.split()
-        for s in(1,-1):f=[ix[k,s] for k in a];F.append(f if s==1 else f[::-1])
-    me=bpy.data.meshes.new('w');me.from_pydata(V,[],F);o=bpy.data.objects.new('w',me);bpy.context.collection.objects.link(o)
-    import bmesh;b=bmesh.new();b.from_mesh(me);bmesh.ops.recalc_face_normals(b,faces=b.faces);b.to_mesh(me);fin(o,m,.012,2,smooth=False)
+def loup(c):   # forme : « Low-Poly Wolf Head » de TlVl8 (CC BY 4.0, voir loup-garou/credits.html), sommets dans loup.json
+    import json,bmesh;from mathutils.bvhtree import BVHTree
+    d=json.load(open(W+'loup.json'));V=[Vector((x*.03,(y+44)*.03,(z-66)*.03)) for x,y,z in d['V']]
+    me=bpy.data.meshes.new('w');me.from_pydata(V,[],d['F']);o=bpy.data.objects.new('w',me);bpy.context.collection.objects.link(o)
+    b=bmesh.new();b.from_mesh(me);bmesh.ops.holes_fill(b,edges=[e for e in b.edges if e.is_boundary]);bmesh.ops.recalc_face_normals(b,faces=b.faces);b.to_mesh(me);T=BVHTree.FromBMesh(b);b.free();fin(o,mat(c,.42,0,.25),.01,2,smooth=False)
     e=mat('#ffc04a',.3,0,0,5)
-    for s in(1,-1):
-        p=[(s*.24,-.665,.2),(s*.58,-.36,.32),(s*.46,-.5,.13)]
-        me=bpy.data.meshes.new('e');me.from_pydata(p,[],[(0,1,2)]);q=bpy.data.objects.new('e',me);bpy.context.collection.objects.link(q);so=q.modifiers.new('s','SOLIDIFY');so.thickness=.06;so.offset=0;me.materials.append(e);O.append(q)
-    sph(.13,(0,-1.25,-.2),BK(),(1.1,.8,.75));group((R(4),0,R(-24)),(0,0,1.38),1.0)
+    for s in(1,-1):   # les yeux : une fente posée sous l'arcade
+        p=[]
+        for x,z in((8.6,73.4),(12.6,76.0),(18.2,78.6),(15.6,75.0),(12.2,73.4)):
+            h=T.ray_cast(Vector((s*x*.03,-4,(z-66)*.03)),Vector((0,1,0)))[0];p.append((h.x,h.y-.012,h.z))
+        me=bpy.data.meshes.new('e');me.from_pydata(p,[],[(0,1,2,3,4)]);q=bpy.data.objects.new('e',me);bpy.context.collection.objects.link(q);so=q.modifiers.new('s','SOLIDIFY');so.thickness=.03;so.offset=0;me.materials.append(e);O.append(q)
+    sph(.12,(0,-1.5,.0),BK(),(1.15,.75,.8));group((R(4),0,R(-26)),(0,.1,1.62),1.0)
     sph(1.05,(.55,2.6,2.55),mat('#f1d9a0',.8,0,0,.55))
 def mission(c):
     p=mat('#efe4d2',.6);p2=mat('#e2d3bb',.6)

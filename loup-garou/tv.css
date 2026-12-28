@@ -44,3 +44,13 @@ body{background:#0d111e}
 .final .perd{opacity:.65}.final .gagne .role{box-shadow:0 0 0 .4rem #c2cdec}
 .final.large .tete{width:13rem}.final.large .role{width:8.400rem;height:10.900rem}
 .logo{width:15rem;height:15rem}.code{display:block;margin:.6rem 0;font-size:7rem;line-height:8rem;font-weight:600;letter-spacing:.12em}.venus{margin-top:1.200rem;font-size:0}.venus .tete{width:8.600rem;margin:0}.venus .rond{width:5rem;height:5rem;line-height:5rem;font-size:2.400rem}
+/* Textes plus grands, évènements, fin du temps */
+#recit{font-size:3.400rem;line-height:4.200rem}#bas{font-size:2.200rem}#minuteur{height:5rem;line-height:5rem;font-size:3.200rem;min-width:9rem}
+#minuteur.presse{animation:pouls .5s infinite alternate}@keyframes pouls{to{transform:scale(1.100)}}
+.nom{font-size:2.200rem}.ligne small{font-size:2rem}.ligne b{font-size:2.200rem}.defunt small{font-size:2.400rem}.vedette small{font-size:3rem}
+.info{font-size:2.800rem}.souffle b{font-size:4rem}
+.surprise b{display:block;font-size:8rem;line-height:9rem;font-weight:700}.surprise p{margin:1rem 0 0;font-size:3.600rem}
+#eclair{position:absolute;left:0;right:0;top:0;bottom:0;background:#ff5a5a;opacity:0;pointer-events:none}#eclair.oui{animation:eclair 1.5s}@keyframes eclair{0%,40%,80%,100%{opacity:0}20%,60%{opacity:.7}}
+/* Le téléphone de l'hôte ne répond plus */
+#panne{display:none;position:absolute;left:0;right:0;top:0;bottom:0;padding:15rem 16rem 0;background:#0b0f1d;background:rgba(9,12,24,.93);text-align:center;animation:entre .5s}
+#panne b{display:block;font-size:4.400rem;line-height:5.200rem;font-weight:600}#panne p{margin:1.600rem 0 0;font-size:2.800rem;line-height:3.800rem}

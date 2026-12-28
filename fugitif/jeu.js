@@ -16,6 +16,7 @@ const ROLES = {
   sardines: { c: "Attends, puis trouve la cachette et glisse-toi dedans sans prévenir les autres.", f: "Trouve une cachette assez grande pour plusieurs. Ceux qui te trouvent s'y cachent avec toi." },
   bombe: { f: "Disperse-toi. La bombe tombera sur l'un de vous." }, assassin: { f: "Disperse-toi. Ta cible secrète s'affichera au départ." },
   meteores: { f: "Reste dans la zone et guette les cercles rouges." }, drapeau: { c: "Rejoins ta base orange, puis vole le drapeau turquoise.", f: "Rejoins ta base turquoise, puis vole le drapeau orange." },
+  balises: { c: "Attends, puis défends les balises et attrape les fugitifs.", f: "Active toutes les balises : reste 20 secondes à côté de chacune." },
 };
 const ACTES = { gel: { c: "Geler", f: "Libérer" }, sardines: { c: "Trouvé" }, bombe: { f: "Passer" }, assassin: { f: "Éliminer" }, drapeau: { c: "Toucher", f: "Toucher" } };
 const mode = () => (partie?.reglages ?? reglages).mode, regle = () => M.MODES[mode()], CAMP = camp => regle().camps[camp];
@@ -25,7 +26,8 @@ const TRAITS = {
   reglage: '<path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/>', joueurs: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-5 4-7 8-7s8 2 8 7"/>',
   poche: '<rect x="7" y="2" width="10" height="20" rx="2.500"/><path d="M11 18.500h2"/>', code: '<path d="M9 4 7 20M17 4l-2 16M4 9h17M3 15h17"/>',
   zone: '<path d="M12 2v6M9 5.500 12 8.500l3-3M12 22v-6M9 18.500 12 15.500l3 3M4 12h16"/>', oeil: '<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>',
-  bombe: '<circle cx="10" cy="14" r="7"/><path d="m15 9 3-3M18 6q2-3 4-1"/>', drapeau: '<path d="M5 22V3M5 4q7-3 14 0v10q-7-3-14 0"/>',
+  bombe: '<circle cx="10" cy="14" r="7"/><path d="m15 9 3-3M18 6q2-3 4-1"/>', signal: '<path d="M4 5h16v11h-9l-5 4v-4H4ZM8 9h8M8 12.500h5"/>', balise: '<circle cx="12" cy="7" r="2"/><path d="M12 9v12M8 21h8M7.500 11.500a6.500 6.500 0 0 1 0-9M16.500 2.500a6.500 6.500 0 0 1 0 9"/>', drapeau: '<path d="M5 22V3M5 4q7-3 14 0v10q-7-3-14 0"/>',
+  lampe: '<path d="M8 3h8v4l-2 3v11h-4V10L8 7ZM8 6.500h8M12 13v2"/>',
   caisse: '<path d="M4 8l8-4 8 4v8l-8 4-8-4ZM4 8l8 4 8-4M12 12v8"/>', alerte: '<path d="M12 3 2 20h20ZM12 10v4M12 17h.01"/>',
 };
 const trait = (n, t = 20) => `<svg viewBox="0 0 24 24" width="${t}" height="${t}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${TRAITS[n]}</svg>`;
@@ -85,18 +87,19 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden && ec
 /* ---------- Accueil ---------- */
 
 function aide() {
-  const l = [["equipe", "Deux camps", "Les fugitifs se cachent pendant que les chasseurs attendent. Ensuite, la chasse commence."],
-    ["radar", "Des positions par moments", "Les chasseurs ne voient un fugitif que toutes les quelques minutes. Entre deux, il peut filer."],
-    ["coeur", "Une zone à ne pas quitter", "Dehors, tu perds de la vie et ta position est révélée. La zone rétrécit."],
-    ["capture", "La capture", "Touche le joueur, puis entre le code à 4 chiffres affiché sur son téléphone."],
+  const o = n => `../undercover/personnages/${n}.png`, l = [["capture", "La capture", "Touche le joueur, puis entre le code à 4 chiffres affiché sur son téléphone."],
     ["pouvoirs", "Des pouvoirs", "Survivre, capturer et ouvrir les caisses rapporte des pièces, à dépenser en pouvoirs."],
     ["trophee", "La victoire", "En Cavale, les fugitifs gagnent s'il en reste au moins un à la fin du temps. Les chasseurs gagnent s'ils les attrapent tous avant."],
     ["poche", "Garde l'app ouverte", "iPhone coupe la position si l'écran se verrouille. Utilise le mode Poche pendant que tu marches."]];
-  const u = el("ul", { className: "etapes" });
-  for (const [i, t, x] of l) { const li = html("li", ic(i, 52)); li.append(el("div", {}, el("b", { textContent: t }), el("span", { textContent: x }))); u.append(li); }
-  const modes = el("ul", { className: "etapes" });
-  for (const m of Object.values(M.MODES)) { const li = html("li", ic(m.icone, 52)); li.append(el("div", {}, el("b", { textContent: m.nom }), el("span", { textContent: m.texte }))); modes.append(li); }
-  ouvrirFeuille("Comment jouer", u, el("h3", { textContent: "Les modes de jeu" }), modes, el("p", { textContent: "Regarde autour de toi avant ton écran : ne traverse pas une route sans regarder, et n'entre jamais chez quelqu'un." }));
+  const liste = l => { const u = el("ul", { className: "etapes" }); for (const [i, t, x] of l) { const li = html("li", ic(i, 52)); li.append(el("div", {}, el("b", { textContent: t }), el("span", { textContent: x }))); u.append(li); } return u; };
+  ouvrirFeuille("Comment jouer", Aides.regles([
+    { image: "../commun/objets/fugitif.png", texte: "Dehors, les fugitifs se cachent pendant que les chasseurs attendent. Ensuite, la chasse commence." },
+    { image: o("undercover"), texte: "Les chasseurs ne voient un fugitif que toutes les quelques minutes. Entre deux, il peut filer." },
+    { image: o("fantome"), texte: "Hors de la zone, tu perds de la vie et ta position est révélée. La zone rétrécit." },
+    { image: o("vengeur"), texte: "Touché ? Tu donnes ton code. S'il reste un fugitif à la fin du temps, les fugitifs gagnent." }]),
+    el("h3", { textContent: "En détail" }), liste(l), el("h3", { textContent: "Les modes de jeu" }), liste(Object.values(M.MODES).map(m => [m.icone, m.nom, m.texte])),
+    el("p", { textContent: "Un souci ? Dans « La partie », touche « J'ai un problème » : tout le monde s'arrête et voit où tu es. En cas d'urgence, appelle le 112." }),
+    el("p", { textContent: "Regarde autour de toi avant ton écran : ne traverse pas une route sans regarder, et n'entre jamais chez quelqu'un." }));
 }
 const CODE = "longduzeub.salon";
 const reglagesDe = m => ({ ...M.REGLAGES, ...conseils(m), ...lire(cleMode(m), {}), mode: m, zone: null });
@@ -144,11 +147,11 @@ function sortir() {
   arreterGps(); veille?.release?.().catch(() => {}); veille = null;
   const ancien = s; s = null; partie = null; situation = null;
   try { ancien?.quitter(); } catch {}
-  poche(false); feuille.close(); accueillir();
+  poche(false); Film.fermer(); Aides.pause(); $("secours").hidden = $("blanc").hidden = true; if (dessin) tracer(false); feuille.close(); accueillir();
 }
 function surEtat(e) {
   if (e?.debut && e.reglages) { if (partie?.debut !== e.debut) commencer(e); }
-  else if (ecran !== "prepa") { partie = null; clearInterval(boucle); boucle = null; preparer(); }
+  else if (ecran !== "prepa") { Film.fermer(); Aides.pause(); partie = null; clearInterval(boucle); boucle = null; preparer(); }
   else dessinerPrepa();
 }
 function lire(cle, defaut) { try { return JSON.parse(localStorage.getItem(cle)) ?? defaut; } catch { return defaut; } }
@@ -158,7 +161,7 @@ function garder(cle, v) { try { localStorage.setItem(cle, JSON.stringify(v)); } 
 const MES_REGLAGES = "longduzeub.fugitif.reglages", MES_ESSAIS = "longduzeub.fugitif.essai";
 // Chaque mode garde ses propres réglages. Contre des robots, tout est plus court.
 const cleMode = m => (s?.entrainement ? MES_ESSAIS : MES_REGLAGES) + "." + m;
-const conseils = m => { const c = { ...M.MODES[m].conseil, ...(s?.entrainement ? { duree: 6, cache: .5, ping: m === "cavale" ? 1 : .5, meche: 1, impacts: .5, drapeaux: 1 } : {}) }; return { ...c, ...(c.duree ? M.caler(c.duree) : {}) }; };
+const conseils = m => { const c = { ...M.MODES[m].conseil, ...(s?.entrainement ? { duree: 6, cache: .5, ping: m === "cavale" ? 1 : .5, meche: 1, impacts: .5, drapeaux: 1, balises: 3 } : {}) }; return { ...c, ...(c.duree ? M.caler(c.duree) : {}) }; };
 let reglages, camps = {}, mini, cercle, centree = false, envoiPrepa;
 const RAYONS = v => Math.round(80 * Math.pow(3000 / 80, v / 100) / 10) * 10;
 // Tous les temps sont en minutes.
@@ -166,10 +169,11 @@ const temps = v => v < 1 || v % 1 ? (v < 1 ? `${Math.round(v * 60)} s` : `${Math
 const MINUTES = [.5, 1, 1.5, 2, 3, 4, 5, 6, 7, 8, 10, 12, 15, 20, 25, 30, 40, 50, 60];
 const OPTIONS = {
   partie: ["La partie", [["duree", "Durée de la partie", [3, 5, 6, 10, 15, 20, 25, 30, 40, 45, 60, 75, 90, 120], temps], ["cache", r => M.MODES[r.mode].solo || M.MODES[r.mode].moitie ? "Temps pour se placer" : "Temps pour se cacher", MINUTES.slice(0, 14), temps],
-    ["meche", "La bombe explose après", MINUTES.slice(0, 14), temps, r => r.mode === "bombe"], ["impacts", "Des météorites toutes les", [.5, .75, 1, 1.5, 2, 3, 5], temps, r => r.mode === "meteores"], ["drapeaux", "Drapeaux pour gagner", [1, 2, 3, 4, 5, 7, 10], v => v, r => r.mode === "drapeau"],
+    ["meche", "La bombe explose après", MINUTES.slice(0, 14), temps, r => r.mode === "bombe"], ["impacts", "Des météorites toutes les", [.5, .75, 1, 1.5, 2, 3, 5], temps, r => r.mode === "meteores"], ["drapeaux", "Drapeaux pour gagner", [1, 2, 3, 4, 5, 7, 10], v => v, r => r.mode === "drapeau"], ["balises", "Nombre de balises", [2, 3, 4, 5, 6, 8], v => v, r => r.mode === "balises"],
     ["ping", "Positions révélées toutes les", MINUTES.slice(0, 14), temps, r => r.mode !== "meteores"], ["dehors", "Survie hors de la zone", [.25, .5, .75, 1, 1.5, 2, 3, 5], temps],
     ["chasseurs", "Nombre de chasseurs", [1, 2, 3, 4, 5, 6, 7, 8], v => v, r => r.equipes === "hasard" && ["cavale", "contagion", "gel"].includes(r.mode) && !s?.entrainement]]],
-  carte: ["Sur la carte", [["voir", r => r.mode === "sardines" ? "Les joueurs cachés voient les chercheurs" : "Les fugitifs voient les chasseurs", null, r => r.voir ? "En points, mis à jour en même temps que les révélations." : "Non, ils ne voient pas les autres venir.", r => !M.MODES[r.mode].solo && !M.MODES[r.mode].moitie],
+  carte: ["Sur la carte", [["nuit", "Partie de nuit", null, r => r.nuit ? "Zone de 400 m au plus, carte sombre et bouton lampe." : "Zone plus petite, carte sombre et bouton lampe."],
+    ["voir", r => r.mode === "sardines" ? "Les joueurs cachés voient les chercheurs" : "Les fugitifs voient les chasseurs", null, r => r.voir ? "En points, mis à jour en même temps que les révélations." : "Non, ils ne voient pas les autres venir.", r => !M.MODES[r.mode].solo && !M.MODES[r.mode].moitie],
     ["noms", "Afficher les noms", null, r => r.noms ? "Chaque point porte le nom du joueur." : "Tous les points sont anonymes.", r => !["assassin", "meteores"].includes(r.mode)]]],
   zone: ["La zone rétrécit", [["etapes", "Nombre de fois", [1, 2, 3, 4, 5, 6, 8], v => v], ["attente", "Première fois après", MINUTES, temps],
     ["vitesse", "Durée du rétrécissement", MINUTES.slice(0, 14), temps], ["pause", "Pause entre deux", MINUTES, temps, r => r.etapes > 1], ["finale", "Taille finale", [5, 10, 15, 20, 30, 40, 50, 60, 75], v => `${v} %`]], "retrecit"],
@@ -178,7 +182,7 @@ const OPTIONS = {
     ["nombre", "Caisses par largage", [1, 2, 3, 4, 5], v => v], ["vie", "Une caisse reste", MINUTES, temps]], "largages"],
 };
 const resume = g => { const m = M.MODES[g.mode], camps = !m.solo && !m.moitie; return [m.nom, `Partie ${temps(g.duree)}`, `${camps ? "Cachette" : "Départ"} ${temps(g.cache)}`, ...(g.mode === "bombe" ? [`Explosion ${temps(g.meche)}`] : []), ...(g.mode === "meteores" ? [`Météorites ${temps(g.impacts)}`] : [`Révélations ${temps(g.ping)}`]),
-  ...(m.moitie ? [`Drapeaux ${g.drapeaux}`] : [g.retrecit ? `Zone ×${g.etapes}` : "Zone fixe"]), ...(camps ? [g.voir ? `${m.camps.c}s visibles` : `${m.camps.c}s invisibles`] : []), ...(["assassin", "meteores"].includes(g.mode) ? [] : [g.noms ? "Noms affichés" : "Points anonymes"]),
+  ...(g.nuit ? ["De nuit"] : []), ...(m.moitie ? [`Drapeaux ${g.drapeaux}`] : m.fixe ? [`Balises ${g.balises}`] : [g.retrecit ? `Zone ×${g.etapes}` : "Zone fixe"]), ...(camps ? [g.voir ? `${m.camps.c}s visibles` : `${m.camps.c}s invisibles`] : []), ...(["assassin", "meteores"].includes(g.mode) ? [] : [g.noms ? "Noms affichés" : "Points anonymes"]),
   g.pouvoirs ? "Pouvoirs" : "Sans pouvoirs", ...(g.pouvoirs && g.largages ? [`Largages ${temps(g.intervalle)}`] : [])].map(t => el("span", { textContent: t })); };
 function ouvrirOptions() {
   ouvrirFeuille("Options de la partie", el("div", { id: "options" }), el("button", { type: "button", className: "gros fort", textContent: "C'est bon", onclick: () => feuille.close() }));
@@ -188,7 +192,7 @@ function dessinerOptions() {
   if (!$("options")) return;
   const g = reglages, blocs = [], bascule = (cle, texte, detail) => el("label", {}, el("span", {}, texte, detail ? el("small", { textContent: detail }) : ""), el("input", { type: "checkbox", checked: g[cle], onchange: e => changer({ [cle]: e.target.checked }) }));
   for (const [id, [titre, lignes, interrupteur]] of Object.entries(OPTIONS)) {
-    if (id === "largages" && !g.pouvoirs || id === "zone" && M.MODES[g.mode].moitie || id === "carte" && !lignes.some(l => l[4](g))) continue;
+    if (id === "largages" && !g.pouvoirs || id === "zone" && (M.MODES[g.mode].moitie || M.MODES[g.mode].fixe) || id === "carte" && !lignes.some(l => !l[4] || l[4](g))) continue;
     const d = el("section", {}, interrupteur ? bascule(interrupteur, titre) : el("h3", { textContent: titre }));
     if (!interrupteur || g[interrupteur]) for (const [cle, titreLigne, valeurs, dit, montrerSi] of lignes) {
       if (montrerSi && !montrerSi(g)) continue;
@@ -205,6 +209,52 @@ function dessinerOptions() {
   }
   $("options").replaceChildren(...blocs);
 }
+// Des réglages tout faits, calculés à partir des temps conseillés pour chaque mode.
+function formules(m) {
+  const base = { duree: 30, cache: 5, ping: 3, ...conseils(m) }, pres = (l, v) => l.reduce((a, b) => Math.abs(b - v) < Math.abs(a - v) ? b : a), DUREES = OPTIONS.partie[1][0][2], COURTS = MINUTES.slice(0, 14);
+  return [["Rapide", .5, .6, .7], ["Normale", 1, 1, 1], ["Longue", 2, 1.5, 1.5]].map(([nom, d, c, p]) => {
+    const duree = pres(DUREES, base.duree * d), v = { duree, cache: pres(COURTS, base.cache * c), ping: pres(COURTS, base.ping * p), ...M.caler(duree) };
+    return { nom, detail: temps(duree), valeurs: v };
+  });
+}
+/* Le terrain : la zone, et des zones interdites dessinées au doigt. On peut le garder pour une autre fois. */
+const TERRAINS = "longduzeub.fugitif.terrains", MAX_INTERDITS = 8;
+let interdits = [], dessin = null, polys = [];
+const ROUGE = { color: "#ff5a5a", weight: 2.5, fillColor: "#ff3b3b", fillOpacity: .32 };
+function dessinerTerrain() {
+  polys.forEach(p => p.remove()); polys = mini ? interdits.map(l => L.polygon(l, { ...ROUGE, interactive: false }).addTo(mini)) : [];
+  $("dessiner").textContent = dessin ? "Entoure l'endroit avec ton doigt" : "Dessiner une zone interdite"; $("dessiner").setAttribute("aria-pressed", !!dessin); $("dessiner").disabled = !dessin && interdits.length >= MAX_INTERDITS;
+  $("effacer").hidden = !interdits.length; $("effacer").textContent = "Effacer la dernière"; $("choixcarte").classList.toggle("trace", !!dessin);
+  const l = lire(TERRAINS, []);
+  $("terrains").replaceChildren(...l.map((t, i) => el("button", { type: "button", textContent: t.nom, onclick: () => ouvrirFeuille(t.nom, el("p", { textContent: `Zone de ${metres(t.r)}${t.interdits.length ? `, ${t.interdits.length} zone${t.interdits.length > 1 ? "s" : ""} interdite${t.interdits.length > 1 ? "s" : ""}` : ""}.` }),
+    el("button", { type: "button", className: "gros fort", textContent: "Jouer ici", onclick: () => { feuille.close(); chargerTerrain(t); } }), el("button", { type: "button", className: "gros", textContent: "Supprimer ce terrain", onclick: () => { garder(TERRAINS, l.filter((_, k) => k !== i)); feuille.close(); dessinerTerrain(); } })) })),
+    ...(l.length < 12 ? [el("button", { type: "button", textContent: "Garder ce terrain", onclick: garderTerrain })] : []));
+}
+function chargerTerrain(t) { interdits = t.interdits ?? []; centree = true; $("rayon").value = curseurDe(t.r); mini.setView(t, mini.getZoom()); cadrer(); dessinerTerrain(); }
+function garderTerrain() {
+  const i = el("input", { className: "champ", maxLength: 24, autocomplete: "off", placeholder: "Le parc", ariaLabel: "Nom du terrain" }), c = mini.getCenter();
+  const f = el("form", { onsubmit: e => { e.preventDefault(); const n = i.value.trim(); if (!n) return i.focus(); garder(TERRAINS, [...lire(TERRAINS, []), { nom: n, lat: +c.lat.toFixed(6), lng: +c.lng.toFixed(6), r: rayon(), interdits }]); feuille.close(); dessinerTerrain(); } }, i, el("button", { className: "gros fort", textContent: "Garder" }));
+  ouvrirFeuille("Nom du terrain", el("p", { textContent: "La zone et les zones interdites restent sur ce téléphone." }), f); i.focus();
+}
+function tracer(oui) {
+  dessin = oui ? [] : null; if (mini) mini.dragging[oui ? "disable" : "enable"](); dessinerTerrain();
+}
+function doigt(e) {
+  if (!dessin) return; e.preventDefault(); e.stopPropagation(); const zone = $("minicarte");
+  if (e.type === "pointerdown") { dessin = []; dessin.trait = L.polyline([], { ...ROUGE, interactive: false }).addTo(mini); try { zone.setPointerCapture(e.pointerId); } catch {} }
+  if (!dessin.trait) return;
+  const b = zone.getBoundingClientRect(), p = mini.containerPointToLatLng([e.clientX - b.left, e.clientY - b.top]); dessin.push([+p.lat.toFixed(5), +p.lng.toFixed(5)]); dessin.trait.setLatLngs(dessin);
+  if (e.type !== "pointerup" && e.type !== "pointercancel") return;
+  dessin.trait.remove(); const demi = Math.floor(dessin.length / 2), ecart = Math.max(3, rayon() / 90);
+  // Le trait est coupé en deux pour simplifier une boucle fermée.
+  let l = dessin.length > 5 ? [...M.simplifier(dessin.slice(0, demi + 1), ecart), ...M.simplifier(dessin.slice(demi), ecart).slice(1)] : []; if (l.length > 30) l = l.filter((_, i) => i % Math.ceil(l.length / 30) === 0);
+  const large = l.length > 2 && Math.max(...l.map(a => M.distance({ lat: a[0], lng: a[1] }, { lat: l[0][0], lng: l[0][1] })));
+  if (large > 8) interdits = [...interdits, l]; tracer(false);
+}
+$("dessiner").onclick = () => tracer(!dessin);
+$("effacer").onclick = () => { interdits = interdits.slice(0, -1); dessinerTerrain(); };
+for (const n of ["pointerdown", "pointermove", "pointerup", "pointercancel"]) $("minicarte").addEventListener(n, doigt, { capture: true });
+
 const maFichePrepa = () => s.maFiche({ j: [], camp: "", gps: !!gps.pos });
 function preparer() {
   montrer("prepa"); Sons.silence(false); Sons.musique("fugitif");
@@ -216,7 +266,7 @@ function preparer() {
 function etatGps() {
   const ok = !!gps.pos;
   $("gps").hidden = ok;
-  $("gpsnote").textContent = gps.erreur || (ok ? `Position trouvée, précise à ${metres(gps.pos.p)}. Elle est effacée à la fin de la partie.` : gps.suivi !== null ? "Recherche de ta position…" : "Le jeu a besoin de ta position pendant la partie. Elle est effacée à la fin.");
+  $("gpsnote").textContent = gps.erreur || (ok ? `Position trouvée, précise à ${metres(gps.pos.p)}. Elle ne sert que pendant la partie.` : gps.suivi !== null ? "Recherche de ta position…" : "Le jeu a besoin de ta position pendant la partie.");
   if (ok && s && ecran === "prepa") {
     if (!joueur(s.moi)?.data?.gps) s.maFiche({ gps: true });
     if (mini && !centree) { centree = true; mini.setView(gps.pos, mini.getZoom()); cadrer(); }
@@ -233,16 +283,18 @@ function creerMini() {
   centree = !!gps.pos;
   cercle = L.circle(mini.getCenter(), { radius: 300, color: "#ff8145", weight: 2, fillColor: "#ff8145", fillOpacity: .13, interactive: false }).addTo(mini);
   mini.on("move", () => cercle.setLatLng(mini.getCenter()));
-  cadrer();
+  cadrer(); dessinerTerrain();
 }
-const rayon = () => RAYONS(+$("rayon").value);
-function cadrer() { cercle.setRadius(rayon()).setLatLng(mini.getCenter()); mini.fitBounds(mini.getCenter().toBounds(rayon() * 2.15), { animate: false }); cercle.setLatLng(mini.getCenter()); $("rayontxt").textContent = metres(rayon()); }
+const NUIT = 400, rayon = () => Math.min(RAYONS(+$("rayon").value), reglages.nuit ? NUIT : Infinity);
+const curseurDe = r => Math.max(0, Math.min(100, 100 * Math.log(r / 80) / Math.log(3000 / 80)));
+function cadrer() { cercle.setRadius(rayon()).setLatLng(mini.getCenter()); mini.fitBounds(mini.getCenter().toBounds(rayon() * 2.15), { animate: false }); cercle.setLatLng(mini.getCenter()); $("rayontxt").textContent = metres(rayon()) + (reglages.nuit && rayon() === NUIT ? ", le plus grand de nuit" : ""); }
 $("rayon").oninput = () => mini && cadrer();
 $("recentrer").onclick = () => { if (gps.pos) { mini.setView(gps.pos); cadrer(); } else { centree = false; suivreGps(etatGps); } };
 
 function dessinerPrepa() {
   const hote = s.estHote, etat = s.etat ?? {}, choix = hote ? reglages.equipes : etat.equipesMode;
   $("hote").hidden = $("lancer").hidden = !hote;
+  $("montrajet").hidden = !!s.entrainement; $("montrajet").querySelector("input").checked = lire(TRAJET, true);
   $("autrejeu").hidden = !!s.entrainement; $("autrejeu").textContent = hote ? "Changer de jeu" : "Proposer un jeu";
   const M1 = M.MODES[hote ? reglages.mode : etat.reglages?.mode ?? "cavale"];
   $("segequipes").hidden = !hote || !!M1.solo;
@@ -254,6 +306,7 @@ function dessinerPrepa() {
       b.type = "button"; b.setAttribute("role", "radio"); b.setAttribute("aria-checked", reglages.mode === id); b.onclick = () => { if (id !== reglages.mode) changer({ ...reglagesDe(id), equipes: reglages.equipes }); }; return b;
     }));
     $("modetexte").textContent = M.MODES[reglages.mode].texte;
+    $("formules").replaceChildren(Aides.formules(formules(reglages.mode), reglages, v => changer(v)));
     dessinerOptions();
     // Contre des robots, on choisit son camp ; entre amis, la façon de faire les équipes.
     const choixSeg = s.entrainement ? [["f", M1.camps.f], ["c", M1.camps.c]] : [["hasard", "Équipes au hasard"], ["choix", "Au choix"]];
@@ -271,9 +324,11 @@ function dessinerPrepa() {
   }));
 }
 const campDe = (id, etat) => (s.estHote ? camps[id] : etat.camps?.[id]) || joueur(id)?.data?.camp || "";
+const TRAJET = "longduzeub.fugitif.trajet";
+$("montrajet").querySelector("input").onchange = e => garder(TRAJET, e.target.checked);
 function changer(champs) {
-  Object.assign(reglages, champs); $("blocage").textContent = "";
-  const { zone, ...g } = reglages; garder(s?.entrainement ? MES_ESSAIS : MES_REGLAGES, g); garder(cleMode(g.mode), g);
+  Object.assign(reglages, champs); if ("nuit" in champs && mini) cadrer(); $("blocage").textContent = "";
+  const { zone, interdits: _, ...g } = reglages; garder(s?.entrainement ? MES_ESSAIS : MES_REGLAGES, g); garder(cleMode(g.mode), g);
   dessinerOptions(); if (!s) return;
   dessinerPrepa(); clearTimeout(envoiPrepa);
   if (!s.entrainement) envoiPrepa = setTimeout(() => { if (s?.estHote && ecran === "prepa") s.ecrire({ equipesMode: reglages.equipes, camps, reglages: g }); }, 900);
@@ -298,11 +353,11 @@ $("lancer").onclick = async () => {
   }
   $("lancer").dataset.sur = "";
   clearTimeout(envoiPrepa);
-  const c = mini.getCenter();
+  if (dessin) tracer(false); const c = mini.getCenter();
   $("lancer").disabled = true;
   try { await s.lancer?.(); } catch (e) { $("lancer").disabled = false; return non(Salon.phrase(e)); }
   s.ecrire({ debut: s.maintenant() + 7000, graine: crypto.getRandomValues(new Uint32Array(1))[0], hote: s.moi, equipes,
-    reglages: { ...reglages, ...(m.moitie ? { retrecit: false } : {}), zone: { lat: +c.lat.toFixed(6), lng: +c.lng.toFixed(6), r: rayon() } } });
+    reglages: { ...reglages, ...(m.moitie || m.fixe ? { retrecit: false } : {}), interdits, zone: { lat: +c.lat.toFixed(6), lng: +c.lng.toFixed(6), r: rayon() } } });
 };
 
 /* ---------- La partie ---------- */
@@ -312,15 +367,30 @@ const CLE = "longduzeub.fugitif.partie";
 // Tous les événements reçus sont gardés ici : la fiche d'un joueur disparaît quand il quitte le salon.
 function journal() {
   for (const j of s.joueurs) { if (partie?.equipes[j.id]) moi.noms[j.id] = j.pseudo; for (const v of j.data?.j ?? []) if (v.t >= partie.debut - 5000) moi.connus[v.id] ??= { ...v, de: j.id }; }
-  return Object.values(moi.connus);
+  arretsJeu = M.pauses(Object.values(moi.connus)); heureJeu = M.horloge(arretsJeu);
+  return Object.values(moi.connus).map(v => ({ ...v, t: heureJeu(v.t) }));
 }
-const maintenant = () => s.maintenant();
+// L'heure du jeu : elle s'arrête pendant les pauses. Tout le jeu la suit, sauf le journal, écrit à l'heure réelle.
+let arretsJeu = [], heureJeu = t => t;
+const maintenant = () => heureJeu(s.maintenant()), enPause = () => arretsJeu.at(-1)?.b === Infinity ? arretsJeu.at(-1) : null;
 const mien = () => situation?.joueurs[s.moi];
 const enregistrer = () => garder(CLE, { ...moi, vus: [...moi.vus].slice(-150) });
 function emettre(type, donnees = {}) {
-  const v = { id: s.moi.slice(0, 6) + Math.random().toString(36).slice(2, 8), type, t: maintenant(), donnees };
+  const v = { id: s.moi.slice(0, 6) + Math.random().toString(36).slice(2, 8), type, t: s.maintenant(), donnees };
   moi.connus[v.id] = { ...v, de: s.moi }; publierFiche();
   return v;
+}
+// Les vieux signaux s'effacent de ma fiche, pour qu'elle reste légère.
+function signaler(m) {
+  const p = gps.pos; if (!p || !mien()?.actif) return message("coeur", "Ta position n'est pas trouvée", true);
+  if (s.maintenant() - (moi.signal ?? 0) < 8000) return message("poche", "Attends quelques secondes");
+  moi.signal = s.maintenant(); for (const [id, v] of Object.entries(moi.connus)) if (v.de === s.moi && v.type === "signal" && maintenant() - heureJeu(v.t) > M.SIGNAL + 30000) delete moi.connus[id];
+  emettre("signal", { m, lat: +p.lat.toFixed(5), lng: +p.lng.toFixed(5) }); tour();
+}
+const allies = () => Object.values(situation?.joueurs ?? {}).filter(k => k.id !== s.moi && k.actif && k.camp === mien()?.camp);
+function choisirSignal() {
+  const l = M.SIGNAUX[mien().camp].map((t, i) => [t, i]).filter(([, i]) => mien().camp !== "f" || i !== 3 || ["gel", "balises", "drapeau"].includes(mode()));
+  ouvrirFeuille("Prévenir ton équipe", el("p", { textContent: `Seul${allies().length > 1 ? "s" : ""} ${allies().map(k => nom(k.id)).join(", ")} ${allies().length > 1 ? "voient" : "voit"} ce message, posé là où tu es.` }), el("div", { className: "liste-choix" }, ...l.map(([t, i]) => el("button", { type: "button", onclick: () => { feuille.close(); signaler(i); } }, el("b", { textContent: t })))));
 }
 function publierFiche() {
   Promise.resolve(s.maFiche({ j: Object.values(moi.connus).filter(v => v.de === s.moi).map(({ de, ...v }) => v) })).catch(() => {});
@@ -329,8 +399,10 @@ function commencer(e) {
   e.reglages = { ...M.REGLAGES, ...e.reglages };
   partie = e; clearTimeout(envoiPrepa); feuille.close();
   const garde = lire(CLE, null), id = s.code + e.debut;
+  arretsJeu = []; heureJeu = t => t;
   moi = garde?.id === id ? { ...garde, vus: new Set(garde.vus) } : { id, pts: s.entrainement ? 80 : 0, pv: 100, m: 0, sac: {}, vus: new Set(), envoi: 0, demandes: {}, connus: {}, noms: {}, fini: false };
-  moi.dehors = 0; moi.dernier = null; moi.dernierEnvoi = 0; moi.dit = {}; moi.arrivee = maintenant();
+  moi.trace ??= []; pauseVue = ""; journal(); // l'horloge d'abord : la partie est peut-être en pause
+  moi.dehors = 0; moi.interdit = false; moi.dernier = null; moi.dernierEnvoi = 0; moi.dit = {}; moi.arrivee = maintenant();
   chutes = M.meteores(e); camps2 = e.reglages.mode === "drapeau" ? M.bases(e) : null;
   situation = M.situation(e, journal(), maintenant()); s.suivrePositions?.();
   // Après une coupure, renvoyer ce qui n'était pas parti.
@@ -357,6 +429,7 @@ function ouvrirJeu() {
     calques.zone = L.circle([0, 0], { radius: 1, color: "#ff8145", weight: 2.5, fillColor: "#ff8145", fillOpacity: .13, interactive: false }).addTo(carte);
     calques.suite = L.circle([0, 0], { radius: 1, color: "#ffc42e", weight: 2.5, fillColor: "#ffc42e", fillOpacity: .07, interactive: false });
     calques.vise = L.circle([0, 0], { radius: 1, color: "#d63cec", weight: 3, fillColor: "#d63cec", fillOpacity: .2, interactive: false });
+    calques.interdits = L.layerGroup().addTo(carte);
     calques.retour = L.polyline([], { color: "#fff", weight: 4, dashArray: "2 10", interactive: false }).addTo(carte);
     carte.on("dragstart", () => { suivi = false; });
     carte.on("click", e => {
@@ -367,6 +440,9 @@ function ouvrirJeu() {
   }
   for (const m of Object.values(marques)) m.remove();
   marques = {}; suivi = true;
+  calques.interdits.clearLayers(); for (const l of partie.reglages.interdits ?? []) L.polygon(l, { ...ROUGE, interactive: false }).addTo(calques.interdits);
+  $("jeu").classList.toggle("nuit", !!partie.reglages.nuit); $("lampe").hidden = !partie.reglages.nuit;
+  if (!moi.dit.astuce) { moi.dit.astuce = 1; Aides.astuce("fugitif.poche", "Avant de marcher, touche le petit téléphone en bas à gauche : l'écran devient noir, mais le jeu continue."); }
   carte.invalidateSize(); carte.fitBounds(L.latLng(partie.reglages.zone).toBounds(partie.reglages.zone.r * 2.1), { animate: false });
   tour();
 }
@@ -378,8 +454,17 @@ function ambiance() {
   Sons.musique(null); Sons.silence(discret);
 }
 const BRUITS = { capture: "cloche", gel: "cloche", caisse: "bonus", meteore: "explosion", bombe: "alerte", piece: "piece", drapeau: "nouvelle", assassin: "nouvelle" };
-function message(icone, texte, alerte) {
-  ambiance(); Sons.jouer(BRUITS[icone] ?? (alerte ? "alerte" : "nouvelle"), { volume: .6 });
+// En mode Poche, l'écran est noir : on choisit d'entendre ou non les alertes. Au départ, le téléphone d'un joueur qui se cache reste muet.
+const SONS_POCHE = "longduzeub.fugitif.poche", VOLUMES = { coupes: 0, discrets: .22, forts: 1 };
+const discret = () => { const camp = partie?.equipes?.[s?.moi]; return camp === "f" || regle().solo || regle().moitie; };
+const sonsPoche = () => lire(SONS_POCHE, {})[discret() ? "cache" : "chasse"] ?? (discret() ? "coupes" : "forts");
+function alerter(bruit, texte) {
+  if ($("noir").hidden) return false; const v = VOLUMES[sonsPoche()], n = $("noiralerte");
+  n.textContent = texte; n.classList.remove("vu"); n.offsetWidth; n.classList.add("vu"); $("noir").classList.remove("eclair"); $("noir").offsetWidth; $("noir").classList.add("eclair");
+  if (v) Sons.jouer(bruit, { volume: v, force: true }); return true;
+}
+function message(icone, texte, alerte, bruit) {
+  ambiance(); bruit ??= BRUITS[icone] ?? (alerte ? "alerte" : "nouvelle"); if (!alerter(bruit, texte)) Sons.jouer(bruit, { volume: .6 });
   const d = html("div", ic(icone, 30), alerte ? "alerte" : ""); d.append(texte);
   $("messages").append(d); while ($("messages").children.length > 3) $("messages").firstChild.remove();
   setTimeout(() => d.remove(), 5500);
@@ -398,7 +483,7 @@ function publier(q, p = gps.pos) {
 function tour() {
   if (!s || !partie) return;
   const e = partie, t = maintenant();
-  if (s.entrainement && but && gps.pos && ecran === "jeu") {
+  if (s.entrainement && but && gps.pos && ecran === "jeu" && !enPause()) {
     const d = M.distance(gps.pos, but), f = Math.min(1, 3.2 / Math.max(d, .01));
     gps.pos = { lat: gps.pos.lat + (but.lat - gps.pos.lat) * f, lng: gps.pos.lng + (but.lng - gps.pos.lng) * f, p: 5, t: Date.now() };
     if (f === 1) but = null;
@@ -408,11 +493,40 @@ function tour() {
   if (ecran !== "jeu") return;
   const avant = situation; situation = M.situation(e, journal(), t);
   const j = mien(), z = M.zone(e, t);
-  if (j) { nouvelles(t); if (j.actif && !situation.fini) vivre(j, z, t); }
+  if (j) { nouvelles(t); if (j.actif && !situation.fini && !enPause()) vivre(j, z, t); }
   else nouvelles(t);
-  if (avant && avant.phase === "cache" && situation.phase === "chasse") { message(regle().icone, mode() === "assassin" && j ? `Ta cible : ${nom(situation.cible(s.moi))}` : regle().solo || regle().moitie ? "C'est parti !" : "La chasse est ouverte !"); }
+  if (avant && avant.phase === "cache" && situation.phase === "chasse") { moment(regle().icone, regle().solo || regle().moitie ? "C'est parti !" : "La chasse commence !"); message(regle().icone, mode() === "assassin" && j ? `Ta cible : ${nom(situation.cible(s.moi))}` : regle().solo || regle().moitie ? "C'est parti !" : "La chasse est ouverte !"); }
+  suivrePause();
   if (situation.fini) return terminer();
   annonces(z, t); dessiner(z, t); enregistrer();
+}
+
+/* ---------- Pause et problème ---------- */
+let pauseVue = "";
+function suivrePause() {
+  const p = enPause(), ici = p && s.positions[p.de]?.q === "aide" ? s.positions[p.de] : p?.lat != null ? p : null, peut = p && (p.de === s.moi || s.estHote);
+  Aides.pause({ oui: !!p && !p.probleme, hote: peut, reprendre, detail: peut ? undefined : `${nom(p?.de)} a mis la partie en pause.` });
+  $("secours").hidden = !p?.probleme; $("barre").hidden = !!p?.probleme || !!vise;
+  if (!p) { if (pauseVue) { message(regle().icone, "La partie reprend"); marques.aide?.remove(); delete marques.aide; pauseVue = ""; suivi = true; } return; }
+  if (p.id !== pauseVue) {
+    pauseVue = p.id; feuille.close(); if (vise) finVisee();
+    if (p.probleme) { poche(false); document.querySelector(".aide-bulle")?.remove(); // on entend l'appel même sur un téléphone muet : la partie est arrêtée, il ne trahit plus personne
+      Sons.jouer("alerte", { force: true }); if (ici) { suivi = false; carte.setView(ici, 17); } moi.aide = 0; }
+  }
+  if (!p.probleme) return;
+  // Celui qui a besoin d'aide envoie sa position pendant toute la pause.
+  if (p.de === s.moi && gps.pos && Date.now() - (moi.aide ?? 0) > 15000) { moi.aide = Date.now(); publier("aide"); }
+  const d = $("secours"), loin = ici && gps.pos && p.de !== s.moi ? M.distance(gps.pos, ici) : null, cle = [p.id, loin && Math.round(loin / 5), !!ici, peut].join();
+  if (d.dataset.cle === cle) return; d.dataset.cle = cle;
+  d.replaceChildren(el("b", { textContent: p.de === s.moi ? "Tout le monde est prévenu" : `${nom(p.de)} a un problème` }),
+    el("p", { textContent: p.de === s.moi ? "La partie est en pause et les autres voient où tu es. En cas d'urgence, appelle le 112." : `La partie est en pause. ${ici ? `Sa position est sur la carte${loin != null ? `, à ${metres(loin)} de toi` : ""}.` : "Sa position n'est pas encore connue."} En cas d'urgence, appelle le 112.` }),
+    ...(peut ? [el("button", { type: "button", className: "gros fort", textContent: "Tout va bien, on reprend", onclick: reprendre })] : []),
+    ...(ici && p.de !== s.moi ? [el("button", { type: "button", className: "gros", textContent: "Voir où c'est", onclick: () => { suivi = false; carte.setView(ici, 17); } })] : []));
+}
+function reprendre() { const p = enPause(); if (p) { emettre("reprise", { id: p.id }); tour(); } }
+function arreterJeu(probleme) {
+  if (enPause()) return; const p = probleme && gps.pos;
+  emettre("pause", { ...(probleme ? { probleme: true } : {}), ...(p ? { lat: +p.lat.toFixed(5), lng: +p.lng.toFixed(5) } : {}) }); tour();
 }
 
 // Mes effets de jeu : blessures, positions à envoyer, points.
@@ -429,13 +543,15 @@ function vivre(j, z, t) {
       if (dt > 0 && d / dt < 9) moi.m += d;
       moi.dernier = { ...p };
     }
+    const a = moi.trace.at(-1), sec = (t - e.debut) / 1000;
+    if (!a || M.distance({ lat: a[1], lng: a[2] }, p) > 8 && sec - a[0] > 2) { moi.trace.push([Math.round(sec), +p.lat.toFixed(5), +p.lng.toFixed(5)]); if (moi.trace.length > 900) moi.trace = moi.trace.filter((_, i) => i % 2 === 0); }
     // Zone : la précision du GPS profite toujours au joueur
-    const hors = M.distance(p, z) - Math.min(p.p, 25) > z.r;
+    const interdit = M.fond(e.reglages, p) > Math.min(p.p, 25), hors = interdit || M.distance(p, z) - Math.min(p.p, 25) > z.r; moi.interdit = interdit;
     if (hors) {
-      if (!moi.dehors) { moi.dehors = t; message("coeur", "Tu es hors de la zone !", true); }
+      if (!moi.dehors) { moi.dehors = t; message("coeur", interdit ? "Zone interdite, sors de là !" : "Tu es hors de la zone !", true); }
       if (!abri) { moi.pv = Math.max(0, moi.pv - 100 / (e.reglages.dehors * 60)); moi.cause = "zone"; }
       if (j.camp === "f" && chasse && mode() !== "meteores" && t - moi.dernierEnvoi > 12000) publier("dehors");
-    } else { if (moi.dehors) message("bouclier", "De retour dans la zone"); moi.dehors = 0; }
+    } else { if (moi.dehors) message("bouclier", "Tu es de nouveau à l'abri"); moi.dehors = 0; }
     for (const m of chutes) if (t >= m.t && t - m.t < 6000 && !moi.vus.has("m" + m.id)) {
       moi.vus.add("m" + m.id);
       if (M.distance(m, p) + Math.min(p.p, 8) > m.r) continue;
@@ -448,6 +564,7 @@ function vivre(j, z, t) {
       else if (situation.porte[autre] === s.moi) { if (pres(p, camps2[j.camp])) emettre("marque"); }
       else if (!situation.porte[autre] && pres(p, camps2[autre])) emettre("prise");
     }
+    if (mode() === "balises" && chasse && j.camp === "f") charger(p, t);
     // Caisses
     for (const c of M.caisses(e)) {
       if (t < c.t || t > c.fin || situation.prises[c.id] || moi.demandes[c.id]) continue;
@@ -486,7 +603,7 @@ function vivre(j, z, t) {
     const c = M.camouflage(e, situation, s.moi, n); moi.envoi = n;
     if (c?.p === "brouilleur") message("brouilleur", "Position brouillée, rien n'est parti");
     else if (c) { publier("ping", { lat: c.lat, lng: c.lng, p: 9 }); message("leurre", "Le leurre est parti à ta place"); }
-    else { publier("ping"); message("radar", { bombe: "Tout le monde a vu ta position", assassin: "Ton assassin a vu ta position", sardines: "Les chercheurs ont vu ta position" }[mode()] ?? "Les chasseurs voient ta position"); }
+    else { publier("ping"); message("radar", { bombe: "Tout le monde a vu ta position", assassin: "Ton assassin a vu ta position", sardines: "Les chercheurs ont vu ta position" }[mode()] ?? "Les chasseurs voient ta position", false, "revele"); }
   }
   // Révélations par les pouvoirs
   for (const f of situation.effets) {
@@ -501,6 +618,15 @@ function vivre(j, z, t) {
   for (const f of situation.pieges) if (frais && t - f.t > 8000 && M.distance(f, p) < M.POUVOIRS.piege.rayon && !moi.vus.has("r" + f.id)) {
     moi.vus.add("r" + f.id); publier("piege"); emettre("declenche", { id: f.id }); message("piege", "Tu as déclenché un piège !", true);
   }
+}
+
+// Mode Balises : il faut rester à côté. Le compteur redescend quand on s'éloigne.
+function charger(p, t) {
+  const b = M.balises(partie).find(b => !situation.balises[b.id] && M.distance(b, p) - Math.min(p.p, 12) < M.RAYON_BALISE), dt = Math.min(3000, t - (moi.balise?.t ?? t));
+  if (!b) { if (moi.balise) { moi.balise.t = t; if ((moi.balise.fait -= dt) <= 0) moi.balise = null; } return; }
+  if (moi.balise?.id !== b.id) { moi.balise = { id: b.id, fait: 0, t }; message("radar", "Balise en cours, reste ici"); return; }
+  moi.balise.t = t; moi.balise.fait += dt; moi.balise.la = t;
+  if (moi.balise.fait >= M.TEMPS_BALISE) { emettre("balise", { id: b.id }); moi.balise = null; }
 }
 
 // Ce que les autres viennent de faire.
@@ -524,7 +650,12 @@ function nouvelles(t) {
       const image = "drapeau-" + (partie.equipes[v.de] === "c" ? "f" : "c");
       if (v.type === "prise") message(image, v.de === s.moi ? "Tu as le drapeau ! Ramène-le à ta base" : ennemi ? `${nom(v.de)} a volé votre drapeau !` : `${nom(v.de)} a pris le drapeau`, ennemi);
       else message(image, v.de === s.moi ? "Tu marques un point !" : `${nom(v.de)} marque un point`, ennemi);
-    } else if (v.type === "abandon") message("equipe", `${nom(v.de)} a quitté la partie`);
+    } else if (v.type === "balise") {
+      if (!situation.comptes.has(v.id)) continue;
+      const n = Object.keys(situation.balises).length; message("radar", v.de === s.moi ? `Balise activée ! ${n} sur ${partie.reglages.balises}` : `Balise ${d.id + 1} activée, ${n} sur ${partie.reglages.balises}`, ennemi); if (v.de === s.moi) gagner(M.GAINS.balise, "pièces pour la balise");
+    } else if (v.type === "exclure") { if (situation.comptes.has(v.id)) { message("equipe", d.id === s.moi ? "L'hôte t'a retiré de la partie" : `${nom(d.id)} est retiré de la partie`); if (d.id === s.moi) s.position(null); } }
+    else if (v.type === "signal") { if (v.de !== s.moi && j && !ennemi && M.SIGNAUX[j.camp][d.m]) message("equipe", `${nom(v.de)} : ${M.SIGNAUX[j.camp][d.m]}`, d.m === 0); }
+    else if (v.type === "abandon") message("equipe", `${nom(v.de)} a quitté la partie`);
     else if (v.type === "caisse" && v.de !== s.moi && situation.prises[d.id] === v.de) message("caisse", `${nom(v.de)} ouvre une caisse`);
     else if (v.type === "declenche" && j?.camp === "c") { message("piege", `${partie.reglages.noms ? nom(v.de) : "Un fugitif"} a marché sur un piège !`); }
     else if (v.type === "pouvoir") {
@@ -533,9 +664,15 @@ function nouvelles(t) {
     }
   }
 }
+// Un grand moment prend tout l'écran un instant : image, mot, et l'éclair des gyrophares. Rien en mode Poche ni pendant une saisie.
+function moment(icone, mot, classe = "") {
+  if (!$("noir").hidden || feuille.open) return; document.querySelector(".moment")?.remove();
+  const d = html("div", `${ic(icone, 150)}<b></b>`, "moment " + classe); d.lastChild.textContent = mot; d.setAttribute("aria-hidden", "true"); $("jeu").append(d); setTimeout(() => d.remove(), 1900);
+}
 function nouvelleCapture(par, cible, j) {
   const m = mode(), subi = cible === s.moi, fait = par === s.moi, a = nom(par), b = nom(cible);
   if (subi) feuille.close();
+  if (subi || fait) { const libre = m === "gel" && partie.equipes[par] === "f"; moment(libre ? "equipe" : { gel: "gel", bombe: "bombe", sardines: "sardines", assassin: "assassin" }[m] ?? "capture", libre ? (subi ? "Libéré !" : "Sauvé !") : m === "sardines" ? "Trouvé !" : m === "bombe" ? (subi ? "La bombe !" : "Passée !") : m === "gel" ? "Gelé !" : m === "drapeau" ? "Touché !" : m === "assassin" ? "Éliminé !" : "Attrapé !", subi && !libre ? "subi" : ""); }
   if (m === "gel") {
     const libere = partie.equipes[par] === "f";
     if (libere) message("gel", subi ? `${a} te libère, file !` : fait ? `Tu as libéré ${b}` : `${a} a libéré ${b}`);
@@ -555,9 +692,9 @@ function annonces(z, t) {
     if (r <= 30) uneFois("cache30", () => message(regle().icone, regle().solo || regle().moitie ? "Départ dans 30 secondes" : "Plus que 30 secondes pour se cacher"));
     return;
   }
-  if (z.bouge) uneFois("bouge" + Math.round(z.change), () => { message("coeur", "La zone rétrécit"); });
+  $("jeu").classList.toggle("serre", z.bouge); if (z.bouge) uneFois("bouge" + Math.round(z.change), () => { message("coeur", "La zone rétrécit", false, "gong"); });
   else if (z.suivante && avant < 30000) uneFois("avant" + Math.round(z.change), () => { message("coeur", "La zone va rétrécir dans 30 secondes"); });
-  for (const c of M.caisses(partie)) if (t > c.t && t < c.t + 20000) uneFois("caisse" + c.t, () => { message("caisse", partie.reglages.nombre > 1 ? "Des caisses viennent de tomber" : "Une caisse vient de tomber"); });
+  for (const c of M.caisses(partie)) if (t > c.t && t < c.t + 20000) uneFois("caisse" + c.t, () => { message("caisse", partie.reglages.nombre > 1 ? "Des caisses viennent de tomber" : "Une caisse vient de tomber", false, "largage"); });
   for (const k of Object.values(situation.joueurs)) if (k.sorti?.cause === "bombe" && t - k.sorti.t < 20000) uneFois("boum" + k.id, () => { message("bombe", k.id === s.moi ? "Boum ! La bombe a explosé sur toi" : `Boum ! ${nom(k.id)} est éliminé`, true); if (k.id === s.moi) s.position(null); });
   if (situation.bombe) {
     if (situation.bombe.explose - t < 30000) uneFois("meche" + situation.bombe.explose, () => message("bombe", "La bombe explose dans 30 secondes", true));
@@ -642,7 +779,14 @@ function dessiner(z, t) {
     if (d) { d.style.setProperty("--teinte", teinte(k)); d.classList.toggle("vieux", t - p.t > 90000); d.classList.toggle("neuf", p.q !== "direct" && t - p.t < 4000); }
   }
   for (const c of M.caisses(e)) if (t > c.t && t < c.fin && !situation.prises[c.id]) marque("c" + c.id, c, "objet", () => html("div", ic("caisse", 26)), "");
+  for (const b of M.balises(e)) {
+    const prise = !!situation.balises[b.id], enCours = moi.balise?.id === b.id, d = marque("b" + b.id, b, "objet balise", () => html("div", `<i></i>${trait("balise", 24)}`), prise ? "Activée" : `Balise ${b.id + 1}`).getElement();
+    d?.classList.toggle("prise", prise); d?.classList.toggle("charge", enCours); if (enCours) d?.style.setProperty("--fait", Math.min(1, moi.balise.fait / M.TEMPS_BALISE));
+  }
+  if (camp && j.actif) for (const v of Object.values(moi.connus)) if (v.type === "signal" && situation.joueurs[v.de]?.camp === camp && partie.equipes[v.de] && t - heureJeu(v.t) < M.SIGNAL && M.SIGNAUX[camp][v.donnees?.m]) marque("s" + v.id, v.donnees, "signal" + (v.donnees.m === 0 ? " rouge" : ""), () => html("div", trait("signal", 20)), M.SIGNAUX[camp][v.donnees.m]);
   if (camp === "c") for (const f of situation.pieges) marque("p" + f.id, f, "objet", () => html("div", ic("piege", 24)), "");
+  const appel = enPause(), lieuAide = appel?.probleme && (s.positions[appel.de]?.q === "aide" ? s.positions[appel.de] : appel.lat != null ? appel : null);
+  if (lieuAide && appel.de !== s.moi) marque("aide", lieuAide, "aide", point, nom(appel.de)).setZIndexOffset(2000);
   for (const [cle, m] of Object.entries(marques)) if (!m.vu) { m.remove(); delete marques[cle]; }
 
   const panne = j?.actif && situation.effets.find(f => f.p === "blackout" && f.camp !== camp && t < f.jusqu);
@@ -663,6 +807,7 @@ function dessiner(z, t) {
     if (j.gele) info("alerte", "Gelé : attends qu'on te libère", true);
     if (j.renvoye) info("drapeau", "Retourne à ta base", true, gps.pos ? metres(M.distance(gps.pos, camps2[camp])) : "");
     else if (porte[autre] === s.moi) info("drapeau", "Ramène le drapeau", true, gps.pos ? metres(M.distance(gps.pos, camps2[camp])) : "");
+    if (mode() === "balises") { if (moi.balise && t - moi.balise.la < 2500) info("balise", "Reste ici", true, `${Math.max(1, Math.ceil((M.TEMPS_BALISE - moi.balise.fait) / 1000))} s`); else info("balise", camp === "f" ? "Balises activées" : "Balises perdues", false, `${Object.keys(situation.balises).length} sur ${e.reglages.balises}`); }
     if (porte[camp]) info("drapeau", "Votre drapeau est volé !", true);
   }
   const chute = chutes.find(m => m.t > t); if (chute && !cache) info("alerte", "Impacts dans", chute.annonce < t, dans(chute.t - t));
@@ -670,7 +815,7 @@ function dessiner(z, t) {
   if (!cache && j && mode() !== "meteores") { const montre = camp === "f" && j.actif && !M.enContinu(e, situation, s.moi), n = M.envoi(e, t), q = M.envoiA(e, n + 1); if (q < M.finA(e)) info("oeil", `${montre ? "Ta position part" : "Positions"} dans ${dans(q - t)}`, montre && q - t < 20000); }
   const largage = !cache && M.caisses(e).find(c => c.t > t);
   if (largage && largage.t - t < 60000) info("caisse", `Largage dans ${dans(largage.t - t)}`);
-  if (bord > 0) info("alerte", "Reviens dans la zone", true, metres(bord));
+  if (bord > 0) info("alerte", "Reviens dans la zone", true, metres(bord)); else if (moi.interdit) info("alerte", "Zone interdite, sors de là", true);
   if (!s.entrainement && j?.actif && (!gps.pos || Date.now() - gps.pos.t > 45000)) info("cible", gps.erreur ? "Position introuvable, va à découvert" : "Recherche du GPS…", true);
   if (s.entrainement && t - e.debut < 25000) info("cible", "Touche la carte pour marcher", true);
   $("infos").replaceChildren(...infos);
@@ -679,18 +824,18 @@ function dessiner(z, t) {
   const nb = mode() === "sardines" ? situation.chercheurs : situation.enFuite;
   $("restants").innerHTML = trait(camps2 ? "drapeau" : "joueurs", 18); $("restants").append(camps2 ? `${situation.score[camp ?? "c"]} à ${situation.score[autre]}` : nb);
   $("noirtemps").textContent = duree(reste);
-  $("noirtxt").textContent = moi.dehors ? "Tu es hors de la zone !" : j?.gele ? "Tu es gelé" : j?.renvoye ? "Retourne à ta base" : bombe?.porteur === s.moi ? "Tu as la bombe !" : chute && chute.annonce < t && gps.pos && chutes.some(m => m.t === chute.t && M.distance(m, gps.pos) < m.r + 8) ? "Météorite sur toi, bouge !" : cache ? "La partie va commencer" : camps2 ? `Score ${situation.score[camp ?? "c"]} à ${situation.score[autre]}` : regle().solo ? `${nb} en jeu` : mode() === "sardines" ? `${nb} cherchent encore` : `${nb} en fuite`;
+  $("noirtxt").textContent = enPause() ? "Partie en pause" : moi.interdit ? "Zone interdite, sors de là !" : moi.dehors ? "Tu es hors de la zone !" : j?.gele ? "Tu es gelé" : j?.renvoye ? "Retourne à ta base" : bombe?.porteur === s.moi ? "Tu as la bombe !" : chute && chute.annonce < t && gps.pos && chutes.some(m => m.t === chute.t && M.distance(m, gps.pos) < m.r + 8) ? "Météorite sur toi, bouge !" : cache ? "La partie va commencer" : camps2 ? `Score ${situation.score[camp ?? "c"]} à ${situation.score[autre]}` : regle().solo ? `${nb} en jeu` : mode() === "sardines" ? `${nb} cherchent encore` : `${nb} en fuite`;
   dessinerBarre(j);
 }
 let barre = "";
 function dessinerBarre(j) {
-  const sac = Object.values(moi.sac).reduce((a, b) => a + b, 0), etat = !j ? "Tu regardes" : !j.actif ? "Éliminé" : moi.ko ? "Sans vie" : moi.dehors ? "Hors zone" : situation.phase === "cache" ? (regle().solo || camps2 ? "Prépare-toi" : j.camp === "c" ? "Attends" : "Cache-toi")
+  const sac = Object.values(moi.sac).reduce((a, b) => a + b, 0), etat = !j ? "Tu regardes" : !j.actif ? "Éliminé" : moi.ko ? "Sans vie" : moi.interdit ? "Zone interdite" : moi.dehors ? "Hors zone" : situation.phase === "cache" ? (regle().solo || camps2 ? "Prépare-toi" : j.camp === "c" ? "Attends" : "Cache-toi")
     : j.gele ? "Gelé" : j.renvoye ? "Touché" : situation.bombe?.porteur === s.moi ? "Tu as la bombe" : "En jeu";
   // Mon action quand je peux toucher quelqu'un ; mon code quand quelqu'un peut me toucher.
   const t = maintenant(), acte = j && M.cibles(partie, situation, s.moi, t).length ? ACTES[mode()]?.[j.camp] ?? "Capturer" : "";
   const vise = !!j?.actif && Object.keys(situation.joueurs).some(id => M.cibles(partie, situation, id, t).includes(s.moi));
   $("moncode").hidden = !vise || !acte;
-  const cle = [j?.camp, j?.actif, sac, moi.pts, etat, acte, vise].join();
+  const cle = [j?.camp, j?.actif, sac, moi.pts, etat, acte, vise, allies().length].join();
   if (cle === barre && $("barre").children.length) return; barre = cle;
   const b = (icone, texte, nomBouton, fn, classe = "") => { const x = html("button", trait(icone, 22), classe); x.type = "button"; x.ariaLabel = nomBouton; if (texte !== "") x.append(texte); x.onclick = fn; return x; };
   const l = [html("i", ""), el("div", {}, el("b", { textContent: j ? CAMP(j.camp) : "Spectateur" }), el("small", { textContent: etat }))];
@@ -699,11 +844,14 @@ function dessinerBarre(j) {
     else if (vise) l.push(b("code", "Mon code", "Mon code de capture", monCode, "plein"));
     if (partie.reglages.pouvoirs) { const p = b("panier", moi.pts, `Pouvoirs, ${moi.pts} pièces`, boutique); if (sac) p.append(el("em", { textContent: sac })); l.push(p); }
   }
+  $("prevenir").hidden = !j?.actif || !M.AVEC_SIGNAUX.includes(mode()) || !allies().length;
   $("barre").replaceChildren(...l); $("enpoche").hidden = !j?.actif;
 }
 $("moncode").innerHTML = trait("code", 20) + "Mon code"; $("moncode").onclick = () => monCode();
+$("prevenir").innerHTML = trait("signal", 22); $("prevenir").onclick = () => choisirSignal();
 $("menujeu").innerHTML = trait("reglage", 22); $("enpoche").innerHTML = trait("poche", 22);
-$("menujeu").onclick = () => menuPartie(); $("restants").onclick = () => listeJoueurs(); $("enpoche").onclick = () => poche(true);
+$("menujeu").onclick = () => menuPartie(); $("restants").onclick = () => listeJoueurs(); $("enpoche").onclick = () => lire(SONS_POCHE, null) ? poche(true) : reglerPoche(true);
+$("lampe").innerHTML = trait("lampe", 22); $("lampe").onclick = () => { $("blanc").hidden = false; garderAllume(); }; $("blanc").onclick = () => { $("blanc").hidden = true; };
 
 /* ---------- Actions ---------- */
 function boutique() {
@@ -778,22 +926,29 @@ function saisirCode(id) {
   ouvrirFeuille(nom(id), ...contenu); i.focus();
 }
 function listeJoueurs() {
-  const u = el("ul", { className: "rangs" });
-  for (const j of Object.values(situation.joueurs)) u.append(el("li", {}, avatar(joueur(j.id)), el("span", { className: "nom", textContent: nom(j.id) }, el("small", { textContent: !j.actif ? (j.sorti?.cause === "abandon" ? "Parti" : "Éliminé") : j.gele ? "Gelé" : regle().solo ? "En jeu" : CAMP(j.camp) + (j.captures ? `, ${j.captures} capture${j.captures > 1 ? "s" : ""}` : "") })), html("span", ic(iconeCamp(j.camp), 34))));
-  ouvrirFeuille("Joueurs", u);
+  const u = el("ul", { className: "rangs" }), chef = s.estHote || partie.hote === s.moi, la = id => s.joueurs.some(k => k.id === id);
+  const retirer = j => { let sur = false; const b = el("button", { type: "button", className: "retirer", textContent: "Retirer", ariaLabel: `Retirer ${nom(j.id)} de la partie`, onclick: () => { if (!sur) { sur = true; b.textContent = "Confirmer"; return; } emettre("exclure", { id: j.id, hote: true }); feuille.close(); tour(); } }); return b; };
+  for (const j of Object.values(situation.joueurs)) u.append(el("li", {}, avatar(joueur(j.id)), el("span", { className: "nom", textContent: nom(j.id) }, el("small", { textContent: !j.actif ? (j.sorti?.cause === "abandon" ? "Parti" : "Éliminé") : j.gele ? "Gelé" : regle().solo ? "En jeu" : CAMP(j.camp) + (j.captures ? `, ${j.captures} capture${j.captures > 1 ? "s" : ""}` : "") + (j.actif && !la(j.id) ? ", déconnecté" : "") })), chef && j.actif && j.id !== s.moi ? retirer(j) : html("span", ic(iconeCamp(j.camp), 34))));
+  ouvrirFeuille("Joueurs", u, chef ? el("p", { className: "note", textContent: "Un téléphone est éteint ou quelqu'un est rentré ? Retire ce joueur pour que la partie puisse finir." }) : "");
 }
 function menuPartie() {
-  let sur = "";
-  const fin = (texte, confirme, fn) => { const b = el("button", { type: "button", className: "gros", textContent: texte }); b.onclick = () => { if (sur !== texte) { sur = texte; b.textContent = confirme; return; } feuille.close(); fn(); }; return b; };
-  const l = [el("div", { className: "puces" }, ...resume(partie.reglages))];
-  if (partie.hote === s.moi) l.push(fin("Arrêter la partie", "Confirmer : arrêter pour tout le monde", () => { emettre("arret"); tour(); }));
-  if (!s.entrainement) l.push(fin("Quitter", "Confirmer : quitter la partie", () => { if (mien()?.actif) emettre("abandon"); setTimeout(sortir, 600); }));
-  ouvrirFeuille("La partie", ...l);
+  const hote = s.estHote || partie.hote === s.moi, libre = !enPause();
+  Aides.partie([{ texte: "Les règles", action: aide }, { texte: "Les options de cette partie", action: () => ouvrirFeuille("Options", el("div", { className: "puces" }, ...resume(partie.reglages))) },
+    mien()?.actif && { texte: "Sons du mode Poche", detail: { coupes: "Coupés", discrets: "Discrets", forts: "Forts" }[sonsPoche()], action: () => reglerPoche(false) },
+    libre && mien() && { texte: "J'ai un problème", detail: "Tout le monde s'arrête et voit où tu es.", action: () => arreterJeu(true), sur: true },
+    libre && hote && { texte: "Mettre en pause", detail: "Le temps s'arrête pour tout le monde.", action: () => arreterJeu(false) },
+    hote && { texte: "Arrêter la partie", detail: "Elle s'arrête pour tout le monde.", action: () => { emettre("arret", { hote: true }); tour(); }, sur: true },
+    s.entrainement ? { texte: "Quitter", action: sortir } : { texte: "Quitter la partie", detail: "Tu ne pourras pas revenir dans celle-ci.", action: () => { if (mien()?.actif) emettre("abandon"); setTimeout(sortir, 600); }, sur: true }]);
 }
 
 /* ---------- Mode poche ---------- */
 let appui;
-function poche(oui) { $("noir").hidden = !oui; if (oui) { feuille.close(); garderAllume(); } }
+function reglerPoche(entrer) {
+  const l = [["coupes", "Coupés", "Rien ne te trahit."], ["discrets", "Discrets", "Un petit son, à entendre de près."], ["forts", "Forts", "Pour entendre à travers la poche."]];
+  ouvrirFeuille("Sons du mode Poche", el("p", { textContent: "Ils préviennent quand ta position part, quand la zone rétrécit et quand une caisse tombe." }),
+    el("div", { className: "liste-choix" }, ...l.map(([v, t, d]) => { const b = el("button", { type: "button", onclick: () => { garder(SONS_POCHE, { ...lire(SONS_POCHE, {}), [discret() ? "cache" : "chasse"]: v }); if (VOLUMES[v]) Sons.jouer("revele", { volume: VOLUMES[v], force: true }); feuille.close(); if (entrer) poche(true); } }, el("b", { textContent: t }), el("small", { textContent: d })); b.setAttribute("aria-pressed", sonsPoche() === v); return b; })));
+}
+function poche(oui) { $("noir").hidden = !oui; document.querySelector(".moment")?.remove(); if (oui) { feuille.close(); garderAllume(); } }
 $("noir").onpointerdown = () => { appui = setTimeout(() => poche(false), 1000); };
 $("noir").onpointerup = $("noir").onpointercancel = $("noir").onpointerleave = () => clearTimeout(appui);
 $("noir").oncontextmenu = e => e.preventDefault();
@@ -802,17 +957,17 @@ $("noir").oncontextmenu = e => e.preventDefault();
 function terminer() {
   if (ecran === "fin") return;
   const e = partie, j = mien(), bravo = M.gagne(e, situation, s.moi);
-  clearInterval(boucle); boucle = null; feuille.close(); poche(false); finVisee();
+  clearInterval(boucle); boucle = null; feuille.close(); poche(false); finVisee(); Aides.pause(); $("secours").hidden = $("blanc").hidden = true;
   try { s.position(null); } catch {}
   veille?.release?.().catch(() => {}); veille = null;
   const premiere = !moi.fini;
   if (premiere) {
     moi.fini = true; enregistrer();
-    if (j) emettre("bilan", { m: Math.round(moi.m) });
+    if (j) emettre("bilan", { m: Math.round(moi.m), ...(lire(TRAJET, true) && moi.trace.length > 1 ? { trajet: M.coder(moi.trace, e.reglages.zone) } : {}) });
     if (j && situation.fini.camp && !s.entrainement) Compte.terminer("Fugitif", bravo, { metres: Math.round(moi.m), captures: j.captures });
   }
   arreterGps();
-  if (s.entrainement) s.joueurs.forEach(k => { if (k.id !== s.moi && e.equipes[k.id]) k.data.j = [...(k.data.j ?? []), { id: "b" + k.id, type: "bilan", t: maintenant(), donnees: { m: 400 + Math.floor(Math.random() * 500) } }]; });
+  if (s.entrainement) s.joueurs.forEach(k => { if (k.id !== s.moi && e.equipes[k.id]) k.data.j = [...(k.data.j ?? []), { id: "b" + k.id, type: "bilan", t: maintenant(), donnees: { m: 400 + Math.floor(Math.random() * 500), trajet: M.coder(s.traces()[k.id] ?? [], e.reglages.zone) } }]; });
   montrer("fin"); dessinerFin(true);
   Sons.silence(false); Sons.musique("fugitif"); Sons.fin(e.debut, j && situation.fini?.camp && situation.fini.camp !== "egal" ? bravo : undefined);
   arrets.push(s.ecouter("joueurs", () => { if (ecran === "fin" && partie) { situation = M.situation(partie, journal(), maintenant()); dessinerFin(false); } }));
@@ -825,8 +980,10 @@ function dessinerFin(tout) {
     const phrases = {
       gel: camp === "c" ? "Tous les fugitifs ont été gelés." : "Il restait au moins un fugitif libre.", sardines: camp === "c" ? "La cachette n'a pas tenu." : situation.chercheurs === 1 ? "Un seul joueur n'a pas trouvé la cachette." : "Le temps est écoulé, la cachette a tenu.",
       drapeau: camp === "egal" ? `Personne ne l'emporte, ${a} partout.` : `L'équipe ${camp === "c" ? "orange" : "turquoise"} gagne ${Math.max(a, b2)} à ${Math.min(a, b2)}.`, bombe: temps, assassin: temps, meteores: temps,
+      balises: camp === "f" ? "Toutes les balises ont été activées." : situation.enFuite ? `Le temps est écoulé, il manquait ${e.reglages.balises - Object.keys(situation.balises).length} balise${e.reglages.balises - Object.keys(situation.balises).length > 1 ? "s" : ""}.` : "Tous les fugitifs ont été attrapés.",
     };
-    f.innerHTML = `${ic(!camp || camp === "egal" ? regle().icone : iconeCamp(camp), 130)}<h1></h1><p></p><ul class="rangs"></ul><div id="xp"></div>`;
+    f.innerHTML = `${ic(!camp || camp === "egal" ? regle().icone : iconeCamp(camp), 130)}<h1></h1><p></p><button type="button" class="gros" id="voirfilm" hidden>Revoir la partie en film</button><ul class="rangs"></ul><div id="xp"></div>`;
+    $("voirfilm").onclick = () => Film.ouvrir({ partie: e, situation, chasse: M.chasseA(e), nom, regle: regle(), moi: s.moi });
     f.firstChild.classList.add("grand");
     f.children[1].textContent = !camp ? "Partie arrêtée" : camp === "egal" ? "Égalité" : !j ? "Partie terminée" : bravo ? "Victoire !" : "Défaite";
     f.children[2].textContent = !camp ? "Cette partie ne compte pas dans les statistiques." : phrases[mode()] ?? (camp === "c" ? "Tous les fugitifs ont été attrapés." : situation.enFuite > 1 ? `Le temps est écoulé et ${situation.enFuite} fugitifs ont survécu.` : "Le temps est écoulé et un fugitif a survécu.");
@@ -835,21 +992,24 @@ function dessinerFin(tout) {
     else f.append(el("p", { className: "note", textContent: "L'hôte peut relancer une partie." }));
     f.append(el("button", { type: "button", className: "lien", textContent: "Quitter", onclick: sortir }));
   }
+  $("voirfilm").hidden = !Object.values(situation.bilans).some(b => b.trajet?.length > 3);
   // Les vainqueurs d'abord, puis par temps de survie ou nombre de captures. Aucun score.
   const survie = k => mode() === "drapeau" ? k.captures : mode() === "sardines" ? -(k.rejoint ?? (k.depart === "f" ? 0 : Infinity)) : k.depart === "f" ? (k.sorti?.t ?? Infinity) : k.captures;
   const l = Object.values(situation.joueurs).sort((a, b) => M.gagne(e, situation, b.id) - M.gagne(e, situation, a.id) || (a.depart === b.depart ? (survie(b) > survie(a)) - (survie(b) < survie(a)) : a.depart === "f" ? -1 : 1));
+  const honneurs = situation.fini?.camp ? M.titres(e, situation) : {};
   f.querySelector(".rangs").replaceChildren(...l.map(k => {
     const d = [], b = situation.bilans[k.id];
     const apres = quand => `après ${Math.max(1, Math.round((quand - M.chasseA(e)) / 60000))}\u00a0min`;
     if (k.sorti) d.push(`${{ abandon: "parti", zone: "perdu hors zone", bombe: "explosé", meteore: "touché par une météorite" }[k.sorti.cause] ?? (mode() === "assassin" ? "éliminé" : "pris")} ${apres(k.sorti.t)}`);
     else if (k.gele) d.push("gelé");
     else if (mode() === "sardines") d.push(k.rejoint ? `a trouvé ${apres(k.rejoint)}` : k.depart === "f" ? "première cachette" : "cherchait encore");
-    else if (k.depart === "f" && mode() !== "drapeau") d.push("a survécu");
+    else if (k.depart === "f" && !["drapeau", "balises"].includes(mode())) d.push("a survécu");
     const compter = (n, mot) => `${n} ${mot}${n > 1 ? "s" : ""}`;
-    if (["cavale", "contagion", "solo", "gel"].includes(mode()) ? k.depart === "c" || k.captures : k.captures && mode() !== "sardines") d.push(compter(k.captures, { bombe: "passe", assassin: "élimination", drapeau: "adversaire touché" }[mode()] ?? "capture").replace("adversaire touchés", "adversaires touchés"));
+    if (["cavale", "contagion", "solo", "gel", "balises"].includes(mode()) ? k.depart === "c" || k.captures : k.captures && mode() !== "sardines") d.push(compter(k.captures, { bombe: "passe", assassin: "élimination", drapeau: "adversaire touché" }[mode()] ?? "capture").replace("adversaire touchés", "adversaires touchés"));
+    if (k.balises) d.push(compter(k.balises, "balise"));
     if (k.sauvetages) d.push(compter(k.sauvetages, "sauvetage"));
     if (b) d.push(metres(b.m));
-    return el("li", { className: k.id === s.moi ? "toi" : "" }, avatar(joueur(k.id)), el("span", { className: "nom", textContent: nom(k.id) }, el("small", { textContent: [...(regle().solo ? [] : [CAMP(k.depart)]), ...d].join(", ") })),
+    return el("li", { className: k.id === s.moi ? "toi" : "" }, avatar(joueur(k.id)), el("span", { className: "nom", textContent: nom(k.id) }, el("small", { textContent: [...(regle().solo ? [] : [CAMP(k.depart)]), ...d].join(", ") }), honneurs[k.id] ? el("em", { textContent: honneurs[k.id][0], title: honneurs[k.id][1] }) : ""),
       M.gagne(e, situation, k.id) ? html("span", ic("trophee", 36)) : html("span", ic(iconeCamp(k.depart), 32), "perdu"));
   }));
 }

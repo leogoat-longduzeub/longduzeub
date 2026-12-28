@@ -62,6 +62,46 @@ Un truc à dire pour vider une soirée
 Le nom d'un catcheur en retraite
 Une question à ne pas poser à un premier rendez-vous
 Un objet qui a sûrement une âme
+Un objet à offrir à un extraterrestre
+Une chose à ne pas faire dans une bibliothèque
+Le nom d'un vaisseau spatial minable
+Un métier pour quelqu'un qui dort tout le temps
+Une chose qui ferait fuir un fantôme
+Un nom de parfum pour chien
+Une mauvaise surprise dans un œuf en chocolat
+Un animal qui pourrait conduire un bus
+Une chose à ne jamais mettre dans une valise
+Un truc qui fait peur quand on est seul la nuit
+Le nom d'une secte ridicule
+Un mauvais endroit pour s'endormir
+Un aliment qui ferait un bon oreiller
+Une chose à ne pas demander à un génie
+Le premier mot d'un perroquet mal élevé
+Un truc qu'on ne devrait pas pouvoir louer
+Une fausse bonne idée d'inventeur
+Un objet à emporter dans la préhistoire
+Une chose à ne pas faire pendant un entretien d'embauche
+Le nom d'une potion magique
+Un animal qui rêverait d'être une star
+Une chose qui rend un mariage inoubliable
+Une chose à crier en haut d'une montagne
+Un truc à ne pas mettre dans un sandwich
+Le nom d'un village où personne ne va
+Un loisir de vieux
+Une chose qui roule mal
+Un nom de code pour un agent secret
+Une chose à ne pas faire chez le coiffeur
+Un objet qu'un voleur ne prendrait jamais
+Une mauvaise nouvelle à annoncer en chantant
+Un truc qui n'arrive que le lundi
+Une chose à ne pas laisser à un bébé
+Le nom d'un monstre sous le lit
+Une épreuve d'un jeu télé nul
+Un ingrédient secret de la cantine
+Un truc qu'on fait semblant d'aimer
+Une chose qui ne sert qu'une fois
+Un nom de poney
+Une chose à cacher dans un gâteau
 `,
 "Entre potes": `
 Une qualité d'un joueur autour de la table
@@ -88,6 +128,30 @@ Un truc qu'on ne devrait jamais confier à un joueur
 Une peur secrète d'un joueur de la partie
 Une chose qu'on ferait avec un million à nous tous
 Le crime le plus probable d'un joueur de la partie
+Un métier qu'un joueur ne tiendrait pas une journée
+Une chose qu'un joueur oublie tout le temps
+Un truc qu'un joueur ferait pour dix euros
+Une émission où un joueur devrait passer
+Une phrase qu'on entend à chaque soirée
+Une chose à interdire dans ce groupe
+Un sport où un joueur serait ridicule
+Une chose qu'un joueur achète trop
+Un super-pouvoir pour un joueur de la partie
+Une chose qu'un joueur emporterait sur une île déserte
+Un personnage qui ressemble à un joueur de la partie
+Le plat préféré d'un joueur de la partie
+Une chose qui énerve un joueur de la partie
+Un endroit où partir tous ensemble
+Une règle à ajouter à ce groupe
+Un talent caché d'un joueur de la partie
+Une chose qu'un joueur dirait à la police
+Le prénom du futur enfant d'un joueur
+Un objet qu'un joueur a sûrement cassé
+Une chanson pour l'entrée d'un joueur sur un ring
+Une bonne raison d'aimer ce groupe
+Une chose qu'un joueur fera encore à quatre-vingts ans
+Un cours qu'un joueur pourrait donner
+Une chose à ne jamais demander à un joueur
 `,
 "Trash": `
 Une chose à ne pas dire à un enterrement
@@ -114,6 +178,30 @@ Une façon stupide de mourir
 Le pire surnom à donner à son amoureux
 Une chose à ne pas chercher sur internet
 Un truc qui gâche un premier baiser
+Une chose à ne pas faire pendant un premier rendez-vous
+Un truc dégoûtant à trouver dans son lit
+Une chose à ne pas dire à un bébé moche
+Une mauvaise raison de quitter son travail
+Un objet à ne pas utiliser pour se gratter
+Le nom d'un film à ne pas voir avec ses parents
+Une chose à ne pas faire dans une piscine
+Un truc à ne pas sentir de trop près
+Une raison de bloquer quelqu'un
+Une chose à ne pas envoyer dans le groupe de la famille
+Un truc à ne pas faire en voiture avec des inconnus
+Une phrase qui casse l'ambiance
+Une chose qu'on trouve entre deux orteils
+Une excuse après avoir pété
+Le pire endroit pour avoir envie d'aller aux toilettes
+Une chose à ne pas faire le jour de son mariage
+Un truc que ton ex a gardé
+Une insulte à dire avec élégance
+Une chose à ne pas faire devant la caméra d'une visio
+Un mauvais cadeau pour la Saint-Valentin
+Une chose qui ne sent plus très bon
+La dernière chose à dire à son juge
+Un truc à ne pas goûter pour un pari
+Une raison de se faire virer d'une boîte de nuit
 `,
 "Classiques": `
 Un prénom
@@ -140,4 +228,34 @@ Une chose qu'on trouve à la plage
 Un jeu vidéo
 Un youtubeur ou un streameur
 Une boisson
+Un objet de la cuisine
+Une fleur, une plante ou un arbre
+Un instrument de musique
+Un chanteur, une chanteuse ou un groupe
+Un personnage de dessin animé
+Une chose qu'on trouve dans une voiture
+Une chose qu'on trouve à la ferme
+Un animal qui vit dans l'eau
+Un dessert ou un bonbon
+Un magasin ou un restaurant
+Un nom de famille
+Une ville de France
+Une capitale
+Un sportif ou une sportive
+Un outil
+Une chose froide
+Une chose ronde
+Un bruit
+Une qualité
+Un défaut
+Un personnage historique
+Un livre, une BD ou un manga
+Une chose qu'on trouve à l'hôpital
+Un oiseau ou un insecte
+Une chose qu'on trouve dans une salle de bains
+Un aliment qu'on déteste enfant
+Un meuble
+Un mot en anglais
+Un ingrédient de pizza
+Une chose qui vole
 `}).map(([nom, t]) => [nom, t.trim().split("\n")]));

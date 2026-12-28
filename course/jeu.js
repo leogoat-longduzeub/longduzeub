@@ -2,9 +2,9 @@
 {
 const JEU = "Course de fous", MAX = 8, CLE = "longduzeub.course";
 const scene = document.getElementById("scene"), titre = document.getElementById("titre"), fenetre = document.getElementById("fenetre");
-let memo = { courses: 3, mini: 4, aide: true, folies: true, mode: "incliner", comptee: "", tours: {} };
+let memo = { courses: 3, mini: 4, aide: true, folies: true, elan: true, mode: "incliner", sens: 1, regle: false, comptee: "", tours: {} };
 try { memo = { ...memo, ...JSON.parse(localStorage.getItem(CLE)) }; } catch {}
-if (memo.courses === 2) memo.courses = 3; // l'ancien choix
+if (![1, 3, 5].includes(memo.courses)) memo.courses = memo.courses === 4 ? 5 : 3; // les anciens choix
 const garder = () => { try { localStorage.setItem(CLE, JSON.stringify(memo)); } catch {} };
 
 /* ---------- Petits outils ---------- */
@@ -26,10 +26,12 @@ function accueil() {
     boutons: [{ icone: "chacun", texte: "Jouer", detail: "Un téléphone chacun", action: jouer, fort: true }, Essai.bouton({ tv: true })], liens: [{ texte: "Comment jouer", action: regles }, { texte: "Les objets", action: objets }] }));
 }
 function regles() {
-  ouvrir(el("h2", {}, "Comment jouer"), Accueil.regles([`Ouvre ${Salon.adresseTV} sur la TV, puis entre son code sur les téléphones.`,
+  ouvrir(el("h2", {}, "Comment jouer"), Aides.regles([{ image: "../commun/objets/course.png", texte: "Tiens ton téléphone couché et incline-le comme un volant." }, { image: "images/cadeau.png", texte: "Roule sur un cadeau, puis touche l'objet pour l'utiliser." }, { image: "images/turbo.png", texte: "Prends les tremplins et les sentiers pour gagner du temps." }, { image: "images/trophee.png", texte: "Le premier prend 10 points. La dernière course compte double." }]), Accueil.regles([`Ouvre ${Salon.adresseTV} sur la TV, puis entre son code sur les téléphones.`,
     "Tiens ton téléphone à l'horizontale et incline-le comme un volant. Ta voiture accélère toute seule.",
     "Roule sur les cadeaux pour avoir un objet, puis touche-le pour l'utiliser.",
     "Pendant la course, des folies touchent tout le monde : vaches, verglas, voitures géantes.",
+    "Un sentier de terre raccourcit le tour, mais on y roule moins vite. En l'air, rien ne peut te toucher.",
+    "La voiture transparente refait le meilleur tour du circuit : bats-la pour prendre le record.",
     "Le but : gagner la coupe. Le premier d'une course prend 10 points, le deuxième 8, puis 6, 5, 4, 3, 2 et 1.",
     "Le meilleur tour de la course donne 2 points de plus. La dernière course compte double."]), bouton("Compris", () => fenetre.close(), "fort"));
 }
@@ -44,9 +46,9 @@ function options(zone, salon) {
   const choix = (cle, l) => el("div", { class: "puces" }, l.map(([v, t]) => el("button", { type: "button", class: "puce", "aria-pressed": String(memo[cle] === v), onclick() { memo[cle] = v; refaire(); } }, t)));
   const bascule = (cle, nom, detail) => el("button", { type: "button", class: "bascule", role: "switch", "aria-checked": String(memo[cle]), onclick() { memo[cle] = !memo[cle]; refaire(); } }, el("span", {}, el("b", {}, nom), el("small", {}, detail)), el("i"));
   zone.classList.add("options");
-  zone.replaceChildren(el("h2", {}, "La coupe"), choix("courses", [[1, "1 course"], [3, "3 courses"], [4, "4 courses"]]),
+  zone.replaceChildren(el("h2", {}, "Durée de la coupe"), Aides.formules([["Rapide", 1, "1 course, 3 min"], ["Normale", 3, "3 courses, 8 min"], ["Longue", 5, "5 courses, 13 min"]].map(([nom, n, detail]) => ({ nom, detail, valeurs: { courses: n } })), memo, v => { Object.assign(memo, v); refaire(); }),
     el("h2", {}, "Voitures robots"), choix("mini", [[0, "Aucune"], [4, "Pour être 4"], [8, "Pour être 8"]]),
-    bascule("aide", "Aide à la conduite", "La voiture se remet dans le sens de la piste."), bascule("folies", "Folies", "Vaches, verglas, voitures géantes."));
+    bascule("aide", "Aide à la conduite", "La voiture se remet dans le sens de la piste."), bascule("folies", "Folies", "Vaches, verglas, voitures géantes."), bascule("elan", "Coup de pouce aux derniers", "Un peu plus de vitesse et de meilleurs objets quand on est loin derrière."));
 }
 
 /* ---------- Partie ---------- */
@@ -67,15 +69,20 @@ async function jouer() {
   if (s.estHote && !E()?.id) nouvelle();
   eveil(); suivre();
 }
-function ranger() { volant?.fermer(); volant = null; if (fenetre.open) fenetre.close(); clearInterval(suiteAuto); }
+function ranger() { Aides.pause(); essaiVolant?.(); volant?.fermer(); volant = null; if (fenetre.open) fenetre.close(); clearInterval(suiteAuto); }
 function preparer() { ranger(); cle = ""; toi = null; bilan = null; montrer(JEU, el("div", { class: "vide" }, el("img", { src: "../commun/objets/course.png", alt: "", width: 110, height: 110 }), el("p", {}, "Les voitures arrivent…"))); }
 function quitterEcran() { s = null; arrets.forEach(f => f()); arrets = []; ranger(); cle = ""; veille?.release?.().catch(() => {}); veille = null; accueil(); }
 async function eveil() { try { if (s && !document.hidden) veille = await navigator.wakeLock?.request("screen"); } catch {} }
 document.addEventListener("visibilitychange", () => { eveil(); if (!document.hidden) bonjour(); });
-function demanderQuitter() {
-  ouvrir(el("h2", {}, "Quitter la partie ?"), el("p", { class: "doux" }, "Ta voiture finira la course toute seule."), bouton("Rester", () => fenetre.close(), "fort"), bouton("Quitter", () => { const p = s; quitterEcran(); p.quitter(); }));
+const pauser = oui => L.envoyer("tv", "pause", { oui });
+function feuille() {
+  const enCourse = E()?.phase === "course" && toi && L.lienTV !== "absente";
+  Aides.partie([{ texte: "Les règles", action: regles }, s.estHote && enCourse && { texte: "Mettre en pause", detail: "La course s'arrête pour tout le monde.", action: () => pauser(true) },
+    enCourse && memo.mode === "incliner" && inclinaison.vue && { texte: "Régler mon volant", detail: "Plus doux ou plus vif.", action: () => regler() },
+    s.estHote && { texte: "Terminer la partie", detail: "Retour aux options, avec les mêmes joueurs.", sur: true, action: () => s.rejouer().catch(x => console.warn(x)) },
+    { texte: "Quitter", detail: "Ta voiture finira la course toute seule.", sur: true, action: () => { const p = s; quitterEcran(); p.quitter(); } }]);
 }
-document.getElementById("retour").onclick = ev => { if (s) { ev.preventDefault(); demanderQuitter(); } };
+document.getElementById("retour").onclick = ev => { if (s) { ev.preventDefault(); feuille(); } };
 const bonjour = () => { if (s && L && L.lienTV !== "absente") L.envoyer("tv", "bonjour"); };
 
 /* ---- Records du tour : chacun garde les siens avec son compte, le groupe voit les meilleurs */
@@ -95,11 +102,16 @@ function garderTour(e) {
 /* ---- Côté hôte */
 function nouvelle() {
   const c = Object.keys(Moteur.CIRCUITS); for (let i = c.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [c[i], c[j]] = [c[j], c[i]]; }
-  L.ecrire({ id: Math.random().toString(36).slice(2, 10), phase: "course", manche: 0, courses: c.slice(0, memo.courses), mini: Math.max(memo.mini, s.essai ? 4 : 0), aide: memo.aide, folies: memo.folies, points: {}, gains: {}, records, noms: Object.fromEntries(s.joueurs.map((j, i) => [j.id, { p: j.pseudo, c: i % 8 }])) });
+  L.ecrire({ id: Math.random().toString(36).slice(2, 10), phase: "course", manche: 0, courses: c.slice(0, memo.courses), elan: memo.elan, mini: Math.max(memo.mini, s.essai ? 4 : 0), aide: memo.aide, folies: memo.folies, points: {}, gains: {}, records, noms: Object.fromEntries(s.joueurs.map((j, i) => [j.id, { p: j.pseudo, c: i % 8 }])) });
 }
+// Le meilleur tour de chaque circuit, point par point, reste sur le téléphone de l'hôte. La TV en fait un fantôme.
+const CLE_FANTOMES = "longduzeub.course.fantomes", fantomes = () => { try { return JSON.parse(localStorage.getItem(CLE_FANTOMES)) ?? {}; } catch { return {}; } };
+let fantomeDit = "";
+function direFantome() { const e = E(), f = s?.estHote && e?.phase === "course" && fantomes()[e.courses[e.manche]]; if (f && toi && fantomeDit !== toi.cle) { fantomeDit = toi.cle; L.envoyer("tv", "fantome", { cle: toi.cle, ...f }); } }
+function garderFantome(c, f) { const l = fantomes(); if (!f?.pts || l[c]?.t <= f.t) return; l[c] = f; try { localStorage.setItem(CLE_FANTOMES, JSON.stringify(l)); } catch {} }
 function resultat(r) {
   const e = E(); if (!s.estHote || e?.phase !== "course" || r?.cle !== `${e.id}:${e.manche}`) return;
-  const points = { ...e.points }, gains = {}, noms = { ...e.noms }, rec = { ...e.records }, c = e.courses[e.manche];
+  const points = { ...e.points }, gains = {}, noms = { ...e.noms }, rec = { ...e.records }, c = e.courses[e.manche]; if (!s.essai) garderFantome(c, r.fantome);
   // La dernière course d'une coupe compte double, et le meilleur tour d'un joueur vaut 2 points.
   const fois = e.courses.length > 1 && e.manche + 1 === e.courses.length ? 2 : 1, bon = Math.min(...r.ordre.map(x => x.mt || Infinity)), rapide = r.ordre.find(x => x.mt === bon), record = !!rapide && !(rec[c]?.t <= bon);
   if (record) rec[c] = { t: bon, p: rapide.p };
@@ -114,7 +126,7 @@ const suivante = () => { const e = E(); if (s?.estHote && e?.phase === "entre") 
 /* ---- Messages de la TV */
 function message(m) {
   if (m.de !== "tv" || !s) return;
-  if (m.type === "toi") { toi = m.data; suivre(); if (toi?.etape === "pret" && pret === toi.cle) L.envoyer("tv", "pret", { cle: pret }); }
+  if (m.type === "toi") { toi = m.data; Aides.pause({ oui: !!toi.pause, hote: s.estHote, reprendre: () => pauser(false) }); direFantome(); suivre(); if (toi?.etape === "pret" && pret === toi.cle) L.envoyer("tv", "pret", { cle: pret }); }
   if (m.type === "resultat") resultat(m.data);
   if (m.type === "chrono") volant?.chrono(m.data);
   if (m.type === "choc") { volant?.choc(m.data); Sons.jouer({ touche: "glisse", foudre: "tonnerre", tournis: "ressort", caisse: "bonus", accel: "elan" }[m.data], { volume: .5 }); }
@@ -151,10 +163,28 @@ function avantDepart() {
   const mot = el("p", { class: "doux centre", role: "status" }, "Ta voiture accélère toute seule.");
   const partir = async mode => {
     if (mode === "incliner" && !await inclinaison.demander()) { mot.textContent = "Ton téléphone refuse l'inclinaison. Joue avec les flèches, ou ferme le jeu et rouvre-le pour l'autoriser."; return; }
+    if (mode === "incliner" && !memo.regle) { regler(() => { memo.regle = true; partir("incliner"); }); return; }
     memo.mode = mode; garder(); pret = toi?.cle ?? ""; if (!pret) return; L.envoyer("tv", "pret", { cle: pret }); suivre();
   };
   montrer("À vos volants", svg(PRISE, "prise"), el("h2", { class: "centre" }, "Tiens ton téléphone à l'horizontale et incline-le comme un volant"), mot,
     el("div", { class: "bas" }, ...(s.essai ? [bouton("Jouer avec des flèches", () => partir("fleches"), "fort"), bouton("Incliner le téléphone", () => partir("incliner"), "lien")] : [bouton("Prêt", () => partir("incliner"), "fort"), bouton("Jouer avec des flèches", () => partir("fleches"), "lien")])));
+}
+
+/* ---- Dix secondes pour essayer son volant et choisir sa sensibilité */
+let essaiVolant = null;
+function regler(apres) {
+  essaiVolant?.(); let enCours = true, reste = 10, avant = 0, x = 0, chemin = 0; const toile = el("canvas", { width: 640, height: 230 }), c = toile.getContext("2d"), auto = Dessin.voiture(Moteur.COULEURS[toi?.c ?? 0], 3, toi?.c ?? 0);
+  const chips = el("div", { class: "sensib" }, ["Douce", "Normale", "Vive"].map((t, i) => el("button", { type: "button", onclick() { memo.sens = i; garder(); marquer(); } }, t))), marquer = () => [...chips.children].forEach((b, i) => b.setAttribute("aria-pressed", String(memo.sens === i)));
+  const fini = () => { fermer(); apres?.(); }, ok = el("button", { type: "button", class: "btn fort", onclick: fini }, apres ? "Prêt" : "C'est bon"), racine = el("div", { class: "volant essai", style: `--c:${Moteur.COULEURS[toi?.c ?? 0]}` }, el("b", {}, "Reste sur la route en inclinant ton téléphone"), toile, el("div", { class: "rang-essai" }, el("span", {}, "Sensibilité"), chips, ok));
+  const fermer = () => { enCours = false; racine.remove(); essaiVolant = null; }; essaiVolant = fermer; marquer(); document.body.append(racine);
+  const route = y => Math.sin((chemin + y) / 250) * 130 + Math.sin((chemin + y) / 105) * 26;
+  requestAnimationFrame(function image(h) {
+    if (!enCours) return; requestAnimationFrame(image); const dt = Math.min(.05, avant ? (h - avant) / 1000 : 0); avant = h; reste -= dt; chemin += dt * 150; x = Math.max(-290, Math.min(290, x + inclinaison.valeur * 420 * dt));
+    racine.classList.toggle("debout", innerWidth < innerHeight); racine.classList.toggle("inverse", inclinaison.sens < 0);
+    c.clearRect(0, 0, 640, 230); c.lineCap = c.lineJoin = "round"; for (const [l, coul] of [[150, "#ffffff"], [134, "#4d5058"]]) { c.beginPath(); for (let y = -20; y <= 250; y += 10) c.lineTo(320 + route(250 - y), y); c.lineWidth = l; c.strokeStyle = coul; c.stroke(); }
+    c.save(); c.translate(320 + x, 180); c.rotate(-Math.PI / 2 + inclinaison.valeur * .5); c.drawImage(auto, -40, -40, 80, 80); c.restore();
+    if (apres) { ok.textContent = `Prêt (${Math.max(0, Math.ceil(reste))})`; if (reste <= 0) fini(); }
+  });
 }
 
 /* ---- L'inclinaison, lue à partir de la direction du haut dans le repère du téléphone */
@@ -171,7 +201,7 @@ const inclinaison = {
     if (beta == null || gamma == null) return; this.vue = true;
     const r = Math.PI / 180, x = -Math.cos(beta * r) * Math.sin(gamma * r), y = Math.sin(beta * r);
     if (Math.abs(x) > .3 && Math.abs(x) > Math.abs(y) * .6) this.sens = x > 0 ? 1 : -1;
-    const a = Math.atan2(y * this.sens, Math.max(Math.abs(x), .5)), m = Math.max(0, Math.abs(a) - .035) / .52;
+    const a = Math.atan2(y * this.sens, Math.max(Math.abs(x), .5)), m = Math.max(0, Math.abs(a) - .035) / ([.74, .52, .36][memo.sens] ?? .52);
     this.valeur = Math.sign(a) * Math.min(1, m);
   },
 };
@@ -186,7 +216,7 @@ function creerVolant() {
   const tenir = (b, nomDoigt) => { const mettre = v => ev => { ev.preventDefault(); doigts[nomDoigt] = v; b.classList.toggle("appuye", v); if (v) try { b.setPointerCapture(ev.pointerId); } catch {} }; b.onpointerdown = mettre(true); b.onpointerup = b.onpointercancel = b.onlostpointercapture = mettre(false); return b; };
   const place = el("b"), tour = el("span"), roue = svg(ROUE, "roue"), etat = el("div", { class: "etat", role: "status" }), gauche = el("div", { class: "pouce" }), droite = el("div", { class: "pouce" });
   const mode = el("button", { type: "button", onclick: async () => { const v = memo.mode === "incliner" ? "fleches" : "incliner"; if (v === "incliner" && !await inclinaison.demander()) { etat.textContent = "Inclinaison refusée"; return; } memo.mode = v; garder(); disposer(); } });
-  const objet = geste("objet"), racine = el("div", { class: "volant" }, gauche, el("div", { class: "milieu" }, el("div", { class: "infos" }, place, tour), roue, etat, el("div", { class: "reglages" }, mode, el("button", { type: "button", onclick: demanderQuitter }, "Quitter"))), droite);
+  const objet = geste("objet"), racine = el("div", { class: "volant" }, gauche, el("div", { class: "milieu" }, el("div", { class: "infos" }, place, tour), roue, etat, el("div", { class: "reglages" }, mode, el("button", { type: "button", onclick: feuille }, "La partie"))), droite);
   objet.onpointerdown = ev => { ev.preventDefault(); objet.classList.add("appuye"); if (info?.objet && info.etape === "course") { L.envoyer("tv", "objet"); navigator.vibrate?.(30); } }; objet.onpointerup = objet.onpointercancel = objet.onpointerleave = () => objet.classList.remove("appuye");
   const bloquer = ev => ev.preventDefault(); racine.addEventListener("touchmove", bloquer, { passive: false }); racine.addEventListener("contextmenu", bloquer);
   function disposer() {

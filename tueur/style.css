@@ -37,8 +37,11 @@ small{font-size:14px;color:var(--doux)}
 .dos img{width:112px;height:112px;filter:drop-shadow(0 8px 10px #0007)}
 .dos b{font-size:22px;font-weight:600}.dos small{color:var(--doux)}
 .contrat{gap:8px;min-height:230px;padding:18px 18px 14px;border-radius:24px;background:#f3ead9;color:#2b1a22}
-.neuve .contrat{animation:tourne .2s ease-out}
-@keyframes tourne{from{transform:scaleX(.6);opacity:.4}}
+.neuve .contrat{animation:tourne .5s cubic-bezier(.2,.9,.3,1.2) both}
+@keyframes tourne{from{transform:perspective(900px) rotateY(-95deg)}}
+.neuve .contrat>*{animation:apparait .35s ease-out both}.neuve .contrat>:nth-child(1){animation-delay:.22s}.neuve .contrat>:nth-child(2){animation-delay:.3s}.neuve .contrat>:nth-child(n+3){animation-delay:.42s}
+@keyframes apparait{from{opacity:0;transform:translateY(10px)}}
+.dos img{animation:guette 5s ease-in-out infinite}@keyframes guette{0%,76%,100%{transform:none}82%{transform:rotate(-9deg) scale(1.06)}90%{transform:rotate(7deg) scale(1.06)}}
 .contrat .av{width:96px;height:96px}.contrat .av .rond{font-size:42px}
 .contrat .cible{font-size:26px;font-weight:700;line-height:1.15;overflow-wrap:anywhere}
 .contrat .facon{font-size:20px;font-weight:600;line-height:1.3;overflow-wrap:anywhere;color:#9c1f38}
@@ -57,14 +60,53 @@ small{font-size:14px;color:var(--doux)}
 .film{display:grid;gap:14px}
 .film li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:start}
 .film b{font-weight:600}.film small{display:block}
+.paire{display:flex;flex:none}.paire .av+.av{margin-left:-8px}
+.tuiles{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tuiles button{display:flex;align-items:center;gap:10px;min-height:56px;padding:8px 10px;border:0;border-radius:18px;background:var(--carte);color:#fff;text-align:left;cursor:pointer}
+.tuiles b{font-weight:600;line-height:1.2;overflow-wrap:anywhere}
+.maison{display:grid;gap:8px}.maison li{display:flex;align-items:center;gap:8px;padding:8px 6px 8px 16px;border-radius:16px;background:var(--carte)}.maison b{flex:1;font-weight:400}
+.maison button{display:grid;place-items:center;flex:none;width:44px;height:44px;border:0;background:none;color:var(--doux);cursor:pointer}
 /* Fenêtre du bas */
 #fenetre{width:min(520px,100vw);max-width:none;max-height:88vh;max-height:88dvh;margin:auto auto 0;padding:0;border:0;border-radius:26px 26px 0 0;background:var(--nuit);color:#fff;overflow-y:auto;overscroll-behavior:contain}
 #fenetre::backdrop{background:color-mix(in srgb,var(--nuit) 80%,#0000)}
 .dedans{display:flex;flex-direction:column;gap:12px;padding:24px 16px 0;overflow-wrap:anywhere}
 .etapes{margin:0;padding-left:22px;display:grid;gap:8px}
+/* Réglages */
+.options-salon p{margin:8px 0 0}
+.bascule{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;margin-top:12px;padding:10px 16px;border:0;border-radius:18px;background:var(--carte);color:#fff;text-align:left;cursor:pointer}
+.bascule span{flex:1}.bascule b{display:block;font-weight:600}
+.bascule i{flex:none;width:52px;height:32px;padding:3px;border-radius:16px;background:var(--actif)}
+.bascule i::before{content:"";display:block;width:26px;height:26px;border-radius:50%;background:#fff;transition:transform .15s}
+.bascule[aria-checked=true] i{background:#fff}.bascule[aria-checked=true] i::before{background:var(--teinte);transform:translateX(20px)}
+.bascule svg{flex:none}
+.options-salon .aide-formules{margin-top:10px}
+/* Une nouvelle en grand */
+.annonce{position:fixed;z-index:95;inset:0;display:grid;place-items:center;padding:24px;background:#8a2424;color:#fff;text-align:center;animation:annonce .35s cubic-bezier(.22,1,.36,1)}
+.annonce>div{display:grid;justify-items:center;gap:12px}.annonce b{font-size:34px;font-weight:600;line-height:1.1;letter-spacing:-.02em;overflow-wrap:anywhere}.annonce p{margin:0;font-size:18px}
+@keyframes annonce{from{opacity:0;transform:scale(1.06)}}
+.film img{width:40px}
+/* Le journal du crime */
+.gazette{display:grid;gap:10px;padding:20px 18px;border-radius:6px;background:#f3ead9;color:#241a1a;overflow-wrap:anywhere}
+.gazette small{color:#6d5a60;padding-bottom:8px;border-bottom:1px solid #241a1a55}.gazette h3{margin:0;font-size:28px;font-weight:700;line-height:1.08;letter-spacing:-.02em;text-wrap:balance}
+#scene .gazette p{font-size:16px;line-height:1.45}#scene .gazette .chapeau{font-size:18px;font-weight:600;line-height:1.35}
 /* Fin */
 .vainqueurs{display:flex;flex-wrap:wrap;justify-content:center;gap:24px;padding:18px 0 4px}
 .vainqueurs img{width:112px}.vainqueurs .rond>img{width:100%}
 #scene h2.gagne{margin-top:0;font-size:28px;font-weight:700;text-align:center}
 #bilan:empty{display:none}
-@media(prefers-reduced-motion:reduce){.neuve .contrat{animation:none}}
+/* Une élimination : le portrait tombe, un coup de lame le barre, puis il perd ses couleurs. Une prime : un avis de recherche tamponné. */
+.annonce .av{position:relative;animation:tombe .5s cubic-bezier(.2,1.3,.4,1) both}
+.annonce b,.annonce p{animation:apparait .4s .75s ease-out both}.annonce p{animation-delay:.95s}
+@keyframes tombe{from{transform:scale(2.4);opacity:0}}
+.annonce.mort{background:radial-gradient(circle at 50% 42%,#8a2424,#3a0c10)}
+.annonce.mort .av .rond{animation:ternir .6s .75s ease-out both}@keyframes ternir{to{filter:grayscale(1) brightness(.6)}}
+.annonce.mort .av::after{content:"";position:absolute;left:-18%;top:calc(50% - 5px);width:136%;height:10px;border-radius:50%;background:#fff;box-shadow:0 0 18px #ff5a5a;transform:rotate(-38deg);animation:lame .28s .6s cubic-bezier(.6,0,.2,1) both}
+@keyframes lame{from{transform:rotate(-38deg) scaleX(0)}}
+.annonce.mort>div{animation:secousse .35s .62s}@keyframes secousse{25%{transform:translate(-9px,5px)}50%{transform:translate(8px,-5px)}75%{transform:translate(-5px,-3px)}}
+.annonce.prime>div{padding:26px 22px;border-radius:8px;background:#f3ead9;color:#2b1a22;box-shadow:0 18px 50px #0008;animation:affiche .5s cubic-bezier(.2,1.3,.4,1) both}@keyframes affiche{from{transform:rotate(-14deg) scale(1.7);opacity:0}}
+/* Fin */
+.premiere .vainqueurs>*{animation:tombe .6s cubic-bezier(.2,1.3,.4,1) both}.premiere .gagne{animation:apparait .4s .4s ease-out both}.premiere .gens li{animation:apparait .4s .6s ease-out both}
+.gazette.cachee{opacity:0}.gazette.arrive{animation:une 1s cubic-bezier(.2,.8,.3,1) both}@keyframes une{from{transform:rotate(-720deg) scale(.05);opacity:0}60%{opacity:1}}
+@media(prefers-reduced-motion:reduce){.contrat,.contrat *,.dos img,.annonce,.annonce *,.annonce .av::after,.premiere *,.gazette.arrive{animation:none!important}.gazette.cachee{opacity:1}.annonce.mort .rond{filter:grayscale(1)}}
+
+body{overflow-x:clip}

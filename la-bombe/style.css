@@ -1,0 +1,59 @@
+/* La bombe. Les bases (marges, en-tête, .btn, .liste) viennent de ../commun/base.css et studio.css. */
+:root{--teinte:#8a3412;--nuit:#130805;--carte:#2b1610;--actif:#57281a;--doux:#d6c2b8;--clair:#ffb98f;--chaud:#a83c10}
+/* Tout l'écran s'allume chez celui qui a la bombe. */
+.chaud{--nuit:var(--chaud);--carte:#8a2e0a;--actif:#6b2206;--doux:#ffe4d6}
+html,body{transition:background-color .18s}
+main.page:has(>#scene){display:flex;flex-direction:column;min-height:100vh;min-height:100dvh;padding-bottom:0}
+#scene{overflow-x:clip;flex:1;display:flex;flex-direction:column;gap:14px}
+#scene>*,#fenetre>*{margin:0}
+h2{margin:0;font-size:22px;font-weight:600;line-height:1.2;letter-spacing:-.02em;overflow-wrap:anywhere;text-wrap:balance}
+.doux{color:var(--doux)}.centre{text-align:center}
+.theme{padding:0 6px;font-size:32px;line-height:1.08;letter-spacing:-.03em;text-align:center}.theme.long{font-size:27px}
+.qui{font-size:19px;font-weight:600;line-height:1.25;text-align:center;overflow-wrap:anywhere}
+.bas{position:sticky;z-index:3;bottom:0;display:grid;gap:4px;margin-top:auto!important;padding:16px 0 max(12px,var(--bas));background:linear-gradient(#0000,var(--nuit) 16px);text-align:center}
+.bas p{margin:0;min-height:52px;display:grid;place-items:center;font-size:17px}
+.bulle{position:fixed;z-index:60;left:16px;right:16px;bottom:calc(100px + var(--bas));margin:auto;max-width:420px;padding:12px 16px;border-radius:20px;background:#fff;color:#111;text-align:center}
+.vide{display:grid;justify-items:center;gap:16px;width:100%;margin:auto!important;text-align:center}.vide p{margin:0;font-size:18px}
+/* La bombe */
+.bombe{flex:none;align-self:center;pointer-events:none}.bombe img{display:block;width:100%;height:100%;object-fit:contain}
+.bombe.moyenne{width:min(46vw,24dvh)}.bombe.grande{width:min(58vw,29dvh);aspect-ratio:1}.bombe.petite{width:84px}
+.bombe.arrive{animation:arrive .42s cubic-bezier(.22,1.3,.4,1)}
+.bombe.part{transform:translateY(-75vh) rotate(200deg) scale(.5);transition:transform .38s cubic-bezier(.5,0,.9,.5)}
+@keyframes arrive{from{transform:translateY(-70vh) rotate(-160deg) scale(.6)}}
+.porteur{position:relative;align-self:center;margin:10px 0 6px!important}.porteur .bombe{position:absolute;right:-42px;bottom:-14px}
+.porteur.neuf .bombe{animation:pose .4s cubic-bezier(.22,1.4,.4,1)}@keyframes pose{from{transform:translateY(-120px) rotate(-90deg);opacity:0}}
+/* À qui la passer : de grandes cases, on vise vite */
+.cibles{flex:1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(84px,180px);gap:8px;padding-bottom:max(16px,var(--bas));max-height:440px}
+.cibles.serrees{grid-template-columns:repeat(3,minmax(0,1fr))}.cibles.seule{grid-template-columns:1fr;max-height:150px}
+.cibles button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:8px;border:0;border-radius:24px;background:#fff;color:#111;font-size:17px;line-height:1.1;cursor:pointer;transition:transform .12s,opacity .15s}
+.cibles button b{max-width:100%;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cibles button:active{transform:scale(.95)}.cibles button:disabled{background:#ffffff2b;color:#fff}.cibles button:disabled .av{opacity:.55}.cibles.envoi{opacity:.45}
+.av{display:block;flex:none;width:44px;height:44px}.av .rond{width:100%;height:100%;color:#fff}
+.av.geant{width:132px;height:132px}.av.geant .rond{font-size:58px}
+/* Les joueurs et leurs vies */
+.table{display:flex;flex-wrap:wrap;justify-content:center;gap:12px 6px;padding:4px 0;list-style:none}
+.table li{display:grid;justify-items:center;gap:5px;width:76px;padding:8px 2px;border-radius:20px}.table .tient{background:var(--actif)}.table .mort{opacity:.42}
+.table b{max-width:100%;padding:0 4px;font-weight:500;font-size:14px;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vies{display:flex;gap:4px}.vies i{width:9px;height:9px;border-radius:50%;background:var(--clair)}.vies .vide-vie{background:#ffffff2e}.chaud .vies i:not(.vide-vie){background:#fff}
+/* Explosion */
+.eclate{position:relative;align-self:center;margin:34px 0 22px!important}.eclats{position:absolute;left:50%;top:50%}
+.eclats i{position:absolute;width:16px;height:46px;margin:-23px -8px;border-radius:8px;background:#ffd36b;transform:rotate(var(--a)) translateY(calc(var(--d)*-.72))}.eclats i:nth-child(3n){background:#fff}.eclats i:nth-child(3n+1){background:#ff8a3c}
+.eclate.anime .eclats i{animation:eclat .6s cubic-bezier(.1,.8,.3,1)}@keyframes eclat{from{transform:rotate(var(--a)) translateY(0) scale(.2)}45%{transform:rotate(var(--a)) translateY(calc(var(--d)*-1.25)) scale(1.3)}}
+.eclate.anime .av{animation:choc .5s cubic-bezier(.2,1.6,.4,1)}@keyframes choc{from{transform:scale(.4)}}
+/* Fin */
+.elu{align-self:center;margin:18px 0 4px!important}
+.scores b{flex:1;font-weight:600;font-size:17px;overflow-wrap:anywhere}.scores strong{min-width:1.3em;text-align:center;font-size:18px}.scores .moi{background:var(--actif)}
+/* Options */
+.options{display:grid;gap:12px}.options h2{font-size:18px}.options h2:not(:first-child){margin-top:8px}.options p{margin:0;font-size:15px}
+.puces{display:flex;flex-wrap:wrap;gap:8px}.puces.egales .puce{flex:1}
+.puce{min-height:44px;padding:8px 14px;border:2px solid transparent;border-radius:22px;background:var(--carte);color:var(--doux);cursor:pointer}
+.puce[aria-pressed=true]{border-color:var(--clair);background:var(--actif);color:#fff}
+/* Fenêtre */
+#fenetre{width:min(440px,calc(100vw - 32px));max-height:calc(100dvh - 60px - var(--haut) - var(--bas));overflow:auto;padding:20px;border:0;border-radius:24px;background:#2b1610;color:#fff}
+#fenetre::backdrop{background:#130805cc}#fenetre[open]{display:grid;gap:14px}
+@media(max-height:700px){.theme{font-size:26px}.theme.long{font-size:22px}.av.geant{width:100px;height:100px}.av.geant .rond{font-size:44px}.cibles{grid-auto-rows:minmax(72px,1fr)}#scene{gap:10px}}
+@media(prefers-reduced-motion:reduce){.bombe,.porteur.neuf .bombe,.eclate.anime .eclats i,.eclate.anime .av{animation:none!important;transition:none!important}}
+/* Beaucoup de joueurs : la bombe rapetisse pour que toutes les cases tiennent sans défiler */
+#scene{isolation:isolate}.eclats{z-index:-1}
+.bombe:has(~.serrees){width:min(40vw,17dvh)}.cibles.serrees{grid-auto-rows:minmax(64px,1fr);gap:6px}.cibles.serrees button{gap:3px;padding:4px;font-size:15px;border-radius:20px}.cibles.serrees .av{width:36px;height:36px}.cibles.serrees .av .rond{font-size:16px}
+@media(max-height:700px){.bombe:has(~.serrees){width:11dvh}.cibles.serrees{grid-auto-rows:minmax(54px,1fr)}.cibles.serrees .av{width:28px;height:28px}}

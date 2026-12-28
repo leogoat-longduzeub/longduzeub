@@ -2,12 +2,13 @@
 // Il ne reçoit que l'état public (Moteur.publique), le même que tous les téléphones : aucun secret n'arrive ici.
 (function () {
   "use strict";
-  var t = null, coupe = false, vu = "", lu = -1, ligne = -1, ouvert = false, bientotDit = false, moment = "";
+  var t = null, coupe = false, vu = "", lu = -1, ligne = -1, ouvert = false, bientotDit = false, moment = "", bruit = null, eclair = -1;
   function $(id) { return document.getElementById(id); }
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return "&#" + c.charCodeAt(0) + ";"; }); }
-  var TITRES = { cartes: "Regardez votre carte", nuit: "La nuit tombe", cupidon: "Cupidon vise deux cœurs", amoureux: "Les amoureux", garde: "Le garde fait sa ronde", voyante: "La voyante regarde", vision: "Un secret se dévoile", sauvage: "L'enfant sauvage", chien: "Le chien-loup hésite", trappeur: "Le trappeur pose son piège", louvoyant: "Le loup devin flaire", renard: "Le renard renifle", detective: "Le détective enquête", colere: "La colère des loups", grand: "Le grand méchant loup", hurleur: "Un hurlement", pretre: "Le prêtre prie", assassin: "L'assassin rôde", pyromane: "Une odeur d'essence", dictateur: "Le dictateur", peur: "Trop peur pour voter", coup: "Coup d'État", loups: "Les loups chassent", noir: "Le loup noir hésite", blanc: "Le loup blanc rôde", sorciere: "La sorcière", corbeau: "Le corbeau s'envole", flute: "Une flûte résonne", charmes: "Les envoûtés", aube: "Le jour se lève", capitaine: "Élection du capitaine", elu: "Le nouveau capitaine", corbeau_jour: "Le signe du corbeau", debat: "Débat", vote: "Vote", verdict: "Verdict", chasseur: "Le dernier tir", tir: "Coup de feu", succession: "Le successeur", fin: "Fin de la partie" };
+  var TITRES = { cartes: "Regardez votre carte", nuit: "La nuit tombe", cupidon: "Cupidon vise deux cœurs", amoureux: "Les amoureux", garde: "Le garde fait sa ronde", voyante: "La voyante regarde", vision: "Un secret se dévoile", sauvage: "L'enfant sauvage", chien: "Le chien-loup hésite", trappeur: "Le trappeur pose son piège", louvoyant: "Le loup devin flaire", renard: "Le renard renifle", detective: "Le détective enquête", colere: "La colère des loups", grand: "Le grand méchant loup", hurleur: "Un hurlement", pretre: "Le prêtre prie", assassin: "L'assassin rôde", pyromane: "Une odeur d'essence", dictateur: "Le dictateur", peur: "Trop peur pour voter", coup: "Coup d'État", loups: "Les loups chassent", noir: "Le loup noir hésite", blanc: "Le loup blanc rôde", sorciere: "La sorcière", corbeau: "Le corbeau s'envole", flute: "Une flûte résonne", charmes: "Les envoûtés", aube: "Le jour se lève", capitaine: "Élection du capitaine", elu: "Le nouveau capitaine", corbeau_jour: "Le signe du corbeau", debat: "Débat", parole: "Temps de parole", evenement: "Un évènement", vote: "Vote", verdict: "Verdict", chasseur: "Le dernier tir", tir: "Coup de feu", succession: "Le successeur", fin: "Fin de la partie" };
   var CAUSES = { loups: "Victime des loups", poison: "Empoisonné par la sorcière", rouille: "Blessé par l'épée rouillée", piege: "Pris dans un piège", eau: "Brûlé par l'eau bénite", eau_rate: "S'est trompé de cible", assassin: "Tué par l'assassin", feu: "Mort dans l'incendie", coup: "Condamné par le dictateur", coup_rate: "Renversé par le village", bouc: "Payé pour les autres", chagrin: "Mort de chagrin", vote: "Condamné par le village", chasseur: "Abattu par le chasseur", blanc: "Tué par le loup blanc", depart: "A quitté la partie" };
   var VICTOIRES = { village: "Le village gagne", loups: "Les loups gagnent", amoureux: "Les amoureux gagnent", blanc: "Le loup blanc gagne", assassin: "L'assassin gagne", pyromane: "Le pyromane gagne", mercenaire: "Le mercenaire gagne", flute: "Le joueur de flûte gagne", ange: "L'ange gagne", personne: "Personne ne gagne" };
+  var SURPRISES = { brouillard: ["Brouillard", "On ne saura pas qui a voté contre qui"], fete: ["Jour de fête", "Plus de temps pour débattre"], orage: ["Orage", "Le débat sera très court"], silence: ["Jour de silence", "Pas un mot jusqu'au vote"] };
   var ICONES = {
     capitaine: '<svg viewBox="0 0 24 24"><path d="M3 8l4.500 4L12 5l4.500 7L21 8l-2 11H5Z" fill="#ffd35c"/><path d="M5 19h14v2H5Z" fill="#e59a12"/></svg>',
     corbeau: '<svg viewBox="0 0 24 24"><path d="M2 11l6-3c1-4 6-5 9-2s3 6 5 13l-5-3c-5 2-9-1-9-5Z" fill="#0f1020" stroke="#fff" stroke-width="1.200"/><circle cx="11" cy="8.500" r="1.200" fill="#ff4a3d"/></svg>',
@@ -45,8 +46,8 @@
   function scrutin(E, e, visible) {
     var l = [], k, i, j, qui, s = "", blancs = 0, c = e.data.choix || {}, droite = "";
     for (k in e.data.voix) l.push(k); l.sort(function (a, b) { return e.data.voix[b] - e.data.voix[a]; });
-    for (k in c) if (!c[k]) blancs++;
-    for (i = 0; i < l.length && i < 5; i++) { qui = []; for (k in c) if (c[k] === l[i]) qui.push(esc(nom(k))); s += '<div class="ligne">' + rond(l[i]) + "<b>" + esc(nom(l[i])) + "</b><small>" + (qui.join(", ") || "Le corbeau") + "</small><i>" + e.data.voix[l[i]] + "</i></div>"; }
+    for (k in c) if (!c[k]) blancs++; if (e.data.blancs !== undefined) blancs = e.data.blancs;
+    for (i = 0; i < l.length && i < 5; i++) { qui = []; for (k in c) if (c[k] === l[i]) qui.push(esc(nom(k))); s += '<div class="ligne">' + rond(l[i]) + "<b>" + esc(nom(l[i])) + "</b><small>" + (qui.join(", ") || (e.data.brume ? "Dans le brouillard" : "Le corbeau")) + "</small><i>" + e.data.voix[l[i]] + "</i></div>"; }
     if (blancs) s += '<p class="info">' + blancs + (blancs > 1 ? " votes blancs" : " vote blanc") + "</p>";
     if (visible) droite = e.data.gracie ? '<div class="defunt">' + image("idiot") + "<b>" + esc(nom(e.data.id)) + "</b><small>Gracié, mais ne vote plus</small></div>" : deces(E, e.data.morts, "Personne n'est condamné");
     return '<div class="voix' + (visible ? "" : " seule") + '">' + s + "</div>" + (visible ? '<div class="tete-a-droite">' + droite + "</div>" : "");
@@ -63,8 +64,10 @@
   function contenu(E, e, visible) {
     var d = e.data || {}, ours;
     switch (e.nom) {
-      case "aube": if (!visible) return grille(E, tous(E)); ours = d.ours === true ? "L'ours grogne : un loup est à côté de son maître." : d.ours === false ? "L'ours est calme ce matin." : ""; return '<div class="milieu">' + deces(E, d.morts, "Personne n'est mort cette nuit") + (ours ? '<p class="info">' + ours + "</p>" : "") + "</div>";
+      case "aube": if (!visible) return grille(E, tous(E)); ours = d.ours === true ? "L'ours grogne : un loup est à côté de son maître." : d.ours === false ? "L'ours est calme ce matin." : ""; return '<div class="milieu">' + deces(E, d.morts, "Personne n'est mort cette nuit") + (ours ? '<p class="info">' + ours + "</p>" : "") + (d.signe ? '<p class="info souffle">Les morts soufflent <b>« ' + esc(d.signe) + " »</b></p>" : "") + "</div>";
       case "coup": case "tir": return visible ? '<div class="milieu">' + deces(E, d.morts, "") + "</div>" : grille(E, tous(E));
+      case "evenement": return visible ? '<div class="milieu surprise"><b>' + SURPRISES[d.quoi][0] + "</b><p>" + SURPRISES[d.quoi][1] + "</p></div>" : grille(E, tous(E));
+      case "parole": return vedette(d.id, "A la parole");
       case "peur": return visible ? vedette(d.id, "Ne vote pas aujourd'hui") : grille(E, tous(E));
       case "elu": return visible ? vedette(d.id, "Sa voix compte double") : grille(E, tous(E));
       case "corbeau_jour": return visible ? vedette(d.id, "Deux voix contre") : grille(E, tous(E));
@@ -91,7 +94,7 @@
     visible = t.maintenant() >= e.ouvert - 50; morts = e.data && e.data.morts || []; E.masque = [];
     // Tant que la narratrice n'a pas fini, on ne montre pas qui vient de mourir.
     if (!visible && /^(aube|tir|verdict|coup)$/.test(e.nom)) for (i = 0; i < morts.length; i++) E.masque.push(morts[i].id);
-    cle = JSON.stringify([e.n, visible, E.pause, e.faits, e.data, E.joueurs, E.capitaine, E.corbeau, E.peur, t.gens]); if (cle === vu) return; vu = cle;
+    cle = JSON.stringify([e.n, visible, E.pause, e.faits, e.data, E.joueurs, E.capitaine, E.corbeau, E.peur, E.noms, t.gens]); if (cle === vu) return; vu = cle;
     jour = E.jour && e.nom !== "cartes";
     changerMoment(e.nom === "fin" ? (/^(village|amoureux|ange)$/.test(E.vainqueur) ? "jour" : "sang") : NUIT_ROUGE[e.nom] ? "sang" : jour ? "jour" : "nuit");
     texte("quand", E.tour && e.nom !== "fin" ? (jour ? "Jour " : "Nuit ") + E.tour : ""); texte("titre", E.pause ? "Partie en pause" : e.nom === "fin" ? VICTOIRES[E.vainqueur] : TITRES[e.nom] || "");
@@ -145,9 +148,21 @@
   })();
   var gestes = ["keydown", "click", "touchend"], g; for (g = 0; g < gestes.length; g++) document.addEventListener(gestes[g], Voix.reveiller, true);
 
+  /* ---------- L'hôte ne répond plus ---------- */
+  // L'arbitre est sur le téléphone de l'hôte : s'il s'éteint, l'étape ne finit jamais. La TV le dit au lieu de rester figée ; tele/tv.js revient à l'accueil au bout de 5 minutes.
+  var change = +new Date(), perdue = 0, enPanne = false;
+  function surveiller(E, e, h) {
+    var ici = +new Date(), retard = !E.pause && e.nom !== "fin" && (e.fin ? h - Math.max(e.fin, e.ouvert) > 6000 : perdue && ici - Math.max(perdue, change) > 45000), i, l = t.gens || [], qui = "";
+    if (retard !== enPanne) {
+      enPanne = !!retard; for (i = 0; i < l.length; i++) if (l[i].hote) qui = l[i].pseudo;
+      if (enPanne) $("panne").innerHTML = "<b>" + (qui ? "Le téléphone " + (/^[aeiouyàâéèêëîïôù]/i.test(qui) ? "d'" : "de ") + esc(qui) : "Le téléphone de l'hôte") + " ne répond plus</b><p>Rallume-le et rouvre la partie : elle reprend où elle en était. Si un autre joueur a la partie à l'écran, il prend le relais dans une minute.</p>";
+      $("panne").style.display = enPanne ? "block" : "none";
+    }
+  }
+
   /* ---------- Le temps : phrases, minuteur, révélations ---------- */
   function battre() {
-    if (!t || t.phase !== "jeu") return; var E = t.etat, e = E.etape, h, i, k, x, debut, reste, montre, ici, m = $("minuteur"); if (!e) return;
+    if (!t || t.phase !== "jeu") return; var E = t.etat, e = E.etape, h, i, k, x, debut, reste, montre, ici, m = $("minuteur"); if (!e) return; surveiller(E, e, t.maintenant());
     if (E.pause) { Voix.taire(); return; } h = t.maintenant(); ici = E.options.lieu === "piece"; debut = e.debut;
     if (lu !== e.n) {
       lu = e.n; ligne = -1; ouvert = h > e.ouvert + 1500; bientotDit = false; Voix.taire(); Voix.dire();
@@ -156,21 +171,23 @@
     for (k = 0; k < e.narr.length; k++) debut -= (NARRATION.durees[e.narr[k]] + .35) * 1000;
     for (k = 0, x = debut, i = -1; k < e.narr.length; x += (NARRATION.durees[e.narr[k]] + .35) * 1000, k++) if (h >= x) i = k;
     while (ligne < i) { // sur un réseau lent, deux phrases peuvent arriver ensemble : elles se suivent
-      ligne++; k = e.narr[ligne]; texte("recit", NARRATION.textes[k]); $("recit").className = ""; void $("recit").offsetWidth; $("recit").className = "entre";
+      ligne++; k = e.narr[ligne]; texte("recit", NARRATION.textes[k].replace(/ ([?!:;])/g, "\u00a0$1")); $("recit").className = ""; void $("recit").offsetWidth; $("recit").className = "entre";
       for (x = debut, reste = 0; reste < ligne; reste++) x += (NARRATION.durees[e.narr[reste]] + .35) * 1000;
       if (ici && h - x < 3000) Voix.parler(k);
     }
     if (!ouvert && h >= e.ouvert) { ouvert = true; if (ici && Voix.marche() && e.data && e.data.morts && e.data.morts.length) Sons.jouer("gong"); }
+    k = E.id + "." + (E.bruit ? E.bruit.n : 0); if (bruit !== null && bruit !== k && E.bruit && ici) { Sons.jouer(E.bruit.nom); $("bas").innerHTML = "Un fantôme rôde dans le village…"; setTimeout(Voix.dire, 5000); } bruit = k;
     reste = e.fin && h >= e.ouvert ? Math.max(0, Math.ceil((e.fin - h) / 1000)) : null; montre = reste !== null && e.nom !== "fin" && !!e.acteurs; // la nuit, comme sur les téléphones : pas de minuteur, il pourrait trahir un rôle
     texte("minuteur", !montre ? "" : reste > 59 ? Math.floor(reste / 60) + ":" + ("0" + reste % 60).slice(-2) : String(reste)); m.className = montre && reste <= 10 ? "presse" : "";
+    if (montre && !reste && eclair !== e.n && /^(debat|parole|vote)$/.test(e.nom)) { eclair = e.n; $("eclair").className = ""; void $("eclair").offsetWidth; $("eclair").className = "oui"; }
     if (e.nom === "debat" && reste === 15 && !bientotDit && e.fin - e.ouvert > 40000) { bientotDit = true; if (ici) Voix.parler("bientot"); }
     dessiner();
   }
 
   t = TeleTV.ouvrir({ jeu: "loup-garou",
-    etat: function () { setTimeout(dessiner, 0); }, gens: function () { setTimeout(dessiner, 0); },
+    etat: function () { change = +new Date(); setTimeout(dessiner, 0); if (t && t.phase !== "jeu" && enPanne) { enPanne = false; $("panne").style.display = "none"; } }, gens: function () { setTimeout(dessiner, 0); },
     message: function (m) { if (m.type === "couper") Voix.couper(m.data); },
-    lien: function (l) { coupe = l === "coupe"; setTimeout(Voix.dire, 0); } });
+    lien: function (l) { coupe = l === "coupe"; perdue = l === "direct" ? 0 : perdue || +new Date(); setTimeout(Voix.dire, 0); } });
   if (!t) return;
   Voix.reveiller(); dessiner(); setInterval(battre, 150); setTimeout(Voix.preparer, 1500);
 })();

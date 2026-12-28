@@ -44,7 +44,7 @@ html,body{height:100%;margin:0;overflow:hidden;background:#0d1223;color:#fff;fon
 .pouf{-webkit-animation:pouf .32s cubic-bezier(.2,1.5,.4,1);animation:pouf .32s cubic-bezier(.2,1.5,.4,1)}
 @-webkit-keyframes pouf{0%{-webkit-transform:scale(.7);opacity:0}100%{-webkit-transform:none;opacity:1}}
 @keyframes pouf{0%{transform:scale(.7);opacity:0}100%{transform:none;opacity:1}}
-#rate{position:absolute;left:40px;top:50px;width:960px;height:800px;border-radius:28px;background:rgba(200,25,55,.9);text-align:center;font-size:120px;line-height:800px;font-weight:800}
+#rate{position:absolute;padding:0 40px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;left:40px;top:50px;width:960px;height:800px;border-radius:28px;background:rgba(200,25,55,.9);text-align:center;font-size:120px;line-height:800px;font-weight:800}
 /* La réponse. */
 #reponse{position:absolute;left:1040px;top:50px;width:520px;height:800px}
 #reponse span{font-size:36px;color:#c5cbdc}
@@ -73,4 +73,15 @@ html,body{height:100%;margin:0;overflow:hidden;background:#0d1223;color:#fff;fon
 #attente .gens{margin-top:44px;font-size:32px}
 #attente .gens div.un{display:inline-block;width:140px;vertical-align:top;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #attente .gens .rond{margin:0 auto 8px}
+/* Dessin à deux : la feuille de droite, posée sur la moitié de l'autre. */
+#droite{position:absolute;left:480px;top:0;width:480px;height:800px;border-left:4px dashed #bfc7dc;border-radius:0 28px 28px 0;overflow:hidden}
+#droite canvas{position:absolute;left:-484px;top:0;border-radius:0}
+#voile .defi{display:inline-block;margin-top:26px;padding:12px 34px;border-radius:40px;background:#fff;color:#0d1223;font-size:42px;font-weight:700}
+#buzz p.dit{font-size:60px;font-weight:700;overflow-wrap:break-word;word-wrap:break-word}
+#rate small{position:absolute;left:0;top:130px;width:100%;font-size:64px;font-weight:600}
+#galerie .joue{box-shadow:0 0 0 6px #bacdfe}
+#arret{position:absolute;left:0;top:0;width:1600px;height:900px;background:rgba(10,14,28,.94);text-align:center}
+#arret h2{margin:300px 0 0;font-size:160px;line-height:1.1}#arret p{margin:20px 0 0;font-size:44px;color:#c5cbdc}
+.presse:after{content:"";position:absolute;left:0;top:0;width:1600px;height:900px;pointer-events:none;box-shadow:inset 0 0 0 10px #ff4a5f,inset 0 0 140px 20px #b3223c;-webkit-animation:alarme 1s infinite;animation:alarme 1s infinite}
+@-webkit-keyframes alarme{50%{opacity:.35}}@keyframes alarme{50%{opacity:.35}}
 @media(prefers-reduced-motion:reduce){.pouf{-webkit-animation:none;animation:none}}

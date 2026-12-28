@@ -1,0 +1,24 @@
+// Les bots de « Dessin téléphoné » (voir commun/essai.js) : ils savent dessiner quelques scènes, et comprennent souvent de travers.
+{
+const T = (c, e, ...p) => ({ c, e, p }), R = (c, e, x, y, rx, ry = rx, a = 0, b = 360) => { const n = Math.max(6, Math.round(Math.abs(b - a) / 12)), p = []; for (let i = 0; i <= n; i++) { const t = (a + (b - a) * i / n) * Math.PI / 180; p.push(x + rx * Math.cos(t), y + ry * Math.sin(t)); } return { c, e, p }; };
+const plein = (c, x, y, rx, ry) => { const l = []; for (let r = 1; r > .1; r -= 50 / Math.max(rx, ry)) l.push(R(c, 2, x, y, rx * r, ry * r)); return l; };
+const SCENES = {
+  "Un chat qui mange une pizza": [...plein(3, 380, 480, 170, 150), T(3, 2, 260, 380, 240, 240, 340, 330), T(3, 2, 420, 330, 520, 240, 500, 380), R(0, 1, 320, 440, 12), R(0, 1, 440, 440, 12), R(0, 1, 380, 520, 40, 30, 0, 180), T(0, 0, 250, 500, 130, 480), T(0, 0, 250, 530, 130, 550), T(4, 2, 640, 520, 980, 420, 960, 660, 640, 520), T(3, 1, 990, 400, 970, 680), R(2, 2, 830, 520, 20), R(2, 2, 910, 590, 20)],
+  "Un bonhomme de neige à la plage": [R(6, 1, 500, 700, 190), R(6, 1, 500, 420, 130), R(0, 1, 455, 395, 10), R(0, 1, 545, 395, 10), T(3, 2, 500, 430, 600, 455), ...plein(4, 1000, 180, 110, 110), T(4, 2, 60, 910, 1140, 910), T(2, 2, 800, 520, 1100, 520), R(2, 1, 950, 520, 150, 110, 180, 360), T(9, 1, 950, 520, 950, 890), T(6, 1, 380, 700, 620, 700)],
+  "Un fantôme qui a peur du noir": [R(0, 1, 600, 400, 220, 230, 180, 360), T(0, 1, 380, 400, 370, 830, 450, 760, 530, 830, 600, 760, 680, 830, 750, 760, 830, 830, 820, 400), R(0, 2, 520, 400, 20, 32), R(0, 2, 680, 400, 20, 32), R(0, 1, 600, 540, 35, 50), R(4, 1, 990, 420, 50, 60), T(9, 1, 990, 490, 990, 680), T(6, 0, 330, 260, 290, 330), T(6, 0, 880, 230, 910, 300)],
+  "Une fusée qui part en vacances": [T(0, 1, 500, 700, 500, 350, 600, 130, 700, 350, 700, 700, 500, 700), R(6, 1, 600, 400, 55), T(2, 2, 500, 560, 390, 740, 500, 700), T(2, 2, 700, 560, 810, 740, 700, 700), T(3, 2, 550, 730, 600, 930, 650, 730), T(4, 1, 580, 740, 600, 850, 620, 740), R(8, 1, 930, 620, 110, 80), R(0, 1, 930, 530, 40, 30, 180, 360), R(4, 1, 200, 200, 70), R(4, 1, 1000, 200, 20), R(4, 1, 280, 500, 15)],
+  "Un escargot très pressé": [...[40, 90, 140, 190].map(r => R(9, 1, 640, 500, r)), T(3, 2, 250, 750, 950, 750), T(3, 2, 300, 740, 270, 560), T(3, 1, 270, 550, 210, 430), T(3, 1, 280, 550, 330, 430), R(0, 1, 210, 415, 14), R(0, 1, 330, 415, 14), T(6, 1, 900, 420, 1130, 420), T(6, 1, 900, 520, 1130, 520), T(6, 1, 920, 620, 1130, 620)],
+  "Une maison qui sourit": [T(2, 2, 260, 450, 600, 160, 940, 450, 260, 450), T(9, 1, 320, 460, 320, 860, 880, 860, 880, 460), R(6, 1, 450, 580, 55), R(6, 1, 750, 580, 55), R(2, 2, 600, 660, 170, 110, 20, 160), T(5, 2, 100, 890, 1100, 890)],
+  "Un poisson avec un chapeau": [R(3, 2, 560, 560, 270, 170), T(3, 2, 820, 560, 1010, 420, 1010, 700, 820, 560), R(0, 1, 420, 510, 16), R(0, 1, 330, 600, 40, 30, -40, 80), T(0, 2, 420, 390, 720, 390), T(0, 2, 480, 370, 480, 210, 660, 210, 660, 370), R(6, 0, 210, 400, 30), R(6, 0, 170, 290, 20)],
+  "Un cactus amoureux": [T(5, 2, 600, 860, 600, 240), T(5, 2, 600, 600, 420, 600, 420, 420), T(5, 2, 600, 680, 790, 680, 790, 470), T(9, 2, 450, 880, 750, 880), R(0, 1, 570, 360, 8), R(0, 1, 640, 360, 8), T(2, 2, 960, 330, 880, 230, 920, 160, 960, 210, 1000, 160, 1040, 230, 960, 330), T(2, 1, 250, 280, 200, 210, 230, 170, 250, 200, 270, 170, 300, 210, 250, 280)],
+};
+const NOMS = Object.keys(SCENES), DESSINS = NOMS.map(n => Trace.coder(SCENES[n])), TRAVERS = ["Mon oncle au réveil", "Une patate qui fait du sport", "Un monstre très poli", "La cantine un lundi", "Un extraterrestre en vacances", "Une dispute entre deux légumes", "Un accident de coiffure", "Le chien du voisin"];
+Essai.robots(b => (e, prive) => {
+  if (e.phase === "etape" && !e.faits.includes(b.moi) && prive?.id === e.id && prive.manche === e.manche && prive.etape === e.etape) {
+    const g = Moteur.genre(e.etape), v = g === "phrase" ? b.pris(NOMS) : g === "dessin" ? DESSINS[NOMS.includes(prive.v) ? NOMS.indexOf(prive.v) : b.hasard(NOMS.length)] : DESSINS.includes(prive.v) && Math.random() < .5 ? NOMS[DESSINS.indexOf(prive.v)] : b.pris(TRAVERS);
+    b.une(["page", e.id, e.manche, e.etape].join(), g === "dessin" ? 5000 : 3000, g === "dessin" ? 14000 : 8000, () => b.s.agir("page", { manche: e.manche, etape: e.etape, v }));
+  }
+  if (e.phase === "montre" && e.ordre[e.carnet] === b.moi) b.une(["tourner", e.id, e.manche, e.carnet, e.page].join(), 3800, 4600, () => b.s.agir("tourner", { manche: e.manche, carnet: e.carnet, page: e.page }));
+  if (e.phase === "vote" && !e.faits.includes(b.moi)) b.une(["vote", e.id, e.manche].join(), 2500, 7000, () => { const l = Moteur.candidats(e, b.s.canaux).filter(d => d.de !== b.moi); if (l.length) return b.s.agir("vote", { manche: e.manche, pour: b.pris(l).cle }); });
+});
+}

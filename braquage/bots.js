@@ -30,12 +30,20 @@ const Equipe = (() => {
     }
     const erreur = e => ({ ronde: () => b.hasard(12), badge: () => b.hasard(12), rangee: () => b.hasard(8), digicode: () => [...e.commun.usees].slice(0, 4).join("") })[e.type]?.();
     return e => {
+      if (e.pause) return;
+      if (e.phase === "route") return b.une([e.id, "voie"].join(), 2500, 7000, () => { if (E().phase === "route") b.s.agir("voie", { v: b.hasard(2), etape: E().etape }); });
+      if (e.phase === "vote") return b.une([e.id, "vote"].join(), 4000, 12000, () => { const l = b.s.joueurs.filter(j => j.id !== b.moi); if (E().phase === "vote") b.s.agir("vote", { v: l[b.hasard(l.length)].id, etape: E().etape }); });
       if (e.phase !== "jeu") return; const cle = [e.id, e.etape].join(), hote = b.s.hote, seconds = b.s.joueurs.filter(j => j.id !== hote).map(j => j.id);
       if (e.main === b.moi) {
         const n = e.commun.coupes?.length ?? 0;
         if (n === 0 && Math.random() < .3 && erreur(e) != null) b.une(cle + "essai", 7000, 11000, () => agir(e, erreur(e)));
         b.une([cle, "main", n, e.fautes].join(), n ? 1500 : 13000, n ? 3000 : 20000, () => agir(E(), solution(E())));
       }
+      // Un bot garde son pouvoir pour une étape tirée au sort ; le traître attend un peu avant de saboter.
+      const moi = e.gens.find(j => j.id === b.moi);
+      if (moi?.pouvoir && !moi.use && moi.pouvoir !== "main") b.une(cle + "don", 25000, 60000, () => { if (E().etape === e.etape && E().phase === "jeu" && Math.random() < .4) b.s.agir("pouvoir", { etape: e.etape }); });
+      if (b.s.prive?.traitre && b.s.prive.sabotages) b.une(cle + "sabotage", 15000, 40000, () => { if (E().etape === e.etape && E().phase === "jeu" && Math.random() < .5) b.s.agir("sabotage", { etape: e.etape }); });
+      if (e.type === "immobile" && e.commun.tenus[hote] && !e.commun.tenus[b.moi]) b.une([cle, "tient", e.fautes, Object.keys(e.commun.tenus).length].join(), 300, 1500, () => { if (!E().commun?.tenus?.[b.moi]) agir(E(), 1); });
       if (e.type === "cles" && e.commun.tours[hote] && !e.commun.tours[b.moi]) b.une([cle, "cle", e.commun.tours[hote]].join(), 60, 450, () => agir(e, 1));
       if (e.type === "pas" && e.commun.de === hote && seconds[e.commun.faits % seconds.length] === b.moi) {
         const avant = e.commun.ecarts.at(-1), attente = avant == null ? 900 : avant > 1.7 ? 400 : avant * 1000 + 1000;

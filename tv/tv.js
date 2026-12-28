@@ -19,6 +19,7 @@
   // Cherche une partie. Vrai si l'écran d'un jeu s'ouvre.
   function essayer(c, fn) {
     Acces.lire(c, function (s, p) {
+      if (p && p.ouverte && p.silence > 180000) return fn(s, "Plus aucun téléphone dans cette partie. Rouvrez l'app pour la reprendre, ou lancez-en une autre.");
       if (p && p.ouverte && ecran(p.jeu)) { Acces.memo("code", c); if (!Cadre.ouvrir(ecran(p.jeu) + "?code=" + c, p.jeu, c)) location.replace(ecran(p.jeu) + "?code=" + c); return; }
       fn(s, p && p.ouverte ? "Ce jeu se joue sur les téléphones. La TV reprendra au prochain jeu TV." : p === null ? (s === 429 ? "La limite gratuite du jour est atteinte. Elle revient demain matin." : s === 403 ? "L'accès est refusé pour le moment." : "Pas de connexion. Vérifie le Wi-Fi de la TV.") : "");
     });
@@ -69,7 +70,7 @@
   if (m) essayer(m[1].toUpperCase(), function (s, t) { suite(m[1].toUpperCase(), s, t); }); else attendre();
   // Le salon joue à un jeu sans écran TV : la TV garde ce code et reprend dès que le salon revient à un jeu TV.
   function suite(c, s, t) {
-    if (t && s === 200) { mot("Ce jeu se joue sur les téléphones. La TV reprendra au prochain jeu TV."); minuterie = setTimeout(function () { essayer(c, function (s2, t2) { suite(c, s2, t2); }); }, 6000); return; }
+    if (t && s === 200) { mot(t); minuterie = setTimeout(function () { essayer(c, function (s2, t2) { suite(c, s2, t2); }); }, 6000); return; }
     mot(t || "Aucune partie avec le code " + c + "."); minuterie = setTimeout(attendre, 4000);
   }
 })();

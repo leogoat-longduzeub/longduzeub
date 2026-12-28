@@ -107,7 +107,103 @@ const MISSIONS = {
 2|mtdv|Place « à l'époque de Napoléon » dans une conversation sans que personne ne réagisse.
 2|mtdv|Place « mon avocat m'a interdit d'en parler » et garde ton sérieux.
 3|mtdv|Place « j'ai failli devenir jongleur » et fais-toi poser une question dessus par {c}.
-3|mtdv|Place « ça me rappelle mon stage chez les pompiers » et tiens l'histoire une minute.`.split("\n"),
+3|mtdv|Place « ça me rappelle mon stage chez les pompiers » et tiens l'histoire une minute.
+1|mtdv|Fais dire « exactement » à {c}.
+1|mtdv|Fais parler {c} de son lit ou de son sommeil.
+1|mtdv|Pose trois questions de suite à {c} sans qu'une affirmation se glisse entre elles.
+1|mtdv|Fais dire un prénom qui commence par M à {c}.
+1|mtd|Fais regarder sous la table ou sous une chaise à {c}.
+1|mtd|Fais bouger {c} d'au moins trois pas.|Sans dire pourquoi.
+1|mtd|Marche derrière {c} pendant dix secondes sans que personne ne réagisse.
+1|mt|Fais lire une étiquette à {c}.
+1|mtdv|Fais citer trois villes à {c} en moins d'une minute.
+1|mtdv|Appelle {c} par un autre prénom et fais-toi corriger.
+2|mtdv|Fais défendre par {c} une opinion ridicule pendant trente secondes.
+2|mtdv|Fais dire « tu as raison » à {c}.
+2|mtdv|Invente un mot et fais-le utiliser par {c}.
+2|mtdv|Fais chercher à {c} une réponse sur son téléphone.
+2|mtdv|Fais parler {c} avec un accent, même deux mots.
+2|mtdv|Lance une fausse info et fais-la répéter par une autre personne.
+2|mtd|Fais porter à {c} quelque chose qui t'appartient pendant deux minutes.
+2|mtd|Fais faire le même geste que toi à {c}, trois fois.
+2|mtd|Glisse un petit objet près {d} et fais-lui demander à qui il est.
+2|mt|Fais goûter à {c} quelque chose qui vient de ton assiette ou de ton verre.|Demande d'abord ses allergies.
+2|mtd|Fais prendre une photo de groupe par {c}.
+2|mtdv|Fais avouer à {c} une série ou une chanson honteuse.
+3|mtdv|Fais dire « c'est toi le chef » à {c}.
+3|mtdv|Fais jouer {c} à un jeu que tu viens d'inventer, avec au moins deux règles.
+3|mtdv|Fais promettre à {c} une chose précise pour demain.
+3|mtdv|Convaincs {c} que vous avez déjà eu cette conversation.
+3|mtd|Fais faire un petit salut ou une révérence à {c}.
+3|mtd|Fais raconter à {c} une histoire debout, devant au moins trois personnes.
+3|mtdv|Fais applaudir {c} par tout le groupe sans donner la vraie raison.
+3|mtd|Fais échanger leurs places à deux autres personnes, dont {c}.`.split("\n"),
+
+  // Histoires : trois étapes avec le même joueur visé, de plus en plus risquées (1, 2 puis 3 points). Ligne : "titre|étape 1|étape 2|étape 3".
+  histoires: `Le faux complot|Demande à voix basse à {c} si tout va bien « après ce qui s'est passé ».|Fais dire à {c} « Quoi, qu'est-ce qui s'est passé ? » ou une phrase du même genre.|Fais chuchoter {c} avec toi à l'écart, au moins trente secondes, devant les autres.
+Le grand service|Fais-toi passer un objet par {c}.|Fais-toi rendre un vrai service par {c}, qui doit se lever pour ça.|Fais dire à {c} « Et puis quoi encore ? », « Tu exagères » ou une phrase du même genre.
+Le sosie|Assieds-toi ou tiens-toi exactement comme {c} pendant une minute.|Répète mot pour mot trois phrases {d}, à des moments différents.|Échange un vêtement ou un accessoire avec {c}.
+L'admirateur secret|Fais un compliment sincère à {c}.|Fais faire un compliment à {c} par quelqu'un d'autre.|Fais applaudir {c} par au moins trois personnes.
+Le mauvais élève|Pose à {c} une question dont tout le monde connaît la réponse.|Fais expliquer quelque chose à {c} pendant une minute entière.|Fais faire un calcul ou une dictée d'une phrase à {c}, comme à l'école.
+La rumeur|Dis à quelqu'un que {c} a un talent caché, à inventer.|Fais poser une question à {c} sur ce talent par quelqu'un d'autre.|Obtiens une démonstration {d}, même ratée.
+Le pari fou|Fais dire « Je parie que » ou « Je suis sûr » à {c}.|Lance un vrai petit défi à {c} et fais-le accepter.|Fais serrer la main à {c} devant un témoin pour conclure un pari ridicule.
+La nostalgie|Fais parler {c} de son enfance.|Fais montrer une vieille photo à {c}.|Fais chanter à {c} une chanson de son enfance, même une seule phrase.
+Le garde du corps|Reste à moins de deux mètres {d} pendant cinq minutes.|Goûte ou vérifie quelque chose pour {c} avant de le lui donner.|Annonce l'arrivée {d} à voix haute dans une pièce ou dans la conversation.
+Le chef|Fais choisir quelque chose à {c} pour tout le groupe.|Fais donner un ordre à {c}, et obéis.|Fais faire un petit discours d'au moins trois phrases à {c}.
+Le menteur|Raconte un petit mensonge à {c}, sans gravité.|Fais répéter ce mensonge par {c} à quelqu'un d'autre.|Fais jurer à {c} que c'est vrai.
+Le voyage|Fais dire à {c} le nom d'un pays.|Fais dire à {c} un mot dans une langue étrangère.|Fais mimer à {c} un avion, un bateau ou un train.`.split("\n"),
+
+  // Mission éclair : tout le monde la voit en même temps, le premier qui la réussit gagne. Ligne : "lieux|texte".
+  eclairs: `mtdv|Fais chanter quelqu'un, au moins une phrase.
+mtdv|Fais dire « d'accord » trois fois à la même personne.
+mtdv|Fais raconter une blague à quelqu'un, jusqu'à la chute.
+mtdv|Fais imiter un animal à quelqu'un.
+mtdv|Fais dire un mot en espagnol à quelqu'un.
+mtdv|Obtiens une vraie anecdote honteuse, avec un lieu et une date.
+mtdv|Fais rire quelqu'un sans dire un seul mot.
+mtdv|Fais deviner un film à quelqu'un sans donner le titre ni un nom.
+mtdv|Trouve quelqu'un qui a le même plat préféré que toi.
+mtdv|Fais dire « bravo » à quelqu'un.
+mtdv|Fais compter quelqu'un à l'envers à partir de dix.
+mtdv|Trouve quelqu'un né le même mois que toi, ou le mois d'après.
+mtd|Fais mettre les deux mains sur la tête à quelqu'un.
+mtd|Rassemble trois personnes sur le même selfie.
+mtd|Échange un vêtement ou un accessoire avec quelqu'un.
+mtd|Fais faire un tour complet sur place à quelqu'un.
+mtd|Gagne un pierre-feuille-ciseaux en trois manches.
+mtd|Fais danser quelqu'un pendant cinq secondes.
+mtd|Fais-toi signer la main ou un papier par deux personnes.
+mtd|Fais lever deux personnes en même temps.
+mt|Fais trinquer quatre verres ensemble.
+mt|Empile cinq objets et fais applaudir ta tour.
+mt|Rapporte un objet bleu, un rouge et un jaune.
+m|Trouve un objet plus vieux que toi et fais-le valider.
+d|Rapporte trois feuilles ou trois cailloux de tailles différentes.
+d|Fais courir quelqu'un sur dix mètres, loin des voitures.
+v|Montre à la caméra l'objet le plus bizarre de ta pièce et obtiens un « wow ».
+v|Fais changer de décor ou de place à quelqu'un.`.split("\n"),
+
+  // Mission commune : tout le groupe doit la réussir, et un traître essaie de la faire rater. Ligne : "lieux|texte".
+  communes: `mtd|Prenez une photo où tout le monde a les bras en l'air, sans que personne ne compte à voix haute.
+mtd|Faites une ronde ou une chaîne où chacun touche l'épaule de son voisin, pendant dix secondes.
+mtdv|Chantez ensemble une chanson entière, ou au moins un refrain, sans que personne ne s'arrête.
+mtdv|Restez tous silencieux pendant une minute entière.
+mtdv|Comptez jusqu'à vingt : un seul nombre par personne à la fois, sans ordre prévu. Si deux personnes parlent ensemble, on recommence.
+mtdv|Racontez une histoire où chacun ajoute une phrase, trois tours complets, sans hésiter plus de cinq secondes.
+mt|Construisez une tour avec un objet apporté par chacun. Elle doit tenir dix secondes.
+mt|Faites passer un verre plein à tout le monde, avec une seule main chacun, sans rien renverser.
+mt|Mettez tous quelque chose de ridicule sur la tête en même temps pendant une minute.
+mt|Échangez toutes vos places sans qu'aucune chaise ne reste vide plus de cinq secondes.
+mtd|Faites le tour du groupe avec un objet sans jamais utiliser les mains.
+mtd|Tenez tous sur un pied pendant vingt secondes en même temps.
+mtdv|Dites tous le même mot en même temps, sans en parler avant. Trois essais.
+mtdv|Trouvez un point commun que tout le groupe partage et que personne ne connaissait.
+mtd|Rangez-vous par date d'anniversaire sans prononcer un seul mot.
+d|Marchez tous au même pas pendant une minute.
+d|Trouvez en cinq minutes un objet de chaque couleur de l'arc-en-ciel.
+t|Trinquez tous ensemble en vous regardant chacun dans les yeux. Si un regard manque, on recommence, trois essais au plus.
+v|Coupez tous votre micro puis rallumez-le exactement en même temps.
+v|Montrez tous à la caméra un objet de la même couleur, en moins d'une minute.`.split("\n"),
 };
 {
   const AIDE = "Ne dis pas le mot toi-même et ne demande pas de le répéter.", ouvert = "mtdv";
@@ -118,6 +214,10 @@ const MISSIONS = {
   });
   mots("f", MISSIONS.faciles, 1); mots("d", MISSIONS.durs, 2);
   MISSIONS.autres.forEach((l, i) => { const [p, lieux, texte, aide = ""] = l.split("|"); table["a" + i] = { genre: "action", pts: +p, lieux, texte, aide, cible: /\{[cd]\}/.test(texte) }; });
+  // Une étape d'histoire a 0 point ici : elle ne sort jamais seule, ses points viennent de sa place.
+  MISSIONS.recits = MISSIONS.histoires.map((l, h) => { const [titre, ...etapes] = l.split("|"); etapes.forEach((texte, n) => { table[`h${h}.${n}`] = { genre: "histoire", pts: 0, lieux: "", texte, aide: "", cible: true }; }); return { titre, n: etapes.length }; });
+  MISSIONS.ensemble = MISSIONS.communes.map(l => { const [lieux, texte] = l.split("|"); return { lieux, texte }; });
+  MISSIONS.vite = MISSIONS.eclairs.map(l => { const [lieux, texte] = l.split("|"); return { lieux, texte }; });
   MISSIONS.table = table;
 }
 if (typeof module !== "undefined") module.exports = MISSIONS;

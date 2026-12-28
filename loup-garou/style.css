@@ -93,7 +93,7 @@ button.tete:active{transform:scale(.96)}
 .grand-signe{width:96px;height:80px;color:var(--doux)}.grand-signe svg{width:100%;height:100%}
 .vedette .rond{width:120px;height:120px;font-size:48px}.vedette b{font-size:24px}.vedette p{margin:0}.couronne{width:64px;height:64px;margin:-52px 0 -8px;order:-1;z-index:1;transform:translateY(26px)}
 .potions{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%;max-width:340px}
-.potion{display:grid;justify-items:center;gap:8px;padding:14px 8px 12px;border:2px solid #0000;border-radius:22px;background:color-mix(in srgb,var(--carte) 88%,#0000);cursor:pointer}.potion svg{display:block;width:72px;height:96px}.potion:disabled{opacity:.45}.potion.choisie{border-color:#fff;background:var(--actif)}.potion.choisie svg{animation:remue .8s}
+.potion{display:grid;justify-items:center;gap:8px;padding:14px 8px 12px;border:2px solid #0000;border-radius:22px;background:color-mix(in srgb,var(--carte) 88%,#0000);cursor:pointer}.potion img{display:block;width:96px;height:96px}.potion:disabled{opacity:.45}.potion.choisie{border-color:#fff;background:var(--actif)}.potion.choisie img{animation:remue .8s}
 @keyframes remue{25%{transform:rotate(-9deg)}60%{transform:rotate(8deg)}}
 
 /* Cartes */
@@ -105,7 +105,7 @@ button.tete:active{transform:scale(.96)}
 .avant{transform:rotateY(180deg);display:flex;flex-direction:column;border:4px solid #ffd9a8;background:var(--nuit)}
 .avant .image{flex:1;min-height:0}.avant .nom{display:grid;padding:7px 4px 9px;text-align:center;background:var(--nuit)}.avant b{font-size:19px;line-height:1.1}.avant small{font-size:14px;color:#9be0b0}
 .avant.camp-loups{border-color:var(--sang)}.avant.camp-loups small{color:#ff8b8b}.avant.camp-seul{border-color:#b58cff}.avant.camp-seul small{color:#d0b5ff}
-.carte-secrete{display:grid;justify-items:center;gap:10px;text-align:center}.aide{margin:0;color:var(--doux)}
+.carte-secrete{text-shadow:0 1px 8px #000c;display:grid;justify-items:center;gap:10px;text-align:center}.aide{margin:0;color:var(--doux)}.carte-secrete .secret.visible{padding:10px 14px;border-radius:16px;background:#0a0f20cc}
 .secret{min-height:112px;opacity:0;transition:opacity .15s}.secret.visible{opacity:1}.secret p{margin:0 0 6px}
 .info{display:flex;align-items:center;justify-content:center;gap:8px;font-weight:600}.info i{flex:none;width:22px;height:22px}.alerte-info{margin:0;padding:10px;border-radius:14px;background:var(--sang);text-align:center}
 .deces{display:flex;flex-wrap:wrap;justify-content:center;gap:16px}.defunt{display:grid;justify-items:center;gap:4px;text-align:center}.defunt b{margin-top:6px;font-size:20px}.defunt small{font-size:15px;color:#f1e6f5}.defunt:not(:only-child) .carte3d{width:38vw;max-width:170px;min-width:0}
@@ -131,3 +131,21 @@ button.tete:active{transform:scale(.96)}
 .grand-signe.bon{color:#5fe09a}.grand-signe.mauvais{color:#ff8b8b}
 .aide-tv{text-align:center}.aide-tv b{color:#fff;font-weight:600}
 .carte-secrete .carte3d{cursor:pointer}
+/* Rythme, équilibre, récit */
+.reglages h2{margin:18px 0 10px}.ligne-roles+.segment{margin-bottom:10px}.reglages .aide-formules{margin-bottom:6px}.reglages .ligne-roles small{display:block;margin:2px 0 0;font-size:14px}
+.equilibre b{color:#fff}.equilibre[data-camp=loups] b{color:#ff9aa0}.equilibre[data-camp=village] b{color:#a9c4ff}
+.recit-partie{width:100%;text-align:left}.recit-partie section{padding:0 16px 14px}.recit-partie h3{margin:0 0 4px;font-size:17px}.recit-partie ul{margin:0;padding:0;list-style:none;display:grid;gap:4px;color:#ffffffd9;font-size:16px;line-height:1.35}.recits{display:grid;gap:10px}
+/* Les morts */
+.outre{display:grid;gap:10px;margin-top:22px;padding:16px;border-radius:22px;background:color-mix(in srgb,var(--carte) 92%,#0000)}.outre h2{margin:0;font-size:20px}.outre h2:not(:first-child){margin-top:12px}.outre .note{margin:0;color:var(--doux)!important}
+.puces{display:flex;flex-wrap:wrap;gap:8px}.puces button{min-height:44px;padding:8px 16px;border:0;border-radius:22px;background:#ffffff1a;font-size:16px;cursor:pointer}.puces button[aria-pressed=true]{background:#fff;color:#111}.puces button:disabled:not([aria-pressed=true]){opacity:.45}
+.tout .sorti{opacity:.5}
+.souffle{display:grid;gap:2px;margin:16px 0 0;padding:14px;border-radius:18px;background:color-mix(in srgb,var(--carte) 90%,#0000);text-align:center}.souffle small{color:var(--doux);font-size:15px}.souffle b{font-size:28px;line-height:1.2}
+.parole .rond{animation:parler 1s ease-in-out infinite alternate}@keyframes parler{to{transform:scale(1.050)}}
+.minuteur.presse{animation:parler .5s infinite alternate}
+.temps-ecoule:after{content:"";position:fixed;z-index:70;inset:0;pointer-events:none;background:#ff5a5a;animation:eclair 1.5s both}@keyframes eclair{0%,40%,80%{opacity:0}20%,60%{opacity:.6}100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){.parole .rond,.minuteur.presse{animation:none}}
+
+.note.equilibre{margin-top:14px}
+
+/* Rôles qui demandent plus de monde */
+.catalogue .impossible{background:transparent;box-shadow:inset 0 0 0 1px #ffffff1c}.impossible .vignette{filter:grayscale(1) brightness(.7);opacity:.45}.impossible b,.catalogue .impossible p{color:var(--doux)}

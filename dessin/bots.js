@@ -1,5 +1,5 @@
 // Les bots de « Dessin en direct » (voir commun/essai.js). Ils savent dessiner quelques mots, buzzent et disent leur réponse à l'écran.
-// Leurs réponses s'affichent sur le téléphone, et la tienne s'écrit : le bot qui dessine la compare à son mot.
+// Ils n'entendent rien : dans une partie d'essai, les réponses s'écrivent toujours.
 const Bots = (() => {
   const pas = (x0, y0, x1, y1, n = Math.max(1, Math.round(Math.hypot(x1 - x0, y1 - y0) / 30))) => Array.from({ length: n }, (_, i) => [x0 + (x1 - x0) * (i + 1) / n, y0 + (y1 - y0) * (i + 1) / n]).flat();
   // Un trait : couleur, épaisseur, points [x, y, x, y…] reliés par des lignes droites, ou par un arc.
@@ -27,38 +27,32 @@ const Bots = (() => {
     "arc-en-ciel": ["Expression ou idée", ...[2, 3, 4, 5, 6, 7].map((c, i) => R(c, 2, 600, 780, 470 - i * 55, 470 - i * 55, 180, 360)), R(6, 1, 170, 800, 90, 50), R(6, 1, 1030, 800, 90, 50)],
   };
   const LISTE = Object.entries(DESSINS).map(([mot, [theme, ...traits]]) => ({ mot, theme, traits }));
-  const LETTRES = t => t.toLowerCase().replace(/œ/g, "oe").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/^\s*(les|le|la|l'|l’|des|une|un|du)\s*(?=\S{3})/, (m, a) => /['’]$/.test(a) || /\s$/.test(m) ? "" : m).replace(/[^a-z0-9]/g, "").replace(/[sx]$/, "");
-  function ecart(a, b) { let l = [...Array(b.length + 1).keys()]; for (let i = 1; i <= a.length; i++) { const n = [i]; for (let j = 1; j <= b.length; j++) n[j] = Math.min(l[j] + 1, n[j - 1] + 1, l[j - 1] + (a[i - 1] !== b[j - 1])); l = n; } return l.at(-1); }
-  const pareil = (a, b) => { a = LETTRES(a); b = LETTRES(b); return !!a && ecart(a, b) <= (b.length > 5 ? 1 : 0); };
   const secret = () => Essai.salle?.canaux.arbitre?.data.mot, bot = id => id !== Essai.salle?.hote.moi;
-  const dites = new Map(), juges = new Map(); let ecrite = null;
+  const dites = new Map();
 
   // Ce que dit celui qui a buzzé ; la même réponse tant que ce buzz dure.
   function reponse(e) {
-    if (!e.buzz || !bot(e.buzz)) return ecrite?.cle === e.id + e.tour + e.buzz + e.rate?.n ? ecrite.texte : "";
     const cle = [e.id, e.tour, e.buzz, e.rate?.n].join(); if (dites.has(cle)) return dites.get(cle);
     const m = secret(); if (!m) return ""; const deja = [...dites].filter(([k]) => k.startsWith(e.id + "," + e.tour + ",")).map(([, v]) => v), chance = .2 + .25 * deja.length + (e.indices ?? 0) * .15;
     const memes = [...(MOTS[m.theme] ?? Object.values(MOTS)[0])].flat().filter(x => x !== m.mot && !deja.includes(x));
     const r = Math.random() < chance ? m.mot : memes[Math.floor(Math.random() * memes.length)]; dites.set(cle, r); return r;
   }
-  // La réponse écrite par le joueur : le bot qui dessine la juge.
-  function repondre(e, texte) { ecrite = { cle: e.id + e.tour + e.buzz + e.rate?.n, texte }; juges.get(e.dessinateur)?.(e, pareil(texte, secret()?.mot ?? "")); }
-  // Les bots ne reçoivent que des mots qu'ils savent dessiner, et le joueur a plus de temps pour écrire sa réponse.
+  // Les bots ne reçoivent que des mots qu'ils savent dessiner, et tout le monde écrit ses réponses.
   function preparer({ etat, arbitre }) {
     let sac = []; const tirer = () => { if (!sac.length) sac = LISTE.map(x => [Math.random(), x]).sort((a, b) => a[0] - b[0]).map(x => x[1]); const { mot, theme } = sac.pop(); return { mot, theme }; };
-    arbitre.trios = arbitre.trios.map((t, i) => bot(etat.gens[i % etat.gens.length].id) ? [tirer(), tirer(), tirer()] : t); etat.reponse = 25000;
+    arbitre.trios = arbitre.trios.map((t, i) => bot(etat.gens[i % etat.gens.length].id) ? [tirer(), tirer(), tirer()] : t); etat.ecrit = true;
   }
 
   if (typeof Essai !== "undefined") Essai.robots(b => {
     let n = Math.floor(Math.random() * 1000), suite = null; const E = () => b.L.etat;
-    juges.set(b.moi, (e, bon) => b.L.envoyer("hote", "juge", { tour: e.tour, pour: e.buzz, bon }));
     const envoyer = (e, o, r) => b.L.envoyer("tv", "trait", { p: e.id, d: e.tour, n: ++n, o, ...(r && { r: 1 }) });
     // Dessine petit à petit ; s'arrête pendant qu'un joueur répond.
+    // À deux, chacun reste dans sa moitié ; un mot inconnu donne un joyeux gribouillis.
     function dessiner(e, mot) {
-      const traits = LISTE.find(x => x.mot === mot)?.traits; if (!traits) return;
-      const dx = Math.round((Math.random() - .5) * 80), ordres = traits.flatMap(t => { const p = t.p.map((v, i) => Math.round(v + (i % 2 ? 0 : dx) + (Math.random() - .5) * 6)), l = [[0, t.c, t.e, p[0], p[1]]]; for (let i = 2; i < p.length; i += 6) l.push([1, ...p.slice(i, i + 6)]); l.push([4], null); return l; });
+      const moitie = !e.second ? x => x : e.second === b.moi ? x => 615 + x * .48 : x => x * .48, traits = (LISTE.find(x => x.mot === mot)?.traits ?? [S(b.hasard(8) + 2, 1, 600, 500, 40, 330, 3)]).map(t => ({ ...t, p: t.p.map((v, i) => i % 2 ? v : moitie(v)) }));
+      const dx = e.second ? 0 : Math.round((Math.random() - .5) * 80), ordres = traits.flatMap(t => { const p = t.p.map((v, i) => Math.round(v + (i % 2 ? 0 : dx) + (Math.random() - .5) * 6)), l = [[0, t.c, t.e, p[0], p[1]]]; for (let i = 2; i < p.length; i += 6) l.push([1, ...p.slice(i, i + 6)]); l.push([4], null); return l; });
       envoyer(e, [], true); let i = 0, k = 0;
-      const avancer = () => { const x = E(); if (x?.id !== e.id || x.tour !== e.tour || i >= ordres.length || b.s.fini || !["dessin", "buzz"].includes(x.phase)) return; let attente = 90; if (x.phase === "dessin") { const o = ordres[i++]; if (o) envoyer(e, [o]); else attente = 700; } b.une(["trait", e.id, e.tour, k++].join(), attente, attente + 30, avancer); };
+      const avancer = () => { const x = E(); if (x?.id !== e.id || x.tour !== e.tour || i >= ordres.length || b.s.fini || !["dessin", "buzz"].includes(x.phase)) return; let attente = 90; if (x.phase === "dessin" && !x.pause) { const o = ordres[i++]; if (o) envoyer(e, [o]); else attente = 700; } b.une(["trait", e.id, e.tour, k++].join(), attente, attente + 30, avancer); };
       avancer();
     }
     // Une idée de temps en temps, tant que le dessin n'est pas trouvé.
@@ -67,12 +61,14 @@ const Bots = (() => {
       if (x.phase === "dessin" && !(x.bloques?.[b.moi] > b.L.maintenant())) b.L.envoyer("hote", "buzz", { tour: e.tour, t: b.L.maintenant() }); chercher(e, k + 1);
     });
     return e => {
-      const cle = [e.id, e.tour, e.phase, e.rate?.n].join(), mien = e.dessinateur === b.moi;
+      if (e.pause) return;
+      const cle = [e.id, e.tour, e.phase, e.rate?.n].join(), mien = e.dessinateur === b.moi, artiste = mien || e.second === b.moi;
       if (e.phase === "choix" && mien) b.une(cle, 1500, 3500, () => b.L.envoyer("hote", "choix", { tour: e.tour, i: b.hasard(3) }));
-      if (e.phase === "dessin" && mien && b.s.prive?.tour === e.tour && b.s.prive.mot && suite !== e.id + e.tour) { suite = e.id + e.tour; dessiner(e, b.s.prive.mot); }
-      if (e.phase === "dessin" && !mien) chercher(e, 0);
-      if (e.phase === "buzz" && mien && bot(e.buzz)) b.une(cle, 2500, 4000, () => b.L.envoyer("hote", "juge", { tour: e.tour, pour: e.buzz, bon: pareil(reponse(e), secret()?.mot ?? "") }));
+      if (e.phase === "dessin" && artiste && b.s.prive?.tour === e.tour && b.s.prive.mot && suite !== e.id + e.tour) { suite = e.id + e.tour; dessiner(e, b.s.prive.mot); }
+      if (e.phase === "dessin" && !artiste) chercher(e, 0);
+      if (e.phase === "buzz" && e.buzz === b.moi && !e.texte) b.une(cle, 2500, 4000, () => b.L.envoyer("hote", "reponse", { tour: e.tour, texte: reponse(e) }));
+      if (e.phase === "buzz" && mien && e.texte) b.une(cle + "juge", 1500, 2500, () => b.L.envoyer("hote", "juge", { tour: e.tour, pour: e.buzz, bon: false })); // le bon mot est déjà reconnu tout seul
     };
   });
-  return { reponse, repondre, preparer };
+  return { preparer };
 })();

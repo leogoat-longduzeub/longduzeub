@@ -10,6 +10,7 @@ var UNIVERS = {
     menace: "l'arrivée de la police", gagne: "Coffre vidé !", perdu: "La police est là !", monnaie: "€", images: { gagne: "money_bag", perdu: "police_car" },
     signes: { couronne: ["la couronne", "crown"], etoile: ["l'étoile", "star"], lune: ["la lune", "crescent_moon"], cle: ["la clé", "cle"], eclair: ["l'éclair", "eclair"], rubis: ["le rubis", "gem_stone"], piece: ["la pièce d'or", "coin"], chapeau: ["le chapeau", "chapeau"] },
     roles: ["le cerveau", "les doigts de fée", "l'œil de lynx", "l'oreille fine", "la tête brûlée", "le sang-froid", "l'as du volant", "la grande bouche", "l'ombre", "le plan B"],
+    route: ["Par le toit", "Par les égouts"], fige: "eye",
     etapes: {
       ronde: ["La ronde des gardes", "À quelle heure personne ne surveille l'entrée ?", "a la montre", "Vous êtes dedans"],
       digicode: ["Le digicode", "4 chiffres différents parmi les 5 touches usées", "est devant le clavier", "La porte est ouverte"],
@@ -19,6 +20,7 @@ var UNIVERS = {
       courant: ["Le générateur", "Allumez toutes les lampes", null, "Le courant est revenu"],
       lasers: ["Le couloir des lasers", "Menez le pion jusqu'à la porte verte", null, "Couloir traversé"],
       cles: ["Les clés jumelles", "Tournez toutes les clés en même temps", null, "Le sas s'ouvre"],
+      immobile: ["Les détecteurs de mouvement", "Figez-vous, la moindre secousse déclenche tout", null, "Les capteurs se sont rendormis"],
       coffre: ["Le coffre-fort", "La combinaison se lit de gauche à droite", "a la main sur la molette", "Le coffre est ouvert"]
     },
     ronde: { qui: ["Bruno", "Inès", "Karim", "Odette", "Sacha", "Lucien", "Fatou", "Marcel", "Nadia", "Yvon"], fait: "surveille l'entrée" },
@@ -31,6 +33,7 @@ var UNIVERS = {
     cibles: [["Gringotts, minuit", "la Pierre philosophale"], ["La Réserve interdite", "le Retourneur de temps"], ["Le bureau de Rusard", "la carte du Maraudeur"], ["La Chambre des secrets", "l'épée de Gryffondor"]],
     menace: "l'arrivée des Détraqueurs", gagne: "Méfait accompli !", perdu: "Les Détraqueurs sont là !", monnaie: "Gallions", images: { gagne: "gem_stone", perdu: "skull" },
     roles: ["l'Attrapeur", "le préfet en chef", "la meilleure note en potions", "le Fourchelang", "l'Animagus", "le gardien des clés", "l'elfe libre", "le roi des farces", "la vieille chouette", "le Moldu de service"],
+    route: ["Par le passage secret", "Par les escaliers"], fige: "eye",
     etapes: {
       quiz: ["Le heurtoir de Serdaigle", "Pour entrer, il faut répondre juste", null, "L'aigle vous laisse passer"],
       ronde: ["Après le couvre-feu", "Quand le couloir du troisième étage est-il vide ?", "guette dans le couloir", "Personne ne vous a vus"],
@@ -41,6 +44,7 @@ var UNIVERS = {
       courant: ["La Grande Salle", "Rallumez toutes les bougies flottantes", null, "La Grande Salle est illuminée"],
       lasers: ["La carte du Maraudeur", "Rejoignez la porte sans croiser personne", null, "Méfait accompli"],
       cles: ["La porte du dragon", "Lancez tous le sort en même temps", null, "Alohomora !"],
+      immobile: ["Le chien à trois têtes", "Il s'est endormi, ne le réveillez pas", null, "Il ronfle toujours"],
       coffre: ["Le coffre des gobelins", "Les médaillons donnent la combinaison", "pose la main sur le coffre", "Le coffre reconnaît votre main"]
     },
     ronde: { qui: ["Rusard", "Miss Teigne", "Rogue", "McGonagall", "Peeves", "Le Baron Sanglant", "Percy", "Hagrid", "Ombrage", "Nick Quasi-Sans-Tête"], fait: "passe dans le couloir", image: "cat" },
@@ -56,6 +60,7 @@ var UNIVERS = {
     cibles: [["Isla Nublar, sous l'orage", "les embryons de la chambre froide"], ["Le laboratoire du parc", "le moustique dans l'ambre"], ["Le centre des visiteurs", "le dernier œuf de raptor"]],
     menace: "la fuite du T-Rex", gagne: "L'hélicoptère décolle !", perdu: "Le T-Rex est sorti !", monnaie: "$", images: { gagne: "helicopter", perdu: "t-rex" },
     roles: ["le paléontologue", "la paléobotaniste", "le mathématicien du chaos", "le garde-chasse", "le patron qui dépense sans compter", "l'informaticien louche", "l'avocat", "le petit qui sait tout", "la hackeuse", "le soigneur de raptors"],
+    route: ["Par la jungle", "Par la route du parc"], fige: "t-rex",
     etapes: {
       quiz: ["La visite guidée", "Le guide vérifie que vous êtes de vrais experts", null, "Bienvenue au parc"],
       digicode: ["La clôture électrique", "10 000 volts : ne vous trompez pas de code", "est devant la clôture", "La clôture est coupée"],
@@ -65,11 +70,12 @@ var UNIVERS = {
       places: ["Les enclos", "Qui vit dans quel enclos ?", "a le plan du parc", "Tous les dinosaures sont rentrés"],
       rangee: ["La couveuse", "Trouvez l'œuf de raptor", "a les mains dans la couveuse", "Œuf récupéré, il a bougé"],
       lasers: ["Les hautes herbes", "Traversez sans marcher sur un raptor", null, "Vous êtes sortis des hautes herbes"],
-      cles: ["Ne bougez plus", "Figez-vous tous en même temps, sa vue dépend du mouvement", null, "Il ne vous a pas vus"],
+      cles: ["Les portes du parc", "Verrouillez toutes les portes en même temps", null, "Les raptors sont enfermés"],
+      immobile: ["Ne bougez plus", "Sa vue dépend du mouvement : figez-vous tous", null, "Il ne vous a pas vus"],
       coffre: ["La chambre froide", "Les médaillons ouvrent la réserve d'embryons", "a la main sur la vanne", "La chambre froide est ouverte"]
     },
     terminal: { style: "adn", mots: "RAPTOR AMBRE FOSSILE GENOME GRIFFE JURASSIC CHAOS CLONE JUNGLE VOLCAN ENCLOS REPTILE TROPIQUE ORAGE" },
-    rangee: "oeuf", courant: {}, lasers: { danger: ["raptor", "raptors", "lizard"], pion: "jeep", sortie: "helicopter" }, cles: { bouton: "Figé !", fait: "Tu ne bouges plus", image: "eye" },
+    rangee: "oeuf", courant: {}, lasers: { danger: ["raptor", "raptors", "lizard"], pion: "jeep", sortie: "helicopter" }, cles: { bouton: "Verrouiller", fait: "Porte fermée", image: "door" },
     places: { prep: "dans", items: [["le T-Rex", "t-rex"], ["le brachiosaure", "sauropod"], ["le raptor", "lizard"], ["le spinosaure", "spinosaure"], ["la chèvre", "goat"]], lieux: [["l'enclos au volcan", "volcano"], ["l'enclos au palmier", "palm_tree"], ["l'enclos à la vague", "water_wave"], ["l'enclos au rocher", "rock"], ["l'enclos au grand arbre", "deciduous_tree"], ["l'enclos à l'os", "bone"]] },
     signes: { trex: ["le T-Rex", "t-rex"], long: ["le long cou", "sauropod"], moustique: ["le moustique", "mosquito"], oeuf: ["l'œuf", "egg"], os: ["l'os", "bone"], adn: ["l'ambre", "ambre"], volcan: ["le volcan", "volcano"], palmier: ["le palmier", "palm_tree"] },
     quiz: [["Dans le film, où trouve-t-on le sang de dinosaure ?", "Dans un moustique pris dans l'ambre", "Dans un os gelé", "Dans un œuf fossile", "Dans la lave", "Dans une dent", "Dans une grenouille"], ["Quel ADN complète celui des dinosaures ?", "Celui d'une grenouille", "Celui d'une poule", "Celui d'un crocodile", "Celui d'un requin", "Celui d'un serpent", "Celui d'un humain"], ["Comment s'appelle l'île du premier parc ?", "Isla Nublar", "Isla Sorna", "Isla Bonita", "Isla Grande", "Isla Muerta", "Isla Verde"], ["Quel animal sert de repas au T-Rex ?", "Une chèvre", "Une vache", "Un mouton", "Un cochon", "Une poule", "Un âne"], ["Dans le film, comment échapper au T-Rex ?", "Ne plus bouger", "Crier très fort", "Grimper à un arbre", "Plonger dans l'eau", "Courir en zigzag", "Faire du feu"], ["Quelle phrase dit Ian Malcolm ?", "La vie trouve toujours un chemin", "La vie est un long fleuve", "La nature a horreur du vide", "La vie est une fête", "Le hasard fait bien les choses", "Tout finit par arriver"], ["Que veut dire « Tyrannosaurus rex » ?", "Roi des lézards tyrans", "Grande dent rouge", "Géant à petits bras", "Monstre affamé", "Terreur du ciel", "Vieux dragon"], ["Quelle était la vraie taille d'un vélociraptor ?", "Celle d'une dinde", "Celle d'un humain", "Celle d'un cheval", "Celle d'une vache", "Celle d'une girafe", "Celle d'une souris"]]
@@ -80,6 +86,7 @@ var UNIVERS = {
     cibles: [["Arrakis, au coucher du soleil", "la réserve d'épice des Harkonnen"], ["Le palais d'Arrakeen", "l'eau de vie du Mahdi"], ["Le Sietch Tabr", "le crochet du premier faiseur"]],
     menace: "l'arrivée du ver géant", gagne: "L'épice est à vous !", perdu: "Le ver vous a avalés !", monnaie: "solaris", images: { gagne: "epice", perdu: "worm" },
     roles: ["l'élu, peut-être", "la Révérende Mère", "le Mentat", "le maître d'armes", "le chef Fremen", "le pilote d'ornithoptère", "le planétologue", "le navigateur de la Guilde", "l'espionne", "le contrebandier"],
+    route: ["Par la tempête", "Par les rochers"], fige: "worm",
     etapes: {
       quiz: ["Le Gom Jabbar", "Gardez la main dans la boîte et répondez", null, "Vous êtes humains"],
       ronde: ["Les patrouilles Harkonnen", "Quand le désert est-il libre ?", "observe aux jumelles", "La voie est libre"],
@@ -90,6 +97,7 @@ var UNIVERS = {
       ordre: ["Le paquetage du désert", "Préparez le fremkit dans le bon ordre", "prépare le sac", "Le fremkit est prêt"],
       lasers: ["Le désert profond", "Rejoignez le rocher en évitant les vers", null, "Vous êtes sur la roche"],
       cles: ["Chevaucher le ver", "Plantez tous vos crochets en même temps", null, "Vous chevauchez Shai-Hulud"],
+      immobile: ["Le ver tout proche", "Plus un geste, il sent la moindre vibration", null, "Le ver s'éloigne"],
       coffre: ["La réserve d'épice", "Les médaillons ouvrent le silo", "a la main sur le silo", "L'épice coule à flots"]
     },
     ronde: { qui: ["Rabban", "Piter", "Feyd-Rautha", "Un Sardaukar", "Le Baron", "Un ornithoptère", "Une moissonneuse", "Le docteur Yueh", "Un chasseur-tueur", "Un espion"], fait: "survole le désert", image: "helicopter" },
@@ -106,6 +114,7 @@ var UNIVERS = {
     cibles: [["La tour des Avengers", "les Pierres d'Infinité"], ["Une base de l'Hydra", "le sceptre de Loki"], ["Le vaisseau de Thanos", "le Gant de l'Infini"]],
     menace: "le claquement de doigts", gagne: "L'univers est sauvé !", perdu: "Thanos a claqué des doigts !", monnaie: "vies sauvées", images: { gagne: "gem_stone", perdu: "gant" },
     roles: ["le génie milliardaire", "le soldat centenaire", "le dieu du tonnerre", "le géant vert", "l'espionne", "l'archer", "l'araignée du quartier", "le roi du Wakanda", "le sorcier suprême", "le raton laveur"],
+    route: ["Par les airs", "Par les sous-sols"], fige: "eye",
     etapes: {
       quiz: ["L'entretien de Nick Fury", "Fury veut savoir si vous méritez l'équipe", null, "Bienvenue dans l'équipe"],
       digicode: ["L'ascenseur de la tour", "Jarvis attend le code des étages", "est dans l'ascenseur", "Jarvis vous salue"],
@@ -116,6 +125,7 @@ var UNIVERS = {
       places: ["Les Pierres d'Infinité", "Où est cachée chaque pierre ?", "a la carte de la galaxie", "Toutes les pierres sont trouvées"],
       lasers: ["L'attaque des drones", "Traversez la ville sans croiser un drone", null, "Vous avez semé les drones"],
       cles: ["Le rassemblement", "Criez tous en même temps", null, "Avengers, rassemblement !"],
+      immobile: ["Le scanner de la tour", "Restez figés pendant que le scanner passe", null, "Le scanner n'a rien vu"],
       coffre: ["Le Gant de l'Infini", "Les médaillons ouvrent la vitrine du Gant", "a la main sur le Gant", "Le Gant est à vous"]
     },
     terminal: { style: "glyphes", mots: "BOUCLIER MARTEAU ASGARD WAKANDA HYDRA THANOS ARMURE INFINI GALAXIE TONNERRE SCEPTRE VISION PORTAIL HEROS" },
@@ -131,6 +141,7 @@ var UNIVERS = {
     cibles: [["Albuquerque, en plein désert", "les barils de billets de Heisenberg"], ["Le lavomatic", "la caisse noire de Gus"], ["Le cabinet de Saul", "le téléphone secret"]],
     menace: "la descente des stups", gagne: "Le magot est à vous !", perdu: "Les stups sont là !", monnaie: "$", images: { gagne: "billets", perdu: "gyrophare" },
     roles: ["le prof de chimie", "l'ancien élève", "l'avocat véreux", "le nettoyeur", "le roi du poulet", "le beau-frère de la police", "la comptable", "l'expert en minéraux", "le vieux à la sonnette", "le livreur de pizza"],
+    route: ["Par l'autoroute", "Par le désert"], fige: "alembic",
     etapes: {
       quiz: ["L'interro surprise", "Le prof ramasse les copies", null, "Vingt sur vingt"],
       ronde: ["La planque des stups", "Quand la rue est-elle vide ?", "guette par les stores", "La rue est vide"],
@@ -142,6 +153,7 @@ var UNIVERS = {
       ordre: ["Le camping-car", "Chargez tout dans le bon ordre", "charge le camping-car", "On démarre"],
       cles: ["Le grand aimant", "Allumez tous l'aimant en même temps", null, "Les preuves sont effacées"],
       lasers: ["La piste du désert", "Rejoignez les barils sans croiser la police", null, "Vous avez semé la police"],
+      immobile: ["La balance du labo", "Un tremblement et tout est à repeser", null, "Pesée parfaite"],
       coffre: ["Les barils enterrés", "Les médaillons donnent les coordonnées", "tient la pelle", "Le magot est déterré"]
     },
     ronde: { qui: ["Hank", "Gomez", "Un voisin", "Le facteur", "Une patrouille", "Mike", "Tuco", "Le livreur de pizza", "Un hélicoptère", "Todd"], fait: "passe dans la rue", image: "police_car" },
@@ -157,6 +169,7 @@ var UNIVERS = {
     cibles: [["À bord de l'Étoile noire", "les plans de la station"], ["Le palais de Jabba", "le capitaine pris dans la carbonite"], ["Un croiseur impérial", "le cristal kyber de Vador"]],
     menace: "le tir de l'Étoile noire", gagne: "La Rébellion triomphe !", perdu: "L'Empire contre-attaque !", monnaie: "crédits", images: { gagne: "trophy", perdu: "full_moon" },
     roles: ["le jeune fermier", "la princesse", "le contrebandier", "le copilote poilu", "le vieil ermite", "le droïde bavard", "le droïde qui bipe", "le petit maître vert", "le chasseur de primes", "l'Ewok"],
+    route: ["Par l'hyperespace", "Par les débris"], fige: "nebuleuse",
     etapes: {
       quiz: ["Le conseil des Jedi", "Le conseil teste vos connaissances", null, "La Force est avec vous"],
       ronde: ["Les patrouilles impériales", "Quand le hangar est-il désert ?", "regarde le radar", "Le hangar est vide"],
@@ -167,6 +180,7 @@ var UNIVERS = {
       rangee: ["La grotte de cristal", "Un seul cristal kyber vous appelle", "tend la main vers les cristaux", "Votre sabre s'allume"],
       lasers: ["Le champ d'astéroïdes", "Ne me parlez jamais de probabilités", null, "Vous êtes passés"],
       cles: ["La Force", "Utilisez la Force tous ensemble", null, "Le vaisseau sort du marais"],
+      immobile: ["La méditation", "Restez immobiles, la Force fait le reste", null, "L'esprit est clair"],
       coffre: ["La salle des plans", "Les médaillons ouvrent les archives", "a la main sur les archives", "Vous avez les plans"]
     },
     ronde: { qui: ["Dark Vador", "Tarkin", "Boba Fett", "Un stormtrooper", "Un droïde sonde", "L'Empereur", "Un chasseur TIE", "Un officier", "Un garde rouge", "Une troupe des neiges"], fait: "passe dans le hangar", image: "robot" },
@@ -182,6 +196,7 @@ var UNIVERS = {
     cibles: [["Les mines de la Moria", "l'Anneau unique"], ["La montagne du dragon", "l'Arkenstone"], ["La tour de Saroumane", "la pierre de vision"]],
     menace: "l'arrivée des Nazgûl", gagne: "Vous avez l'Anneau !", perdu: "L'Œil vous a vus !", monnaie: "pièces d'or", images: { gagne: "ring", perdu: "eye" },
     roles: ["le porteur de l'Anneau", "le jardinier fidèle", "le magicien en retard", "l'héritier du trône", "l'elfe aux flèches", "le nain à la hache", "le petit gourmand", "le cousin gaffeur", "la dame blanche", "la créature aux deux voix"],
+    route: ["Par la montagne", "Par la mine"], fige: "eye",
     etapes: {
       quiz: ["Énigmes dans le noir", "Qu'est-ce que nous avons dans notre poche ?", null, "La créature vous laisse passer"],
       terminal: ["Les portes de la Moria", "Parlez, ami, et entrez", "lit les runes", "Les portes s'ouvrent"],
@@ -192,6 +207,7 @@ var UNIVERS = {
       rangee: ["Les cristaux de vision", "Un seul montre la vérité", "se penche sur les cristaux", "Vous avez vu la vérité"],
       lasers: ["Les plaines du Mordor", "On n'entre pas si facilement au Mordor", null, "Vous êtes au pied de la montagne"],
       cles: ["Vous ne passerez pas", "Frappez tous le pont en même temps", null, "Le monstre tombe dans l'abîme"],
+      immobile: ["Sous le manteau elfique", "L'œil regarde par ici, ne bougez plus", null, "L'œil regarde ailleurs"],
       coffre: ["Le trésor du roi", "Les médaillons ouvrent la salle du trésor", "a la main sur la porte de pierre", "La salle du trésor est ouverte"]
     },
     ronde: { qui: ["Un Nazgûl", "Un troll", "Grishnákh", "Une bande d'orques", "Un Uruk-hai", "Gollum", "Un warg", "Saroumane", "Shelob", "Un corbeau espion"], fait: "garde la porte noire", image: "troll" },
@@ -208,6 +224,7 @@ var UNIVERS = {
     cibles: [["Le laboratoire de Hawkins", "le dossier du numéro onze"], ["Le Monde à l'envers", "la clé du portail"], ["Le centre commercial Starcourt", "le code secret des Russes"]],
     menace: "l'arrivée du Démogorgon", gagne: "Le portail est refermé !", perdu: "Le Démogorgon est là !", monnaie: "gaufres", images: { gagne: "waffle", perdu: "poulpe" },
     roles: ["le maître du donjon", "la fille aux gaufres", "le roi du lance-pierre", "le garçon sans dents de devant", "le shérif", "la mère aux guirlandes", "le beau gosse à la batte", "la grande sœur", "la reine du skate", "le prof de sciences"],
+    route: ["Par la forêt", "Par la voie ferrée"], fige: "eye",
     etapes: {
       quiz: ["Le club radio", "Donnez le bon mot de passe au talkie-walkie", null, "Bien reçu, à vous"],
       terminal: ["Le mur de Joyce", "Les guirlandes épellent un mot", "lit le mur", "Il est vivant"],
@@ -218,6 +235,7 @@ var UNIVERS = {
       courant: ["Les guirlandes", "Allumez toutes les ampoules du salon", null, "Il a répondu : oui"],
       lasers: ["Le Monde à l'envers", "Avancez sans réveiller les créatures", null, "Vous avez trouvé le passage"],
       cles: ["Le pouvoir d'Onze", "Tendez tous la main en même temps", null, "La camionnette s'envole"],
+      immobile: ["La créature du couloir", "Elle vous cherche. Plus un geste", null, "Elle est repartie"],
       coffre: ["Le portail", "Les médaillons referment le portail", "a la main sur la console", "Le portail se referme"]
     },
     ronde: { qui: ["Le docteur Brenner", "Une camionnette", "Un soldat", "Hopper", "Un agent secret", "Un savant", "Billy", "Un Démochien", "Un hélicoptère", "Madame Wheeler"], fait: "passe devant le labo", image: "minibus" },

@@ -50,7 +50,7 @@ button{touch-action:manipulation}
 .avis:disabled{cursor:default}.avis:disabled[aria-pressed=false]{opacity:.35}
 .auteurs{display:flex}.auteurs .av+.av{margin-left:-12px}
 .reponses strong{flex:none;min-width:1.6em;color:var(--teal);font-size:24px;text-align:right}.refusee strong{color:var(--doux)}
-.verdict.anime li{animation:monter .35s calc(var(--n)*70ms) cubic-bezier(.2,.9,.3,1) both}
+.verdict.anime li{animation:monter .35s var(--n) cubic-bezier(.2,.9,.3,1) both}
 @keyframes monter{from{transform:translateY(18px);opacity:0}}
 /* Scores */
 .scores b{display:block;font-weight:600;font-size:17px;overflow-wrap:anywhere}.scores strong{flex:none;font-size:17px}
@@ -80,3 +80,25 @@ button{touch-action:manipulation}
 @media(max-height:620px){.lettre.geante{width:120px;height:120px;border-radius:34px;font-size:80px}.apercu li{padding:7px 12px}}
 @media(prefers-reduced-motion:reduce){.lettre.geante.fixe,.presse,.elus .av,.verdict.anime li{animation:none}.avis,.bascule i::before{transition:none}}
 .reponses b::first-letter,.palmares b::first-letter{text-transform:uppercase}
+
+/* La TV dans la salle d'attente */
+.tele{margin:0;padding:12px 16px;border-radius:18px;background:var(--carte);color:var(--doux);overflow-wrap:anywhere}.tele b{color:#fff;font-weight:600}
+.options>.doux{margin:0;font-size:15px}
+/* Manches spéciales */
+.lettre.double{font-size:25px;letter-spacing:.06em}.lettre.geante.double{font-size:82px}
+.speciale{margin:0;padding:10px 14px;border-radius:14px;background:#f3ece0;color:var(--teinte);font-weight:700;font-size:16px;line-height:1.25;text-align:center}.vide .speciale{font-size:18px}
+/* L'écran se remplit : peu de lignes, de grandes lignes. */
+.theme{flex:1 0 auto;max-height:150px;align-content:center}.theme .champ{min-height:58px;font-size:19px}
+.reponses{flex:1 0 auto;display:grid;grid-auto-rows:minmax(68px,130px);align-content:start}
+.reponses:not(:has(li:nth-child(6))) b{font-size:22px}
+.sujet h2{font-size:24px}
+/* La défense */
+.plaidoirie .auteurs .av+.av{margin-left:-40px}.citation{font-size:32px}.reste{font-size:52px;line-height:1;font-variant-numeric:tabular-nums}
+.deux{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+/* Fin du temps : un cadre rouge, qui bat comme un cœur après la cloche. */
+body::after{content:"";position:fixed;z-index:50;inset:0;pointer-events:none;opacity:0;box-shadow:inset 0 0 0 5px #ff5d6c,inset 0 0 70px 12px #c2203a}
+body[data-alarme=fin]::after{opacity:.55;transition:opacity .4s}
+body[data-alarme=coeur]::after{animation:coeur 1s infinite}body[data-alarme=coeur] .barre .temps{animation:pouls 1s infinite}
+@keyframes coeur{0%,45%,100%{opacity:.3}12%{opacity:1}22%{opacity:.5}32%{opacity:.95}}
+@keyframes pouls{0%,45%,100%{transform:none}12%{transform:scale(1.35)}22%{transform:scale(1.1)}32%{transform:scale(1.28)}}
+@media(prefers-reduced-motion:reduce){body[data-alarme=coeur]::after{animation:none;opacity:.8}body[data-alarme=coeur] .barre .temps{animation:none}}

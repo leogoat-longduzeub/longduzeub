@@ -21,6 +21,15 @@ small{font-size:14px;color:var(--doux)}
 .puces{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .puces button{min-height:44px;padding:8px 16px;border:0;border-radius:22px;background:var(--carte);color:var(--doux);cursor:pointer}
 .puces button[aria-pressed=true]{background:var(--actif);box-shadow:inset 0 0 0 2px var(--clair);color:#fff}
+.options-salon p{margin:8px 0 0}
+.bascule{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;margin-top:12px;padding:10px 16px;border:0;border-radius:18px;background:var(--carte);color:#fff;text-align:left;cursor:pointer}
+.bascule span{flex:1}.bascule b{display:block;font-weight:600}
+.bascule i{flex:none;width:52px;height:32px;padding:3px;border-radius:16px;background:var(--actif)}
+.bascule i::before{content:"";display:block;width:26px;height:26px;border-radius:50%;background:#fff;transition:transform .15s}
+.bascule[aria-checked=true] i{background:#fff}.bascule[aria-checked=true] i::before{background:var(--teinte);transform:translateX(20px)}
+.options-salon .aide-formules{margin-top:10px}
+.bascule svg{flex:none}
+.maison li{display:flex;align-items:center;gap:8px;padding:10px 6px 10px 16px;border-radius:16px;background:var(--carte)}.maison li div{flex:1;display:grid}.aveux.maison button{display:grid;place-items:center;flex:none;width:44px;height:44px;padding:0;background:none;color:var(--doux)}
 /* Partie */
 .bandeau{display:grid;grid-template-columns:1fr 1fr;border-radius:20px;background:var(--carte)}
 .bandeau div{display:grid;justify-items:center;padding:10px}
@@ -36,10 +45,12 @@ small{font-size:14px;color:var(--doux)}
 .pli span{display:grid}.pli b{font-size:18px;font-weight:600}
 .lue{display:grid;gap:10px}
 .papier{display:grid;gap:8px;width:100%;padding:18px 18px 14px;border:0;border-radius:10px;background:#f3ece0;color:#2b0d0b;text-align:left;cursor:pointer;transform-origin:top}
-.neuve .papier{animation:deplie .22s ease-out}
+.neuve .papier{animation:deplie .5s cubic-bezier(.2,.9,.3,1.15) both}
+.neuve .papier>*{animation:apparait .35s .25s ease-out both}.neuve .papier>b{animation-delay:.34s}.neuve .papier>:nth-child(n+3){animation-delay:.45s}
+@keyframes apparait{from{opacity:0;transform:translateY(10px)}}
 .papier b{font-size:22px;font-weight:600;line-height:1.25;overflow-wrap:anywhere}
 .papier small,.papier i{color:#7c1c1c;font-style:normal;font-size:14px}.papier small{font-weight:600}
-@keyframes deplie{from{transform:scaleY(.55);opacity:.4}}
+@keyframes deplie{from{transform:perspective(800px) rotateX(-88deg);filter:brightness(.6)}}
 .scores{display:grid;gap:8px}
 .scores li,.dossier summary{display:flex;align-items:center;gap:12px;min-height:60px;padding:8px 16px 8px 12px;border-radius:18px;background:var(--carte)}
 .scores div,.dossier summary div{flex:1;display:grid}.scores b,.dossier summary b{font-weight:600;overflow-wrap:anywhere}
@@ -50,6 +61,15 @@ small{font-size:14px;color:var(--doux)}
 .suivi{border-radius:18px;background:var(--carte)}
 .suivi summary{min-height:48px;padding:12px 16px;cursor:pointer}
 .suivi ul{padding:0 16px 14px!important}.suivi li div{display:grid}.suivi li b{font-weight:400;color:#fff}
+:is(.commune,.eclair) .grand{font-size:22px;font-weight:600;line-height:1.25}:is(.commune,.eclair) .tete{justify-content:space-between}:is(.commune,.eclair) .tete b{font-size:22px;font-weight:600;font-variant-numeric:tabular-nums}.commune>.btn{white-space:normal}.commune>h2:not(:first-child){margin-top:4px!important}
+.eclair{background:#8f2320}.eclair p.doux{color:#ffd6d0}
+.titres{display:grid;gap:8px}.titres li{display:flex;align-items:center;gap:12px;min-height:60px;padding:8px 16px 8px 12px;border-radius:18px;background:var(--carte)}.titres div{flex:1;display:grid}.titres b{font-weight:600}
+.dossier li.tard{border-color:var(--clair)}
+/* Annonces */
+.annonce{position:fixed;z-index:95;inset:0;display:grid;place-items:center;padding:24px;background:#8f2320;color:#fff;text-align:center;animation:annonce .35s cubic-bezier(.22,1,.36,1)}
+.annonce>div{display:grid;justify-items:center;gap:12px}.annonce b{font-size:34px;font-weight:600;line-height:1.1;letter-spacing:-.02em;overflow-wrap:anywhere}.annonce p{margin:0;font-size:18px}
+@keyframes annonce{from{opacity:0;transform:scale(1.06)}}
+.annonce img{width:150px}.annonce .rond img{width:100%}
 /* Fenêtre du bas */
 #fenetre{width:min(520px,100vw);max-width:none;max-height:88vh;max-height:88dvh;margin:auto auto 0;padding:0;border:0;border-radius:26px 26px 0 0;background:var(--nuit);color:#fff;overflow-y:auto;overscroll-behavior:contain}
 #fenetre::backdrop{background:color-mix(in srgb,var(--nuit) 80%,#0000)}
@@ -70,4 +90,12 @@ small{font-size:14px;color:var(--doux)}
 .dossier ul{display:grid;gap:12px;padding:12px 16px 6px!important}
 .dossier li{display:grid;padding-left:12px;border-left:3px solid var(--actif)}.dossier li b{font-weight:400}
 .dossier li.reussie{border-color:#5fd38a}.dossier li.grillee{border-color:#ff6b78}.dossier li.refusee{border-color:#ff9d5c}
-@media(prefers-reduced-motion:reduce){.neuve .papier{animation:none}}
+/* Une mission éclair fait clignoter tout l'écran ; une mission réussie arrive comme un coup de tampon */
+.annonce img,.annonce .av{animation:tombe .5s cubic-bezier(.2,1.3,.4,1) both}@keyframes tombe{from{transform:scale(2.2) rotate(-12deg);opacity:0}}
+.annonce b{animation:apparait .4s .4s ease-out both}.annonce p{animation:apparait .4s .55s ease-out both}
+.annonce.foudre{animation:foudre .9s linear both}@keyframes foudre{0%,16%,34%{background:#fff}8%,24%,46%,100%{background:#8f2320}}
+.annonce.tampon>div{animation:secousse .3s .38s}@keyframes secousse{25%{transform:translate(-7px,4px)}50%{transform:translate(7px,-4px)}75%{transform:translate(-4px,-2px)}}
+section.eclair{position:relative;overflow:hidden}section.eclair::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,#0000 42%,#ffffff40 50%,#0000 58%);animation:passe 2.8s ease-in-out infinite}@keyframes passe{0%,45%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
+.premiere .vainqueurs>*{animation:tombe .6s cubic-bezier(.2,1.3,.4,1) both}.premiere .gagne{animation:apparait .4s .4s ease-out both}
+.premiere .titres li{animation:titre .5s cubic-bezier(.2,1.1,.4,1) both;animation-delay:calc(.7s + min(var(--i),8)*.16s)}@keyframes titre{from{opacity:0;transform:translateX(-40px)}}
+@media(prefers-reduced-motion:reduce){.papier,.papier *,.annonce,.annonce *,section.eclair::after,.premiere *{animation:none!important}section.eclair::after{display:none}}

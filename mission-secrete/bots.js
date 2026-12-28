@@ -12,6 +12,10 @@ Essai.robots(b => {
   vivre(); douter();
   return () => {
     const p = lire(); if (!p || etat().phase === "fin") return;
+    const c = etat().commune, gens = autres();
+    if (c?.etat === "vote" && !p.monVote) b.une("vote" + c.k, 3000, 9000, () => b.s.agir("voter", { k: c.k, ok: Math.random() < .6, joueur: b.pris(gens) }));
+    const x = etat().eclair; if (x?.etat === "cours" && !p.eclair) b.une("eclair" + x.k, 15000, 60000, () => { if (etat().eclair?.etat === "cours") return b.s.agir("eclair", { k: x.k, joueur: b.pris(gens) }); });
+    if (p.duo) b.une("duo" + p.duo.k, 60000, 160000, () => { if (etat().phase === "jeu" && lire()?.duo?.k === p.duo.k) return b.s.agir("duo", { k: p.duo.k }); });
     for (const f of p.aConfirmer) b.une("oui" + f.k, 3000, 8000, () => b.s.agir("confirmer", { k: f.k, oui: Math.random() < .85 }));
     for (const a of p.accuse) b.une("accuse" + a.k, 4000, 9000, () => { const l = lire().main; return b.s.agir("repondre", { k: a.k, mission: l.length && Math.random() < .45 ? b.pris(l).k : null }); });
   };

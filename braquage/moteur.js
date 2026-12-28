@@ -248,6 +248,18 @@ const Moteur = (() => {
       },
       aide: (c, s) => ["Une seule personne compte « trois, deux, un, maintenant ! » et tout le monde appuie sur « maintenant ».", `Vous avez ${String(s.max).replace(".", ",")} s d'écart maximum entre le premier et le dernier.`],
     },
+    // Tout le monde garde un doigt sur l'écran sans bouger. L'hôte compte (voir tic).
+    immobile: {
+      but: () => "Posez tous un doigt sur l'écran, puis ne bougez plus du tout jusqu'à la fin du compte.",
+      creer: (n, niveau) => ({ commun: { tenus: {}, depuis: null, dure: 8 + niveau * 2 }, secret: {}, pieces: [] }),
+      jouer(c, s, p, d, { de, t, presents }) {
+        if (!!c.tenus[de] === !!d.v) return null;
+        if (d.v) { c.tenus = { ...c.tenus, [de]: 1 }; if (presents.every(id => c.tenus[id])) c.depuis = t; return {}; }
+        const compte = c.depuis != null; c.depuis = null; c.tenus = compte ? {} : Object.fromEntries(Object.entries(c.tenus).filter(([id]) => id !== de));
+        return compte ? { faute: "Quelqu'un a bougé !" } : {};
+      },
+      aide: c => ["Posez vos téléphones sur la table ou sur vos genoux, puis mettez le doigt dessus.", `Il faut tenir ${c.dure} secondes. Une seule personne compte à voix basse.`],
+    },
     coffre: {
        
       but: () => "Les 4 médaillons donnent la combinaison, de gauche à droite : un sens et un numéro pour chacun.",
@@ -271,14 +283,29 @@ const Moteur = (() => {
   /* ---------- Partie ---------- */
   const LONGUEURS = [{ nom: "Rapide", n: 4, min: 12 }, { nom: "Normal", n: 6, min: 18 }, { nom: "Grand casse", n: 9, min: 27 }];
   const NIVEAUX = [{ nom: "Tranquille", temps: 1.3, faute: 10 }, { nom: "Corsé", temps: 1, faute: 20 }, { nom: "Infernal", temps: .75, faute: 30 }];
-  const AIDE = 45, PASSER = 120;
+  const AIDE = 45, PASSER = 120, SABOTAGE = 20, VOTE = 60, ROUTE = 30, RACCOURCI = 45;
+  // Un pouvoir par joueur, à utiliser une seule fois dans la partie.
+  const POUVOIRS = {
+    temps: { nom: "Gagner du temps", detail: "Le chrono remonte de 30 secondes.", dit: "gagne 30 secondes" },
+    indice: { nom: "Souffler la réponse", detail: "Un coup de main qui ne coûte rien.", dit: "donne un coup de main gratuit" },
+    gants: { nom: "Couvrir l'équipe", detail: "La prochaine erreur ne coûte rien.", dit: "couvre la prochaine erreur" },
+    oreille: { nom: "Écouter aux portes", detail: "Tu reçois aussi les informations d'un autre joueur.", dit: "écoute aux portes" },
+    main: { nom: "Prendre la main", detail: "C'est toi qui agis à la place du joueur désigné.", dit: "prend la main" },
+  };
+  // Le matériel de la campagne, acheté avec le butin et usé en un casse.
+  const MATERIEL = {
+    papiers: { nom: "Faux papiers", detail: "Une minute de plus au chrono.", prix: 900000 },
+    gants: { nom: "Gants de velours", detail: "La première erreur ne coûte rien.", prix: 500000 },
+    radio: { nom: "Radio de la police", detail: "Le premier coup de main est gratuit.", prix: 600000 },
+    plans: { nom: "Plans du bâtiment", detail: "Une étape de moins.", prix: 1400000 },
+  };
   const duree = (l, n) => Math.round(LONGUEURS[l].min * NIVEAUX[n].temps) * 60;
 
-  function creer(gens, { longueur = 1, niveau = 1, tv = false, univers = "classique" } = {}) {
-    const id = Date.now().toString(36) + hasard(1e6).toString(36), u = UNIVERS[univers] ?? UNIVERS.classique, tous = Object.keys(u.etapes), milieu = melanger(tous.slice(0, -1)).slice(0, LONGUEURS[longueur].n - 1), roles = melanger(u.roles), lieu = pris(u.cibles);
+  function creer(gens, { longueur = 1, niveau = 1, tv = false, univers = "classique", pouvoirs = true, traitre = false, route = true, campagne = null, materiel = [] } = {}) {
+    const id = Date.now().toString(36) + hasard(1e6).toString(36), u = UNIVERS[univers] ?? UNIVERS.classique, tous = Object.keys(u.etapes), n = LONGUEURS[longueur].n - materiel.includes("plans"), milieu = melanger(tous.slice(0, -1)).slice(0, n - 1), roles = melanger(u.roles), lieu = pris(u.cibles), dons = melanger(Object.keys(POUVOIRS));
     return {
-      etat: { id, univers, phase: "plan", tv: !!tv, longueur, niveau, lieu: lieu[0], butin: lieu[1], duree: duree(longueur, niveau), etapes: tous.filter(t => milieu.includes(t) || t === tous.at(-1)), etape: -1, gens: gens.map((j, i) => ({ id: j.id, pseudo: j.pseudo, role: roles[i % roles.length] })), temps: [], fautes: 0, aides: 0 },
-      arbitre: { id, ordre: melanger(gens.map(j => j.id)), pieces: [], secret: null, vues: [] },
+      etat: { id, univers, phase: "plan", tv: !!tv, longueur, niveau, lieu: lieu[0], butin: lieu[1], duree: duree(longueur, niveau) + (materiel.includes("papiers") ? 60 : 0), route: !!route, campagne, materiel, couvert: materiel.includes("gants") ? 1 : 0, gratuit: materiel.includes("radio") ? 1 : 0, avecTraitre: !!traitre && gens.length >= 4, etapes: tous.filter(t => milieu.includes(t) || t === tous.at(-1)), etape: -1, gens: gens.map((j, i) => ({ id: j.id, pseudo: j.pseudo, role: roles[i % roles.length], ...(pouvoirs ? { pouvoir: dons[i % dons.length] } : {}) })), temps: [], fautes: 0, aides: 0 },
+      arbitre: { id, ordre: melanger(gens.map(j => j.id)), pieces: [], secret: null, vues: [], traitre: traitre && gens.length >= 4 ? pris(gens).id : null, sabotages: 2, votes: {} },
     };
   }
   function depart(e, a, presents, t) { if (e.phase !== "plan") return false; e.phase = "jeu"; e.fin = t + e.duree * 1000; e.debut = t; ouvrir(e, a, 0, presents, t); }
@@ -288,49 +315,100 @@ const Moteur = (() => {
     const parSorte = Object.groupBy ? Object.groupBy(x.pieces, p => p.k) : x.pieces.reduce((o, p) => ((o[p.k] ??= []).push(p), o), {});
     a.pieces = []; let k = hasard(ordre.length);
     for (const l of Object.values(parSorte)) for (const p of melanger(l)) a.pieces.push({ pour: ordre[k++ % ordre.length], p });
-    a.secret = x.secret; e.etape = i; e.type = type; e.commun = x.commun; e.aide = []; e.ouverte = t;
+    a.secret = x.secret; e.phase = "jeu"; e.risque = !!e.risques?.includes(i); e.etape = i; e.type = type; e.commun = x.commun; e.aide = []; e.ouverte = t;
     e.main = infos(e)[2] ? ordre[i % ordre.length] : null;
   }
   const miennes = (a, id) => a.pieces.filter(x => x.pour === id).map(x => x.p);
-  const prives = (e, a, presents) => Object.fromEntries(presents.map(id => [id, { id: e.id, etape: e.etape, pieces: miennes(a, id) }]));
+  const prives = (e, a, presents) => Object.fromEntries(presents.map(id => [id, { id: e.id, etape: e.etape, pieces: miennes(a, id), ...(a.traitre === id ? { traitre: true, sabotages: a.sabotages } : {}) }]));
+  const enCours = e => ["jeu", "route", "vote"].includes(e.phase) && !e.pause;
   function finir(e, gagne, t) {
     e.phase = "fin"; e.gagne = gagne; e.reste = gagne ? Math.max(0, Math.round((e.fin - t) / 1000)) : 0; e.main = null; e.commun = null;
+    e.etoiles = gagne ? 1 + (e.reste >= e.duree / 4) + (e.fautes <= 1 && !e.aides) : 0;
     e.somme = gagne ? (e.etapes.length * 100000 + e.reste * 1000) * (e.niveau + 1) : 0;
   }
   function avancer(e, a, presents, t, passe) {
     e.temps = [...e.temps, passe ? null : Math.round((t - e.ouverte) / 1000)];
     e.bravo = { n: (e.bravo?.n ?? 0) + 1, texte: passe ? "Étape passée" : infos(e)[3] };
-    if (e.etape + 1 >= e.etapes.length) finir(e, true, t); else ouvrir(e, a, e.etape + 1, presents, t);
+    apres(e, a, presents, t);
   }
+  // Après une étape : le choix du chemin au milieu, le vote contre le traître avant la finale, sinon l'étape suivante.
+  function apres(e, a, presents, t) {
+    const i = e.etape + 1; if (i >= e.etapes.length) return finir(e, true, t); e.main = null;
+    if (a.traitre && !e.verdict && i === e.etapes.length - 1 && presents.length > 2) { e.phase = "vote"; e.voteFin = t + VOTE * 1000; e.votants = []; a.votes = {}; return; }
+    const autres = Object.keys(U(e).etapes).slice(0, -1).filter(x => !e.etapes.includes(x));
+    if (e.route && !e.chemin && i === Math.floor(e.etapes.length / 2) && i < e.etapes.length - 1 && autres.length) { e.phase = "route"; e.routeFin = t + ROUTE * 1000; e.chemin = { types: melanger([e.etapes[i], pris(autres)]), voix: {} }; return; }
+    ouvrir(e, a, i, presents, t);
+  }
+  function prendreRoute(e, a, presents, t) {
+    const n = [0, 1].map(k => presents.filter(id => e.chemin.voix[id] === k).length), k = n[0] > n[1] ? 0 : n[1] > n[0] ? 1 : e.chemin.voix[a.ordre.find(id => e.chemin.voix[id] != null)] ?? 1, i = e.etape + 1; // égalité : la voix du premier dans l'ordre
+    e.etapes[i] = e.chemin.types[k]; e.chemin.pris = k; if (k === 0) { e.risques = [i]; e.fin += RACCOURCI * 1000; bonus(e, `Raccourci : ${RACCOURCI} secondes gagnées`); }
+    ouvrir(e, a, i, presents, t);
+  }
+  function compterVotes(e, a, presents, t) {
+    const n = {}; for (const id of presents) if (a.votes[id]) n[a.votes[id]] = (n[a.votes[id]] ?? 0) + 1;
+    const l = Object.entries(n).sort((x, y) => y[1] - x[1]), vise = l.length && l[0][1] !== l[1]?.[1] ? l[0][0] : null, ok = vise === a.traitre;
+    e.fin += t - (e.voteFin - VOTE * 1000); e.verdict = { ok, vise, traitre: a.traitre }; // le chrono n'a pas tourné pendant le vote
+    if (ok) { e.fin += 60000; bonus(e, "Traître démasqué : une minute gagnée"); a.sabotages = 0; } else flash(e, "Le traître vous a échappé", 60);
+    if (!temps(e, t)) ouvrir(e, a, e.etape + 1, presents, t);
+  }
+  // Ce que l'horloge de l'hôte déclenche seule. Renvoie false si rien ne change.
+  function tic(e, a, presents, t) {
+    if (!enCours(e)) return false; if (temps(e, t)) return true;
+    if (e.phase === "route" && (t >= e.routeFin || presents.every(id => e.chemin.voix[id] != null))) return prendreRoute(e, a, presents, t), true;
+    if (e.phase === "vote" && (t >= e.voteFin || presents.every(id => a.votes[id]))) return compterVotes(e, a, presents, t), true;
+    if (e.phase === "jeu" && e.type === "immobile" && e.commun.depuis != null && t - e.commun.depuis >= e.commun.dure * 1000) return avancer(e, a, presents, t), true;
+    return false;
+  }
+  function pause(e, a, oui, t) {
+    if (oui) { if (!enCours(e)) return false; e.pause = t; if (e.type === "immobile" && e.phase === "jeu") { e.commun.tenus = {}; e.commun.depuis = null; } return true; }
+    if (!e.pause) return false; const d = t - e.pause; e.pause = 0; e.fin += d; e.ouverte += d; if (e.voteFin) e.voteFin += d; if (e.routeFin) e.routeFin += d; if (a.secret?.t) a.secret.t += d; return true;
+  }
+  const bonus = (e, texte) => { e.bonus = { n: (e.bonus?.n ?? 0) + 1, texte }; };
+  function pouvoir(e, a, de, presents) {
+    const j = e.gens.find(x => x.id === de), q = j?.pouvoir; if (!q || j.use || e.phase !== "jeu") return false;
+    if (q === "temps") e.fin += 30000;
+    else if (q === "gants") e.couvert++;
+    else if (q === "indice") { if (e.aide.length >= 2) return false; conseil(e, a); }
+    else if (q === "main") { if (!e.main || e.main === de) return false; e.main = de; }
+    else { const autres = presents.filter(id => id !== de && miennes(a, id).length); if (!autres.length) return false; const riche = autres.reduce((m, id) => miennes(a, id).length > miennes(a, m).length ? id : m); a.pieces.push(...miennes(a, riche).filter(p => !miennes(a, de).some(x => JSON.stringify(x) === JSON.stringify(p))).map(p => ({ pour: de, p }))); }
+    j.use = true; bonus(e, `${j.pseudo} ${POUVOIRS[q].dit}`); return true;
+  }
+  const conseil = (e, a) => { e.aide = [...e.aide, ETAPES[e.type].aide(e.commun, a.secret, U(e))[e.aide.length]]; };
   const flash = (e, texte, cout) => { e.fin -= cout * 1000; e.flash = { n: (e.flash?.n ?? 0) + 1, texte, cout }; };
-  function temps(e, t) { if (e.phase !== "jeu" || t < e.fin) return false; finir(e, false, t); return true; }
+  function temps(e, t) { if (e.pause || !["jeu", "route"].includes(e.phase) || t < e.fin) return false; finir(e, false, t); return true; }
 
   // Traite l'action d'un joueur. Renvoie false si rien ne change.
   function agir(e, a, { id, de, type, data, t }, presents, maintenant) {
-    if (e.phase !== "jeu" || data?.etape !== e.etape || !presents.includes(de)) return false;
+    if (!enCours(e) || data?.etape !== e.etape || !presents.includes(de)) return false;
     if (id) { if (a.vues.includes(id)) return false; a.vues = [...a.vues, id].slice(-40); }
     if (temps(e, maintenant)) return true;
+    if (type === "voie") { if (e.phase !== "route" || ![0, 1].includes(data.v) || e.chemin.voix[de] === data.v) return false; e.chemin.voix = { ...e.chemin.voix, [de]: data.v }; tic(e, a, presents, maintenant); return true; }
+    if (type === "vote") { if (e.phase !== "vote" || a.votes[de] || data.v === de || !presents.includes(data.v)) return false; a.votes = { ...a.votes, [de]: data.v }; e.votants = Object.keys(a.votes); tic(e, a, presents, maintenant); return true; }
+    if (e.phase !== "jeu") return false;
+    if (type === "pouvoir") return pouvoir(e, a, de, presents);
+    if (type === "sabotage") { if (de !== a.traitre || a.sabotages < 1 || e.verdict) return false; a.sabotages--; e.sabotages = (e.sabotages ?? 0) + 1; flash(e, "Sabotage !", SABOTAGE); temps(e, maintenant); return true; }
     if (type === "aide") {
       if (data.n !== e.aide.length || e.aide.length >= 2) return false;
-      e.aide = [...e.aide, ETAPES[e.type].aide(e.commun, a.secret, U(e))[e.aide.length]]; e.aides++; flash(e, "Un coup de main", AIDE);
-    } else if (type === "passer") { if (e.aide.length < 2) return false; flash(e, "Étape passée", PASSER); if (!temps(e, maintenant)) avancer(e, a, presents, maintenant, true); return true; }
+      conseil(e, a); if (e.gratuit) { e.gratuit = 0; bonus(e, "Coup de main gratuit"); } else { e.aides++; flash(e, "Un coup de main", AIDE); }
+    } else if (type === "passer") { if (e.aide.length < 2) return false; e.aides++; flash(e, "Étape passée", PASSER); if (!temps(e, maintenant)) avancer(e, a, presents, maintenant, true); return true; }
     else if (type === "jouer") {
       if (e.main && e.main !== de) return false;
       const r = ETAPES[e.type].jouer(e.commun, a.secret, miennes(a, de), data, { de, t: t ?? maintenant, presents, u: U(e) });
       if (!r) return false;
       if (r.ok) { avancer(e, a, presents, maintenant); return true; }
-      if (r.faute) { e.fautes++; flash(e, r.faute, NIVEAUX[e.niveau].faute); }
+      if (r.faute) { e.fautes++; if (e.couvert) { e.couvert--; flash(e, r.faute, 0); } else flash(e, r.faute, NIVEAUX[e.niveau].faute * (e.risque ? 2 : 1)); }
     } else return false;
     temps(e, maintenant); return true;
   }
   // Quelqu'un est parti : ses informations et son rôle passent aux autres.
   function partis(e, a, presents) {
-    if (e.phase !== "jeu" || !presents.length) return false;
+    if (!["jeu", "route", "vote"].includes(e.phase) || !presents.length) return false;
     let change = false;
     for (const j of e.gens) if (!j.parti && !presents.includes(j.id)) j.parti = change = true;
     for (const x of a.pieces) if (!presents.includes(x.pour)) { x.pour = presents.reduce((m, id) => miennes(a, id).length < miennes(a, m).length ? id : m); change = true; }
+    if (change && e.phase === "jeu" && e.type === "immobile") { e.commun.tenus = {}; e.commun.depuis = null; }
     if (e.main && !presents.includes(e.main)) { e.main = pris(presents); change = true; }
     return change;
   }
-  return { U, infos, ETAPES, LONGUEURS, NIVEAUX, AIDE, PASSER, SIGNES, heure, duree, creer, depart, agir, temps, partis, prives, miennes, hasard };
+  return { U, infos, ETAPES, LONGUEURS, NIVEAUX, AIDE, PASSER, SABOTAGE, RACCOURCI, POUVOIRS, MATERIEL, tic, pause, SIGNES, heure, duree, creer, depart, agir, temps, partis, prives, miennes, hasard };
 })();

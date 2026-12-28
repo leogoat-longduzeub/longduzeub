@@ -29,3 +29,5 @@ Demande du 2026-12-28 : au clic sur un jeu, son objet joue une petite scène de 
 **Fugitif** (choisi le 2026-12-28) : la planque. Une lumière cherche, l'épingle s'enfonce dans le sol, ressort pour regarder, et la lumière revient d'un coup sur elle. **Le bon ordre** : les anneaux sautent, retombent dans le désordre, puis se rangent du plus grand au plus petit ; arrêt quand la boule se pose.
 
 **Haute résolution : plus tard, sur le PC de l'utilisateur** (décidé le 2026-12-28 ; il a une RTX 3070 Ti). À faire là-bas : les images nettes (`nettes.sh`) et, si possible, tout le mouvement en net. Si le PC ne suffit pas, le faire dans le cloud. En attendant, les scènes sortent en qualité normale.
+
+**Nouveau style laque et or** (2026-12-28) : les photos des jeux ont changé de matière et de lumière. `scenes.py` et `tank_tire.py` passent maintenant par `styles.py` et donnent ce style. Essayé en petit : 14 scènes sur 15 tombent juste. Le loup est à refaire, sa tête a une autre forme et la gueule de la scène est faite pour l'ancienne. Tous les films sont à recalculer, avec un nouveau nom (`NOM-laque`). Avec les styles verre ou marbre, pas de scène : la photo seule.

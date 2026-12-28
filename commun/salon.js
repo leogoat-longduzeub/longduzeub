@@ -92,11 +92,12 @@ const Salon = (() => {
           .sort((a, c) => a.arrive - c.arrive || (a.id < c.id ? -1 : 1));
         if (!l.metadata.fromCache && this._dedans && !vu.some(j => j.moi)) return this._terminer("exclu");
         if (vu.some(j => j.moi)) this._dedans = true;
-        const t = JSON.stringify(vu); if (t !== this._brut.joueurs) { this._brut.joueurs = t; this.joueurs = vu; comparer(this); this._dire("joueurs"); }
+        Compte.distinguer(vu); const t = JSON.stringify(vu); if (t !== this._brut.joueurs) { this._brut.joueurs = t; this.joueurs = vu; comparer(this); this._dire("joueurs"); }
       }, rate("joueurs"));
       this._arrets.prive = onSnapshot(this.sous("prives", this.moi), d => { const t = d.data()?.data; if (t !== this._brut.prive) { this._brut.prive = t; this.prive = lireJSON(t, null); this._dire("prive", this.prive); } }, rate("prive"));
       await Promise.race([debut, pause(12000).then(() => { throw Object.assign(new Error(), { code: "unavailable" }); })]);
       this._horloge = setInterval(() => this._veiller(), 5000);
+      if (!this.longue) album().then(A => A.suivre(this)).catch(() => {});
     }
     async _pourquoi() {
       if (this.fini) return; let raison = "perdu";
@@ -107,7 +108,7 @@ const Salon = (() => {
     _role() {
       const { onSnapshot, query, where, orderBy } = this.f, h = this.estHote;
       for (const k of ["canaux", "positions", "actions"]) { this._arrets[k]?.(); delete this._arrets[k]; }
-      const suivre = (nom, q, lire) => { this._arrets[nom] = onSnapshot(q, l => { const v = Object.fromEntries(l.docs.map(d => [d.id, lire(d)])), t = JSON.stringify(v); if (t !== this._brut[nom]) { this._brut[nom] = t; this[nom] = v; this._dire(nom); } }, e => console.warn("salon", nom, e.code)); };
+      const suivre = (nom, q, lire) => { this._arrets[nom] = onSnapshot(q, l => { const v = Object.fromEntries(l.docs.filter(d => nom !== "canaux" || !this._album(l, d)).map(d => [d.id, lire(d)])), t = JSON.stringify(v); if (t !== this._brut[nom]) { this._brut[nom] = t; this[nom] = v; this._dire(nom); } }, e => console.warn("salon", nom, e.code)); };
       suivre("canaux", h ? this.sous("canaux") : query(this.sous("canaux"), where("membres", "array-contains", this.moi)), d => lireJSON(d.data().data, null));
       if (this._gps) this._suivrePositions(suivre, h);
       this._suivre = suivre;
@@ -116,6 +117,12 @@ const Salon = (() => {
         for (const c of l.docChanges()) if (c.type !== "removed" && !c.doc.metadata.hasPendingWrites && !this._vues.has(c.doc.id)) { this._vues.add(c.doc.id); const v = c.doc.data(); this._traiter({ id: c.doc.id, de: v.de, type: v.type, data: lireJSON(v.data, null), t: v.t?.toMillis() }); }
       }, e => console.warn("salon actions", e.code));
     }
+    // Les photos de l'album (canaux « album-… ») vont à album.js, jamais au jeu.
+    _album(l, d) {
+      if (!d.id.startsWith("album-")) return false;
+      const t = d.data().data; if ((this._photos ??= new Map()).get(d.id) !== t.length) { this._photos.set(d.id, t.length); album().then(A => A.recu(this, d.id.slice(6), lireJSON(t, null))).catch(() => this._photos.delete(d.id)); }
+      return true;
+    }
     _suivrePositions(suivre, h) {
       const { query, where } = this.f;
       suivre("positions", h ? this.sous("positions") : query(this.sous("positions"), where("pour", "array-contains-any", [this.moi, "tous"])), d => lireJSON(d.data().data, {}));
@@ -123,6 +130,7 @@ const Salon = (() => {
     // À appeler pour recevoir les positions (évite des lectures aux jeux qui n'en ont pas besoin).
     suivrePositions() { if (!this._gps) { this._gps = true; if (this._suivre) this._suivrePositions(this._suivre, this.estHote); } }
     _traiter(a) {
+      if (a.type === "album") { album().then(A => A.action(this, a)).catch(e => console.warn("album", e)).finally(() => this.f.deleteDoc(this.sous("actions", a.id)).catch(() => {})); return; }
       (this._attente ??= []).push(a);
       this._file = this._file.then(async () => {
         while (!this._surAction && !this.fini) await pause(150);
@@ -290,23 +298,32 @@ const Salon = (() => {
 
   // ---- changer de jeu sans changer de salon : l'hôte choisit, les autres disent ce qui leur ferait envie.
   const dossier = j => j.page.replace("/", "");
+  const nomStats = j => j.stats ?? j.nom, genres = j => (j.envie ?? "").split(" ").map(k => ENVIES[k]).filter(Boolean).join(", ");
+  const jamaisJoue = j => { const m = Compte.moi().stats ?? {}; return Compte.total(Compte.moi()).p > 0 && !m[nomStats(j)]?.p; };
+  const dejaCeSoir = s => { const x = lireCle(SOIREES, []).at(-1); return new Set(x?.c === s.code ? x.jeux.map(g => g.nom) : []); };
   async function choisirJeu(s) {
     try { await charger("jeux.js"); } catch { return; }
     const n = s.joueurs.length, mot = el("p", { role: "status" }, s.estHote ? "Tout le monde suit, avec le même code." : "L'hôte verra ce qui te fait envie.");
     const voix = {}; for (const j of s.joueurs) if (j.data?.envie) voix[j.data.envie] = (voix[j.data.envie] ?? 0) + 1;
-    const l = JEUX.filter(j => j.page && j.soiree !== false && dossier(j) !== s.jeu).map(j => ({ j, d: dossier(j), v: voix[dossier(j)] ?? 0, non: n > j.max ? `${j.max} joueurs au plus` : n < j.min ? `Il faut être ${j.min}` : "" })).sort((a, b) => !!a.non - !!b.non || b.v - a.v);
-    const ul = el("ul", { class: "salon-jeux" }, ...l.map(({ j, d, v, non }) => { const i = el("img", { src: RACINE + (j.photo || j.image), alt: "", loading: "lazy" }), c = el("span", { style: `background:${j.teinte}` }, i);
+    const l = JEUX.filter(j => j.page && j.soiree !== false && dossier(j) !== s.jeu).map(j => ({ j, d: dossier(j), v: voix[dossier(j)] ?? 0, non: n > j.max ? `${j.max} joueurs au plus` : n < j.min ? `Il faut être ${j.min}` : "" })).map(x => ({ ...x, vu: dejaCeSoir(s).has(nomStats(x.j)), neuf: jamaisJoue(x.j) })).sort((a, b) => !!a.non - !!b.non || b.v - a.v || a.vu - b.vu);
+    const rares = l.filter(x => x.neuf).length <= l.length / 2; // les signaler tous ne dirait rien
+    const ul = el("ul", { class: "salon-jeux" }, ...l.map(({ j, d, v, non, vu, neuf }) => { const i = el("img", { src: RACINE + (j.photo || j.image), alt: "", loading: "lazy" }), c = el("span", { style: `background:${j.teinte}` }, i);
       return el("li", {}, el("button", { type: "button", disabled: !!non, onclick: async () => {
         if (!s.estHote) { fermer(); s.maFiche({ envie: d }).catch(() => {}); return; }
         ul.inert = true; mot.textContent = `On passe à ${j.nom}…`; try { await s.changerJeu(d); } catch (e) { ul.inert = false; mot.textContent = phrase(e); }
-      } }, c, el("div", {}, el("b", {}, j.nom), el("small", {}, non || (v ? `${v} ${v > 1 ? "envies" : "envie"}` : j.tv ? "Avec une TV" : "Sans TV"))))); }));
+      } }, c, el("div", {}, el("b", {}, j.nom), el("small", {}, non || [v ? `${v} ${v > 1 ? "envies" : "envie"}` : "", vu ? "Déjà joué ce soir" : v ? "" : genres(j), neuf && !vu && rares ? "jamais essayé" : "", j.tv ? "avec une TV" : ""].filter(Boolean).join(", "))))); }));
     const suite = s.estHote && !s.essai ? el("button", { class: "btn", type: "button", onclick: () => { fermer(); soiree().then(S => S.preparer(s, l)).catch(() => {}); } }, "Enchaîner plusieurs jeux") : null;
     const fermer = feuille(s.estHote ? "Changer de jeu" : "Proposer un jeu", mot, suite, ul);
   }
   // Tout ce qui entoure la soirée (score, suite de jeux, tirage, image à partager) est dans soiree.js, chargé quand on en a besoin.
   const soiree = () => Promise.all([charger("jeux.js"), charger("commun/soiree.js")]).then(() => Soiree);
-  function apresBilan(e) { const s = courante; if (s && !s.fini && !s.longue) soiree().then(S => S.bilan(e, s)).catch(() => {}); }
-  const outils = { el, feuille, points, choisirJeu: s => choisirJeu(s), RACINE };
+  // Les titres de fin (titres.js) et les réactions (reactions.js) accompagnent la partie dès son début.
+  const accompagner = s => { if (s.longue || s.fini) return; charger("commun/titres.js").then(() => { if (!s.fini) Titres.suivre(s); }).catch(() => {}); charger("commun/reactions.js").then(() => { if (!s.fini && s.phase === "jeu") Reactions.ouvrir(s); }).catch(() => {}); };
+  function apresBilan(e) { const s = courante; if (!s || s.fini || s.longue) return; if (typeof Titres !== "undefined") Titres.montrer(e, s); soiree().then(S => S.bilan(e, s)).catch(() => {}); }
+  // L'album de la soirée. Un jeu y note un moment fort avec Salon.moment?.("Léo a tout trouvé"), sur chaque téléphone.
+  const album = () => charger("commun/album.js").then(() => Album);
+  const moment = texte => { const s = courante; if (s && !s.fini && !s.longue) album().then(A => A.noter(s, { texte })).catch(() => {}); };
+  const outils = { el, feuille, points, choisirJeu: s => choisirJeu(s), RACINE, soirees: () => lireCle(SOIREES, []) };
 
   // Le réseau tombe : on le dit, et on le dit aussi quand il revient. Firebase renvoie tout seul ce qui attendait.
   let bandeau = null;
@@ -318,11 +335,11 @@ const Salon = (() => {
 
   const nomJeu = d => typeof JEUX === "undefined" ? d : JEUX.find(j => j.page && dossier(j) === d)?.nom ?? d;
 
-  function ouvrir({ jeu, titre, min = 2, max = 20, reglages, longue = false, tv = false }) {
+  function ouvrir({ jeu, titre, min = 2, max = 20, reglages, longue = false, tv = false, memoire }) {
     return new Promise(ok => {
       const e = voile(); let fini = false, guet = null, auto = enSuite && !!params.get("code") && !!Compte.moi().pseudo;
       const sortir = v => { guet?.(); if (!fini) { fini = true; e.fermer(); ok(v); } };
-      const entrer = s => { guet?.(); if (fini) return s.quitter(); salle(e, s, { titre, min, max, reglages, longue, sortir }); };
+      const entrer = s => { guet?.(); if (fini) return s.quitter(); salle(e, s, { titre, min, max, reglages, longue, memoire, sortir }); };
       if (typeof Essai !== "undefined" && Essai.actif) return entrer(Essai.creer({ jeu, min, max })); // seul avec des bots, sans connexion
       async function accueil(message = "") {
         const mot = el("p", { class: "salon-mot", role: "status" }, message), boutons = [], ouvrirTV = el("div", { class: "salon-bloc" });
@@ -348,21 +365,54 @@ const Salon = (() => {
     });
   }
 
+  // ---- Ce que chacun apporte : les questions déjà jouées sur son téléphone et les siennes, écrites à la main. Elles passent par sa fiche, dans la salle d'attente.
+  // Le jeu donne Salon.ouvrir({ …, memoire: () => ({ vues: [textes], maison: [textes] }) }), puis au lancement :
+  //   Salon.dejaVues(s, textes)      ceux que les autres ont déjà eus, à mettre avant les siens : Moteur.tirer(tous, [...Salon.dejaVues(s, tous), ...memo.vues], n)
+  //   Salon.glisser(s, tirees, total) glisse des lignes écrites par les autres parmi les premières tirées, une sur quatre au plus
+  let apports = { code: "", vues: new Set(), lignes: new Map(), noms: [], oui: true, passees: new Set() };
+  const empreinte = t => { let h = 5381; for (let i = 0; i < t.length; i++) h = (h * 33 ^ t.charCodeAt(i)) >>> 0; return h.toString(36); };
+  function apporter(s, memoire) {
+    const m = memoire(); let place = 6000; const boite = (m.maison ?? []).filter(x => typeof x === "string" && (place -= x.length) > 0).slice(0, 60);
+    const vu = (m.vues ?? []).slice(-300).map(empreinte).join(" "); if (vu || boite.length) s.maFiche({ vu, boite }).catch(() => {});
+  }
+  function recueillir(s) {
+    if (apports.code !== s.code) apports = { code: s.code, vues: new Set(), lignes: new Map(), noms: [], oui: true, passees: new Set() };
+    apports.lignes.clear(); apports.noms = [];
+    for (const j of s.joueurs) { if (j.moi) continue; const d = j.data ?? {}; if (typeof d.vu === "string") d.vu.split(" ").forEach(h => apports.vues.add(h));
+      if (Array.isArray(d.boite) && d.boite.length) { apports.noms.push(j.pseudo); d.boite.slice(0, 60).forEach(x => { if (typeof x === "string" && x.trim()) apports.lignes.set(x.trim().slice(0, 160), j.id); }); } }
+  }
+  const dejaVues = (s, textes) => s.code && s.code === apports.code ? textes.filter(t => apports.vues.has(empreinte(t))) : [];
+  const boite = s => s.code && s.code === apports.code && apports.oui ? [...apports.lignes.keys()].filter(x => !apports.passees.has(x)) : [];
+  function glisser(s, tirees, total) {
+    const l = boite(s).filter(x => !tirees.includes(x)), places = [...Array(Math.min(total, tirees.length)).keys()], prendre = t => t.splice(Math.floor(Math.random() * t.length), 1)[0];
+    for (let n = Math.min(l.length, Math.ceil(places.length / 4)); n > 0; n--) { const x = prendre(l); tirees[prendre(places)] = x; apports.passees.add(x); }
+    return tirees;
+  }
+  // ---- L'ambiance, choisie une fois pour tous les jeux qui ont des thèmes trash. À poser en haut des réglages du jeu : ...Salon.choixAmbiance(redessiner)
+  const AMBIANCE = "longduzeub.ambiance", toutPublic = () => lireCle(AMBIANCE, "") === "public";
+  function choixAmbiance(apres) {
+    const puce = (nom, v) => el("button", { type: "button", class: "puce", "aria-pressed": String(toutPublic() === v), onclick: () => { garderCle(AMBIANCE, v ? "public" : "potes"); apres(); } }, nom);
+    return [el("h2", {}, "L'ambiance, pour tous les jeux"), el("div", { class: "puces" }, puce("Sans filtre", false), puce("Tout public", true))];
+  }
+
   // Le son d'arrivée, à choisir dans le profil.
   const SONS_JOUEUR = ["cloche", "klaxon", "buzz", "gong", "loup", "oiseau", "tonnerre", "ressort", "piece", "applaudir"];
-  function salle(e, s, { titre, min, max, reglages, longue, sortir }) {
+  function salle(e, s, { titre, min, max, reglages, longue, memoire, sortir }) {
     const arrets = [], liste = el("ul", { class: "liste salon-joueurs" }), etat = el("p", { class: "salon-mot", role: "status" }), options = el("div", { class: "salon-options" });
+    const interBoite = el("button", { class: "salon-boite", type: "button", role: "switch", hidden: true, onclick: () => { apports.oui = !apports.oui; dessiner(); } }, el("span", {}, el("b", {}), el("small", {})), el("i"));
     const lancer = el("button", { class: "btn fort", type: "button", onclick: async () => { lancer.disabled = true; try { await s.lancer(); } catch (x) { etat.textContent = phrase(x); lancer.disabled = false; } } }, "Lancer la partie");
     const changer = s.essai || longue ? null : el("button", { class: "btn", type: "button", onclick: () => choisirJeu(s) });
     // « Je suis prêt » et « téléphone verrouillé » passent par la fiche du joueur, seulement dans la salle d'attente.
     const maLigne = () => s.joueurs.find(j => j.id === s.moi)?.data ?? {}, pret = el("button", { class: "btn salon-pret", type: "button", onclick: () => s.maFiche({ pret: maLigne().pret ? 0 : 1 }).catch(() => {}) });
     const tirer = el("button", { class: "btn", type: "button", onclick: () => soiree().then(S => S.tirage(s)).catch(() => {}) }, "Tirer au sort");
+    const souvenirs = el("div"); if (!s.essai && !longue) album().then(A => souvenirs.append(A.bouton(s))).catch(() => {});
     const veille = () => { if (!s.essai && !s.fini) s.maFiche({ loin: document.hidden ? 1 : 0 }).catch(() => {}); }; document.addEventListener("visibilitychange", veille); arrets.push(() => document.removeEventListener("visibilitychange", veille));
-    let tirageVu = Math.max(0, ...s.joueurs.map(j => j.data?.tirage?.t ?? 0));
-    const guetterTirage = () => { const j = s.joueurs.filter(j => j.data?.tirage?.t > tirageVu).sort((a, b) => b.data.tirage.t - a.data.tirage.t)[0]; if (!j) return; tirageVu = j.data.tirage.t; soiree().then(S => S.montrerTirage(s, j.data.tirage, j.pseudo)).catch(() => {}); };
+    const lesPrix = el("div"), voirPrix = () => { if (s.essai || longue) return; if (s.joueurs.some(j => j.data?.prix)) soiree().then(S => S.guetterPrix(s)).catch(() => {}); const oui = s.estHote && (lireCle(SOIREES, []).at(-1)?.c === s.code) && dejaCeSoir(s).size > 1; if (oui !== !!lesPrix.firstChild) lesPrix.replaceChildren(...(oui ? [el("button", { class: "btn", type: "button", style: "margin-top:8px", onclick: () => soiree().then(S => S.donnerPrix(s)).catch(() => {}) }, "Finir la soirée, remise des prix")] : [])); };
+    const dernierTirage = () => Math.max(0, ...s.joueurs.map(j => j.data?.tirage?.t ?? 0)); let tirageVu = s.joueurs.length ? dernierTirage() : -1; // -1 : la liste n'est pas encore arrivée, un ancien tirage ne se remontre pas
+    const guetterTirage = () => { if (tirageVu < 0) { if (s.joueurs.length) tirageVu = dernierTirage(); return; } const j = s.joueurs.filter(j => j.data?.tirage?.t > tirageVu).sort((a, b) => b.data.tirage.t - a.data.tirage.t)[0]; if (!j) return; tirageVu = j.data.tirage.t; soiree().then(S => S.montrerTirage(s, j.data.tirage, j.pseudo)).catch(() => {}); };
     const finir = () => { arrets.forEach(f => f()); };
     e.page.replaceChildren(entete(titre, async () => { finir(); s.quitter(); e.accueil ? e.accueil() : sortir(null); }),
-      s.essai ? Essai.carton(s) : el("div", { class: "salon-carton" }, el("span", {}, "Code de la partie"), el("b", {}, s.code), boutonsInviter(s.code, titre)), liste, pret, el("div", { class: "salon-deux" }, changer, tirer), options, el("div", { class: "salon-pied" }, etat, lancer));
+      s.essai ? Essai.carton(s) : el("div", { class: "salon-carton" }, el("span", {}, "Code de la partie"), el("b", {}, s.code), boutonsInviter(s.code, titre)), liste, pret, el("div", { class: "salon-deux" }, changer, tirer), lesPrix, souvenirs, interBoite, options, el("div", { class: "salon-pied" }, etat, lancer));
     Sons.salon(s); let avant = s.joueurs.length, connus = new Set(s.joueurs.map(j => j.id));
     const gerer = j => { const fermer = feuille(j.pseudo, s.passerHote ? el("button", { class: "btn", type: "button", onclick: () => { fermer(); s.passerHote(j.id).catch(() => {}); } }, "Donner le rôle d'hôte") : null, el("button", { class: "btn", type: "button", onclick: () => { fermer(); s.exclure(j.id).catch(() => {}); } }, "Retirer de la partie")); };
     if (changer) charger("jeux.js").then(() => dessiner(), () => {});
@@ -372,17 +422,19 @@ const Salon = (() => {
       liste.replaceChildren(...s.joueurs.map(j => { const li = el("li", {}, Compte.avatar(j), el("div", {}, el("b", {}, j.pseudo), detail(j), points(j, s.code) ? el("small", {}, `${points(j, s.code)} point${points(j, s.code) > 1 ? "s" : ""} ce soir${points(j, s.code) === tete ? ", en tête" : ""}`) : null, j.data?.envie && changer ? el("small", {}, "Envie de " + nomJeu(j.data.envie)) : null));
         if (s.estHote && !j.moi) { const x = el("button", { type: "button", class: "salon-exclure", "aria-label": "Options pour " + j.pseudo, onclick: () => gerer(j) }); x.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2.200"/><circle cx="12" cy="12" r="2.200"/><circle cx="19" cy="12" r="2.200"/></svg>'; li.append(x); } return li; }));
       if (changer) changer.textContent = s.estHote ? "Changer de jeu" : "Proposer un jeu";
-      const prets = s.joueurs.filter(j => j.data?.pret || j.id === s.hote).length; pret.hidden = s.estHote || s.essai; pret.textContent = maLigne().pret ? "Prêt, touche pour annuler" : "Je suis prêt"; pret.setAttribute("aria-pressed", !!maLigne().pret); guetterTirage();
+      const prets = s.joueurs.filter(j => j.data?.pret || j.id === s.hote).length; pret.hidden = s.estHote || s.essai; pret.textContent = maLigne().pret ? "Prêt, touche pour annuler" : "Je suis prêt"; pret.setAttribute("aria-pressed", !!maLigne().pret); guetterTirage(); voirPrix();
+      if (memoire) { recueillir(s); const k = apports.lignes.size; interBoite.hidden = !s.estHote || !k; interBoite.setAttribute("aria-checked", String(apports.oui)); interBoite.querySelector("b").textContent = k > 1 ? `${k} idées maison des autres` : "1 idée maison des autres"; interBoite.querySelector("small").textContent = apports.oui ? `Celles de ${apports.noms.join(", ")} se glissent dans la partie.` : "On ne les prend pas."; }
       lancer.hidden = !s.estHote; lancer.disabled = n < min || n > max; options.hidden = !s.estHote;
       etat.textContent = n < min ? `Il faut au moins ${min} joueurs, vous êtes ${n}.` : s.estHote ? (s.essai || prets === n ? `${n} joueur${n > 1 ? "s prêts" : " prêt"}.` : `${prets} prêt${prets > 1 ? "s" : ""} sur ${n}. Tu peux lancer quand même.`) : "L'hôte va lancer la partie.";
     };
     if (reglages) reglages(options, s);
+    if (memoire) apporter(s, memoire);
     arrets.push(s.ecouter("joueurs", dessiner), s.ecouter("hote", dessiner));
     const depart = () => { if (s.phase !== "jeu") return; Sons.commun("ouvrir"); finir(); sortir(s); };
     arrets.push(s.ecouter("phase", depart), s.ecouter("fin", r => { finir(); e.accueil?.(r === "exclu" ? "L'hôte t'a retiré de la partie." : r === "perdu" ? "Connexion perdue. Tu peux reprendre la partie." : "L'hôte a fermé la partie."); }));
     if (!s._retour) { s._retour = true; // après s.rejouer() : la salle d'attente revient, puis « lancement » relance le jeu
-      s.ecouter("phase", p => { if (p === "attente" && s._joue) { s._joue = false; const v = voile(); s._dire("attente", true); salle(v, s, { titre, min, max, reglages, longue, sortir: x => { v.fermer(); if (!x) { location.href = "./"; return; } if (s._f.lancement?.size) s._dire("lancement", s); else location.reload(); } }); } else if (p === "jeu") s._joue = true; }); }
-    if (s.phase === "jeu") s._joue = true;
+      s.ecouter("phase", p => { if (p === "attente" && s._joue) { s._joue = false; const v = voile(); s._dire("attente", true); salle(v, s, { titre, min, max, reglages, longue, memoire, sortir: x => { v.fermer(); if (!x) { location.href = "./"; return; } if (s._f.lancement?.size) s._dire("lancement", s); else location.reload(); } }); } else if (p === "jeu") { s._joue = true; accompagner(s); } }); }
+    if (s.phase === "jeu" && !s._joue) { s._joue = true; accompagner(s); } // page rouverte en pleine partie
     dessiner(); depart();
   }
 
@@ -401,6 +453,7 @@ const Salon = (() => {
 .salon-carton .btn{width:auto;min-height:44px;margin-top:8px;background:#0003;font-size:16px}
 .salon-inviter{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
 .salon-pret{margin-top:12px}.salon-pret[aria-pressed=true]{background:#fff;color:#111}
+.salon-boite{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;margin-top:12px;padding:14px 16px;border:0;border-radius:18px;background:#ffffff14;color:#fff;font:inherit;text-align:left;cursor:pointer}.salon-boite[hidden]{display:none}.salon-boite small{display:block;margin-top:2px;opacity:.75;font-size:14px}.salon-boite i{position:relative;flex:none;width:52px;height:32px;border-radius:16px;background:#0006;transition:background .15s}.salon-boite i:after{content:"";position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .15s}.salon-boite[aria-checked=true] i{background:#fff}.salon-boite[aria-checked=true] i:after{background:#1f1f25;transform:translateX(20px)}
 .salon-deux{display:flex;gap:8px;margin-top:12px}.salon-deux .btn{flex:1 1 0;padding:10px 12px}
 .salon-reseau{position:fixed;z-index:120;left:12px;right:12px;top:calc(10px + var(--haut));max-width:536px;margin:0 auto;padding:12px 16px;border-radius:20px;background:#fff;color:#111;font-weight:600;text-align:center}
 .salon-feuille{width:100%;max-width:560px;max-height:none;margin:auto auto 0;padding:0;border:0;background:none;color:#fff;overflow:visible}.salon-feuille::backdrop{background:#0009}
@@ -417,5 +470,5 @@ const Salon = (() => {
 .salon-exclure{display:grid;place-items:center;width:44px;height:44px;margin-right:-8px;padding:0;border:0;border-radius:50%;background:none;color:var(--doux)}
 .salon-options:not(:empty){margin-top:16px}
 .salon-pied{position:sticky;bottom:0;margin-top:auto;padding:14px 0 calc(4px + var(--bas));background:linear-gradient(transparent,var(--nuit) 22px)}`));
-  return { soiree, apresBilan, outils, SONS_JOUEUR, ouvrir, creer, rejoindre, phrase, guetter, boutonsInviter, choisirJeu, enSuite, adresseTV };
+  return { dejaVues, boite, glisser, toutPublic, choixAmbiance, soiree, album, moment, apresBilan, outils, SONS_JOUEUR, ouvrir, creer, rejoindre, phrase, guetter, boutonsInviter, choisirJeu, enSuite, adresseTV };
 })();

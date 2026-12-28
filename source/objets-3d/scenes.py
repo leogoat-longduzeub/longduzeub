@@ -4,9 +4,9 @@
 import bpy, math, os, random, sys
 from math import pi, sin, cos, exp, radians as R
 from mathutils import Vector, Matrix, Euler
-import studio
-from studio import mat, cyl, sph, tor, box, ext, rnd, BR, ST, BK, IV
-from tank_tire import doux, rebond, vide, famille, montrer
+import studio, styles
+from studio import cyl, sph, tor, box, ext, rnd, BR, ST, BK, IV
+from tank_tire import mat, doux, rebond, vide, famille, montrer
 
 FPS, BAS = 60, .63
 P = {}
@@ -499,10 +499,10 @@ class Ordre:
 
 if __name__ == "__main__":
     large = "large" in sys.argv; nom, larg, qual = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]); g = next(x for x in studio.G if x[0] == nom); S, duree, cle, lent = SCENES[nom]
-    studio.render(nom, S.monte, g[2], g[3], 40, 87, 1)
+    styles.rendre("photos", nom, 40, 87, 1, lambda: S.monte("#241a1e" if nom == "undercover" else g[3]))
     s = bpy.context.scene; r = s.render; r.resolution_x, r.resolution_y, s.cycles.samples = larg, round(larg * 1495 / 690), qual
     s.cycles.transparent_max_bounces = 24; r.use_border = r.use_crop_to_border = True; r.border_min_x, r.border_max_x, r.border_min_y, r.border_max_y = 0, 1, 1 - BAS, 1
-    if large: r.resolution_x, r.resolution_y, r.use_border = round(larg * 2.2), larg, False; ob = s.camera.data; q = 2.2 * 1495 / 690; ob.sensor_width *= q; ob.shift_x /= q; ob.shift_y /= q; next(o for o in bpy.data.objects if o.type == "MESH" and o.data.name.startswith("bg")).scale.x = 1.6
+    if large: r.resolution_x, r.resolution_y, r.use_border = round(larg * 2.2), larg, False; ob = s.camera.data; q = 2.2 * 1495 / 690; ob.sensor_width *= q; ob.shift_x /= q; ob.shift_y /= q; next(o for o in bpy.data.objects if o.type == "MESH" and o.data.name.startswith("f") and o.name.startswith("f")).scale.x = 1.6
     n = round(FPS * duree) + 1; d = studio.W + f"out/{'large' if large else 'scene'}-{nom}/"; os.makedirs(d, exist_ok=True)
     for k in ([int(x) if int(x) >= 0 else n - 1 for x in sys.argv[4].split(",")] if len(sys.argv) > 4 and sys.argv[4] != "large" else range(n)):
         if os.path.exists(f"{d}{k:03d}.png"): continue   # reprise après une coupure

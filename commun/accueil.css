@@ -23,6 +23,8 @@ body:has(.ac:not(.ac-vide)) .lune{opacity:0}
 .ac-btn>svg{opacity:.7}
 .ac-btn.fort{background:var(--degrade)}.ac-btn.fort small{color:#ffe9e2}.ac-btn.fort>i{background:#ffffff2b}
 .ac-liens{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:10px;width:100%;margin-top:10px;padding-bottom:max(12px,var(--bas))}
+/* trois liens : chacun prend la largeur de son texte */
+.ac-liens:has(:nth-child(3)){grid-auto-columns:auto;gap:4px}
 .ac-liens button{min-height:48px;padding:6px 10px;border:0;border-radius:16px;background:none;color:#fffd;font:600 16px/1.2 "Host Grotesk",system-ui,sans-serif;cursor:pointer}
 .ac-liens button:active{background:#33334f}
 .ac-regles{display:grid;gap:14px;margin:0 0 6px;padding:0;list-style:none;counter-reset:n;text-align:left}

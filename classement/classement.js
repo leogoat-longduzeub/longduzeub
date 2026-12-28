@@ -41,8 +41,8 @@ const Classement = (() => {
     ["Passe terminé", "Atteindre le niveau 30", "or", D.couronne, j => Passe.niveau(j), 30],
   ].map(([nom, but, metal, dessin, compte, cible]) => ({ nom, but, metal, dessin, compte, cible }));
   // Une médaille pour chacun des autres jeux, avec son objet au milieu : [nom, jeu dans les statistiques, dossier].
-  MEDAILLES.splice(8, 0, ...[["Agent de l'ombre", "Mission secrète", "mission-secrete"], ["Fin psychologue", "Qui de nous", "qui-de-nous"], ["Perceur de coffres", "Braquage", "braquage"], ["Œil de lynx", "Chasse photo", "chasse-photo"], ["Dernier debout", "Tueur", "tueur"], ["Langue bien pendue", "Petit bac express", "petit-bac"],
-    ["Tout bien rangé", "Le bon ordre", "bon-ordre"], ["Réflexes d'acier", "Mini-jeux en rafale", "rafale"], ["Dans le mille", "Le plus proche", "plus-proche"], ["Commandant", "Bataille de tanks", "tanks"], ["Pied au plancher", "Course de fous", "course"], ["Coup de crayon", "Dessin en direct", "dessin"],
+  MEDAILLES.splice(8, 0, ...[["Agent de l'ombre", "Mission secrète", "mission-secrete"], ["Fin psychologue", "Qui de nous", "qui-de-nous"], ["Perceur de coffres", "Braquage", "braquage"], ["Œil de lynx", "Chasse photo", "chasse-photo"], ["Dernier debout", "Tueur", "tueur"], ["Plume rapide", "Petit bac express", "petit-bac"],
+    ["Démineur", "La bombe", "la-bombe"], ["Pinocchio", "Le menteur", "menteur"], ["Bête à concours", "Tournoi", "tournoi"], ["Message brouillé", "Dessin téléphoné", "dessin-telephone"], ["Télépathe", "Longueur d'onde", "longueur-onde"], ["Tout bien rangé", "Le bon ordre", "bon-ordre"], ["Réflexes d'acier", "Mini-jeux en rafale", "rafale"], ["Dans le mille", "Le plus proche", "plus-proche"], ["Commandant", "Bataille de tanks", "tanks"], ["Pied au plancher", "Course de fous", "course"], ["Coup de crayon", "Dessin en direct", "dessin"],
   ].map(([nom, jeu, objet]) => ({ nom, but: `Gagner ${jeu === "Tueur" ? 2 : 5} fois : ${jeu}`, metal: "argent", dessin: "", objet: `commun/objets/${objet}.png`, compte: j => de(j, jeu, "v"), cible: jeu === "Tueur" ? 2 : 5 })));
 
   function vitrine(j) {
@@ -81,8 +81,10 @@ const Classement = (() => {
     for (const x of l.slice(-10).reverse()) {
       const li = el("li"), pts = {}; for (const g of x.jeux) for (const n of g.g) pts[n] = (pts[n] ?? 0) + 1; const haut = Math.max(0, ...Object.values(pts)), rois = Object.keys(pts).filter(n => pts[n] === haut);
       li.append(el("b", "", new Date(x.t).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" }).replace(/^./, c => c.toUpperCase())), el("small", "", x.gens.join(", ")));
-      for (const g of x.jeux) li.append(el("small", "", `${g.nom} : ${g.g.length ? g.g.join(", ") : "personne n'a gagné"}`)); if (haut > 1) li.append(el("small", "", `Meilleur de la soirée : ${rois.join(", ")}`)); ul.append(li);
+      for (const g of x.jeux) li.append(el("small", "", `${g.nom} : ${g.g.length ? g.g.join(", ") : "personne n'a gagné"}`)); if (haut > 1) li.append(el("small", "", `Meilleur de la soirée : ${rois.join(", ")}`)); li.dataset.code = x.c; ul.append(li);
     }
+    // « Voir l'album » sous les soirées qui en ont un sur ce téléphone.
+    Album.codes().then(c => { for (const li of ul.children) if (c.has(li.dataset.code)) { const b = el("button", "btn", "Voir l'album"); b.type = "button"; b.onclick = () => Album.ouvrir(li.dataset.code); li.append(b); } }).catch(() => {});
     return s;
   }
 

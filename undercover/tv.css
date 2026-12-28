@@ -1,0 +1,59 @@
+/* Écran TV d'Undercover. Pas de grid, de gap ni de variables (voir ../tele/tv.css) : 1rem = 1 % de la largeur. */
+html,body{background:#1f0a11}
+#haut{position:absolute;left:4rem;right:4rem;top:2.6rem;height:6rem;text-align:center}
+#haut h1{margin:0;font-size:4.4rem;line-height:6rem;font-weight:600}
+#quand,#minuteur{position:absolute;top:.6rem;height:4.800rem;line-height:4.800rem;padding:0 1.8rem;border-radius:2.400rem;background:#371521;font-size:2.600rem;font-weight:600}
+#quand{left:0}#minuteur{right:0;min-width:9rem;text-align:center;font-size:3.200rem}#quand:empty,#minuteur:empty{display:none}
+#minuteur.presse{background:#c8303f;animation:pouls .5s infinite alternate}
+#scene{position:absolute;left:4rem;right:4rem;top:10rem;height:39.500rem;text-align:center}
+#bas{position:absolute;left:4rem;right:4rem;bottom:2.600rem;margin:0;font-size:2.600rem;line-height:3.200rem;text-align:center;color:#e9cfd6}
+#eclair{position:absolute;left:0;right:0;top:0;bottom:0;background:#ff5a6e;opacity:0}
+#eclair.oui{animation:eclair 1.5s}
+@keyframes eclair{0%,40%,80%,100%{opacity:0}20%,60%{opacity:.7}}
+@keyframes pouls{to{transform:scale(1.080)}}
+@keyframes tombe{0%{opacity:0;transform:translateY(-5rem) scale(1.500)}100%{opacity:1;transform:none}}
+@keyframes arrive{0%{opacity:0;transform:scale(.6)}70%{transform:scale(1.080)}100%{opacity:1;transform:none}}
+@keyframes tremble{from{transform:translateX(-.2rem)}to{transform:translateX(.2rem)}}
+.milieu{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%)}
+.gens{line-height:0;font-size:0}
+.rond{display:inline-block;width:8rem;height:8rem;line-height:8rem;border-radius:50%;background:#5d2236 center/cover no-repeat;color:#fff;font-size:3.600rem;font-weight:600;text-align:center}
+.tete{position:relative;display:inline-block;vertical-align:top;width:11.200rem;margin:.6rem .1rem}
+.nom{display:block;height:3rem;margin-top:.5rem;overflow:hidden;line-height:3rem;font-size:2.200rem;white-space:nowrap;text-overflow:ellipsis}
+.peu .tete{width:18rem;margin:1rem .4rem}.peu .rond{width:12rem;height:12rem;line-height:12rem;font-size:5.400rem}.peu .nom{font-size:2.800rem;height:3.800rem;line-height:3.800rem}
+.gris{opacity:.35}
+.badge{position:absolute;right:.8rem;top:-.4rem;width:3.400rem;height:3.400rem}.badge svg{display:block;width:100%;height:100%}.peu .badge{right:2.400rem;width:4.200rem;height:4.200rem}
+.mots-dits{display:block;min-height:2.800rem;line-height:2.800rem;font-size:2.100rem;color:#ffc4d0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.peu .mots-dits{font-size:2.500rem;line-height:3.200rem}
+/* L'ordre de passage */
+.place{position:relative;display:inline-block;vertical-align:top;width:29.500rem;height:9rem;margin:.5rem;padding:1.300rem 1rem 0 12.200rem;border-radius:2rem;background:#371521;text-align:left}
+.place i{position:absolute;left:1rem;top:0;width:2.800rem;font-style:normal;font-weight:700;font-size:2.800rem;line-height:9rem;color:#ffb3c2;text-align:center}
+.place .rond{position:absolute;left:4.400rem;top:1.200rem;width:6.600rem;height:6.600rem;line-height:6.600rem;font-size:3rem}
+.place b{display:block;font-size:2.500rem;line-height:3.100rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.place span.mot{display:block;font-size:2.500rem;line-height:3.200rem;color:#ffc4d0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.place.tour{box-shadow:0 0 0 .4rem #fff}
+.serre .place{height:7.200rem;padding-top:.6rem;margin:.35rem}.serre .place i{line-height:7.200rem}.serre .place .rond{top:.8rem;width:5.600rem;height:5.600rem;line-height:5.600rem}.serre .place{padding-left:11rem}.serre .place b,.serre .place span.mot{font-size:2.200rem;line-height:3rem}
+/* Le vote qui tombe */
+.urne{position:relative;display:inline-block;vertical-align:top;width:21.500rem;margin:.6rem;padding:1.400rem .8rem;border-radius:2rem;background:#371521}
+.urne .rond{width:9rem;height:9rem;line-height:9rem;font-size:4rem}
+.urne b{display:block;margin-top:.6rem;font-size:2.600rem;line-height:3.200rem;font-weight:600;white-space:nowrap;overflow:hidden}
+.urne div{min-height:8.400rem;margin-top:.6rem;line-height:0}
+.urne em{display:inline-block;margin:.2rem;font-style:normal;animation:tombe .35s}
+.urne em .rond{width:3.800rem;height:3.800rem;line-height:3.800rem;font-size:1.900rem}
+.urne strong{position:absolute;right:1.200rem;top:1rem;font-size:4rem;line-height:4rem}
+/* Un personnage en grand */
+.heros img{height:27rem}.heros h2{margin:0;font-size:5rem;line-height:6rem;font-weight:600}.heros p{margin:.6rem 0 0;font-size:3rem;line-height:3.800rem;color:#e9cfd6}
+.heros .rond{width:13rem;height:13rem;line-height:13rem;font-size:6rem}
+.cote{display:inline-block;vertical-align:middle;width:44rem}
+.sortant .rond{width:20rem;height:20rem;line-height:20rem;font-size:9rem}.sortant b{display:block;margin-top:1.200rem;font-size:4.400rem;line-height:5.400rem;font-weight:600}
+.verite{animation:arrive .6s}
+.ombre img{filter:brightness(0);animation:tremble .09s infinite alternate}
+.juste{color:#8ff0a4}.rate{color:#ff9aa5}
+.photo{display:inline-block;width:14rem;height:14rem;border-radius:1.600rem;background:#371521 center/cover no-repeat}
+.duo-mots{line-height:0}.duo-mots div{display:inline-block;vertical-align:top;min-width:30rem;margin:0 1rem;padding:1.200rem 2rem;border-radius:2rem;background:#371521;line-height:1.300}
+.duo-mots span{display:block;font-size:2.200rem;color:#e9cfd6}.duo-mots b{display:block;font-size:3.800rem;line-height:4.600rem;font-weight:700}.duo-mots .photo{display:block;width:10rem;height:10rem;margin:.6rem auto}
+.scores{margin-top:1.400rem;line-height:0}.score{position:relative;display:inline-block;width:29.500rem;height:6rem;margin:.35rem;padding:0 7rem 0 11.400rem;border-radius:1.600rem;background:#371521;text-align:left;font-size:2.300rem;line-height:6rem;white-space:nowrap;overflow:hidden}
+.score .rond{position:absolute;left:.8rem;top:.7rem;width:4.600rem;height:4.600rem;line-height:4.600rem;font-size:2.200rem}.score img{position:absolute;left:5.800rem;top:.6rem;width:4.800rem;height:4.800rem}.score i{position:absolute;right:1.400rem;top:0;font-style:normal;font-weight:700;font-size:3rem}
+.score.gagne{box-shadow:0 0 0 .35rem #fff}
+.attente .logo{width:16rem;height:16rem}.attente p{margin:0;font-size:3.200rem;line-height:4rem}.code{display:block;margin:.6rem 0;font-size:8rem;line-height:9rem;font-weight:700;letter-spacing:.12em}
+.attente .tete{width:9.600rem;margin:0}.attente .rond{width:6rem;height:6rem;line-height:6rem;font-size:2.800rem}.attente .nom{font-size:2rem}
+.cote img{height:22rem}.cote h2{font-size:4.200rem;line-height:5rem}
+.peu.dits .tete{margin:.5rem .4rem}.peu.dits .rond{width:10.500rem;height:10.500rem;line-height:10.500rem}

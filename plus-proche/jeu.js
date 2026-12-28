@@ -4,7 +4,7 @@ const JEU = "Le plus proche", NOM = "Le plus proche gagne", MIN = 2, MAX = 12, C
 const scene = document.getElementById("scene"), titre = document.getElementById("titre"), fenetre = document.getElementById("fenetre");
 const THEMES = Object.keys(QUESTIONS);
 
-let memo = { themes: THEMES, total: 10, vues: [], comptee: "", rep: null };
+let memo = { themes: THEMES, total: 10, duree: 45, vous: true, vues: [], comptee: "", rep: null };
 try { memo = { ...memo, ...JSON.parse(localStorage.getItem(CLE)) }; } catch {}
 memo.themes = memo.themes.filter(t => QUESTIONS[t]); if (!memo.themes.length) memo.themes = [...THEMES];
 const garder = () => { try { localStorage.setItem(CLE, JSON.stringify(memo)); } catch {} };
@@ -16,37 +16,46 @@ function el(nom, attrs = {}, ...enfants) {
   e.append(...enfants.flat().filter(x => x != null && x !== false)); return e;
 }
 const bouton = (texte, onclick, classe = "", plus = {}) => el("button", { type: "button", class: "btn " + classe, onclick, ...plus }, texte);
-const objet = theme => { const e = el("div", { class: "objet" }); e.innerHTML = Objets.svg(theme); return e; };
+const objet = theme => { const e = el("div", { class: "objet" }); e.innerHTML = Objets.image(theme); return e; };
+// La photo de la question, le visage du joueur visé, ou l'objet du thème si la photo manque.
+const vue = q => q.sur ? el("div", { class: "objet" }, avatar(q.sur, "plein")) : q.photo ? el("img", { class: "photo", src: `../bon-ordre/images/${q.photo}.jpg`, alt: "", draggable: "false", onerror: ev => ev.target.replaceWith(objet(q.theme)) }) : objet(q.theme);
 const liste = l => l.length < 2 ? l.join("") : l.slice(0, -1).join(", ") + " et " + l.at(-1);
-const insecable = t => t.replace(/ ([?!:»])/g, "\u00a0$1"), pause = ms => new Promise(ok => setTimeout(ok, ms));
+const insecable = t => t.replace(/ ([?!:»])/g, "\u00a0$1"), dormir = ms => new Promise(ok => setTimeout(ok, ms));
 const points = n => `${n} point${n > 1 ? "s" : ""}`, ieme = n => n === 1 ? "1er" : n + "e";
 let bulle;
 function signaler(texte) { bulle?.remove(); bulle = el("p", { class: "bulle", role: "status" }, texte); document.body.append(bulle); const b = bulle; setTimeout(() => b.remove(), 4000); }
 function ouvrir(...contenu) { fenetre.replaceChildren(...contenu); if (!fenetre.open) fenetre.showModal(); fenetre.scrollTop = 0; }
 fenetre.onclick = e => { if (e.target === fenetre) fenetre.close(); };
-function montrer(nom, ...contenu) { titre.textContent = nom; scene.replaceChildren(...contenu.filter(Boolean)); scrollTo(0, 0); }
+function montrer(nom, ...contenu) { titre.textContent = nom; document.body.classList.remove("presse"); scene.replaceChildren(...contenu.filter(Boolean)); scrollTo(0, 0); }
 
 /* ---------- Accueil ---------- */
 function accueil() {
   montrer(NOM, Accueil.creer({ teinte: "#8f2236", photo: "../commun/photos/plus-proche.jpg", film: { src: "../commun/scenes/plus-proche", bruits: [[1, "impact"], [1.42, "impact"], [1.9, "piece"]] }, nom: "Le plus proche gagne", phrase: "Combien pèse un éléphant\u00a0? Vise au plus juste.", detail: `De ${MIN} à ${MAX} joueurs`,
     boutons: [{ icone: "chacun", texte: "Jouer", detail: "La TV et un téléphone chacun", action: jouer, fort: true }, Essai.bouton({ tv: true })],
-    liens: [{ texte: "Comment jouer", action: regles }, { texte: "Sur la TV", action: surTV }] }));
+    liens: [{ texte: "Comment jouer", action: regles }, { texte: "Sur la TV", action: surTV }, { texte: "Crédits", action: () => { location.href = "../bon-ordre/credits.html"; } }] }));
 }
 function regles() {
-  ouvrir(el("h2", {}, "Comment jouer"), Accueil.regles(["La TV pose une question dont la réponse est un nombre.",
-    "Tu as 45 secondes pour régler ton curseur et valider, sans rien dire.",
-    "La TV montre toutes les réponses, puis la bonne. Les trois plus proches marquent 3, 2 et 1 points. Le dernier ne marque jamais.",
-    "Pile dessus, tu gagnes 2 points de plus. La dernière question compte double."]), bouton("Compris", () => fenetre.close(), "fort"));
+  const image = "../commun/objets/plus-proche.png";
+  ouvrir(el("h2", {}, "Comment jouer"), Aides.regles([{ image, texte: "La TV pose une question dont la réponse est un nombre." },
+    { image, texte: "Règle ton curseur et valide avant la fin du temps, sans rien dire." },
+    { image, texte: "Les trois plus proches marquent 3, 2 et 1 points. Le dernier ne marque jamais. Pile dessus : 2 points de plus." },
+    { image, texte: "Tu es sûr de toi ? Tes points doublent, mais si tu n'en marques pas, tu en perds 2." },
+    { image, texte: "Parfois, la question porte sur l'un de vous. Il donne la vraie réponse en secret et marque 2 points." },
+    { image, texte: "La dernière question compte double." }]), bouton("Compris", () => fenetre.close(), "fort"));
 }
 function surTV() {
   ouvrir(el("h2", {}, "Sur la TV"), Accueil.regles([`Dans le navigateur de la TV, ou d'un ordinateur branché dessus, ouvre ${Salon.adresseTV}`, "Entrez sur vos téléphones le code affiché à l'écran.", "Sans TV, on peut jouer quand même : tout s'affiche aussi sur les téléphones."]), bouton("Compris", () => fenetre.close(), "fort"));
 }
 
 /* ---------- Options de l'hôte, dans la salle d'attente ---------- */
+const minutes = v => Math.round(v.total * (v.duree * .7 + 24) / 60), DUREES = { Rapide: { total: 6, duree: 30 }, Normal: { total: 10, duree: 45 }, Longue: { total: 15, duree: 45 } };
 function options(zone) {
   const puce = (texte, actif, onclick) => el("button", { type: "button", class: "puce", "aria-pressed": String(actif), onclick }, texte), redessiner = () => { garder(); options(zone); };
   zone.classList.add("options");
-  zone.replaceChildren(el("h2", {}, "Nombre de questions"), el("div", { class: "puces egales" }, [6, 10, 15].map(n => puce(n, memo.total === n, () => { memo.total = n; redessiner(); }))),
+  const choix = (cle, valeurs, nom) => el("div", { class: "puces egales" }, valeurs.map(n => puce(nom(n), memo[cle] === n, () => { memo[cle] = n; redessiner(); })));
+  zone.replaceChildren(Aides.formules(Object.entries(DUREES).map(([nom, valeurs]) => ({ nom, detail: `${minutes(valeurs)} min environ`, valeurs })), memo, v => { Object.assign(memo, v); redessiner(); }),
+    el("button", { type: "button", class: "bascule", role: "switch", "aria-checked": String(memo.vous), onclick() { memo.vous = !memo.vous; redessiner(); } }, el("span", {}, el("b", {}, "Questions sur vous"), el("small", {}, "Une sur quatre porte sur un joueur. À partir de 3 joueurs.")), el("i")),
+    el("h2", {}, "Nombre de questions"), choix("total", [6, 10, 15], String), el("h2", {}, "Temps pour répondre"), choix("duree", [30, 45, 60], n => `${n} s`),
     el("h2", {}, "Thèmes"), el("div", { class: "puces" }, THEMES.map(t => puce(t, memo.themes.includes(t), () => {
       const l = memo.themes.includes(t) ? memo.themes.filter(x => x !== t) : [...memo.themes, t];
       if (l.length) memo.themes = l; else signaler("Garde au moins un thème."); redessiner();
@@ -54,14 +63,15 @@ function options(zone) {
 }
 
 /* ---------- Partie ---------- */
-let s = null, L = null, arbitre = null, cle = "", bilan = null, veille = null, entree = false, zoneBas = null, horloge = null, valeur = null, envoi = 0, geste = 0;
-const E = () => s && L?.etat, fiche = id => s?.joueurs.find(j => j.id === id) ?? E()?.gens?.find(j => j.id === id) ?? { pseudo: "?" };
+let s = null, L = null, arbitre = null, cle = "", bilan = null, veille = null, entree = false, zoneBas = null, horloge = null, valeur = null, sur = false, envoi = 0, geste = 0;
+const E = () => s && L?.etat, heure = () => E()?.pause || L.maintenant(), // en pause, le temps est arrêté partout
+  fiche = id => s?.joueurs.find(j => j.id === id) ?? E()?.gens?.find(j => j.id === id) ?? { pseudo: "?" };
 const nom = id => id === s.moi ? "Toi" : fiche(id).pseudo, avatar = (id, taille = "") => el("span", { class: "av " + taille }, Compte.avatar(fiche(id)));
 const rate = e => { console.warn(e); signaler(Salon.phrase(e)); };
 
 async function jouer() {
   if (entree) return; entree = true;
-  let v; try { v = await Salon.ouvrir({ jeu: "plus-proche", titre: NOM, min: MIN, max: MAX, tv: true, reglages(zone, salon) { Tele.lier(salon); options(zone); } }); } finally { entree = false; }
+  let v; try { v = await Salon.ouvrir({ jeu: "plus-proche", titre: NOM, min: MIN, max: MAX, tv: true, reglages(zone, salon) { Tele.lier(salon); options(zone); }, memoire: () => ({ vues: memo.vues }) }); } finally { entree = false; }
   if (!v) return accueil();
   s = v; L = Tele.lier(s); preparer(); L.quand("message", recevoir);
   s.ecouter("attente", preparer); s.ecouter("lancement", () => { preparer(); suivre(); });
@@ -71,13 +81,16 @@ async function jouer() {
   s.ecouter("fin", raison => { s = null; quitterEcran(); ouvrir(el("h2", {}, raison === "exclu" ? "Tu n'es plus dans la partie" : raison === "perdu" ? "Connexion perdue" : "La partie est fermée"), el("p", { class: "doux" }, raison === "perdu" ? "Touche « Jouer » pour la reprendre." : "Tu peux en créer une autre quand tu veux."), bouton("D'accord", () => fenetre.close(), "fort")); });
   eveil();
 }
-function quitterEcran() { cle = ""; bilan = null; clearInterval(horloge); horloge = null; veille?.release?.().catch(() => {}); veille = null; if (fenetre.open) fenetre.close(); accueil(); }
+function quitterEcran() { cle = ""; bilan = null; Aides.pause(); clearInterval(horloge); horloge = null; veille?.release?.().catch(() => {}); veille = null; if (fenetre.open) fenetre.close(); accueil(); }
 function preparer() { arbitre = null; cle = ""; bilan = null; zoneBas = null; if (fenetre.open) fenetre.close(); montrer(NOM, el("div", { class: "vide" }, el("img", { src: "../commun/objets/plus-proche.png", alt: "" }), el("p", {}, "La partie commence…"))); clearInterval(horloge); horloge = setInterval(tic, 200); }
 async function eveil() { try { if (s && !document.hidden) veille = await navigator.wakeLock?.request("screen"); } catch {} }
 document.addEventListener("visibilitychange", eveil);
+const quitter = () => { const p = s; s = null; p.quitter(); quitterEcran(); };
 document.getElementById("retour").onclick = ev => {
-  if (!s) return; ev.preventDefault();
-  ouvrir(el("h2", {}, "Quitter la partie ?"), el("p", { class: "doux" }, "Les autres continuent sans toi, et tu ne pourras pas revenir avant la prochaine partie."), bouton("Rester", () => fenetre.close(), "fort"), bouton("Quitter", () => { const p = s; s = null; p.quitter(); quitterEcran(); }));
+  if (!s) return; ev.preventDefault(); const e = E(), joue = s.phase === "jeu" && e?.phase && e.phase !== "fin";
+  Aides.partie([{ texte: "Les règles", action: regles }, s.estHote && joue && !e.pause && { texte: "Mettre en pause", detail: "Le temps s'arrête pour tout le monde.", action: () => changer(e => e.pause || e.phase === "fin" ? false : void (e.pause = L.maintenant())) },
+    s.estHote && joue && { texte: "Terminer la partie", detail: "On passe tout de suite au classement.", action: () => changer(x => { delete x.pause; Moteur.finir(x); }), sur: true },
+    { texte: "Quitter", detail: "Les autres continuent sans toi, et tu ne pourras pas revenir avant la prochaine partie.", action: quitter, sur: true }]);
 };
 
 /* ---- Côté hôte : son téléphone garde les réponses et compte les points. */
@@ -88,15 +101,17 @@ function secret() {
 }
 const publier = etat => L.ecrire(etat, { canaux: { arbitre: { membres: [], data: arbitre } } });
 function demarrer() {
-  const questions = Moteur.tirer(QUESTIONS, memo.themes, memo.vues, memo.total + Moteur.RESERVE), p = Moteur.creer({ gens: s.joueurs, questions, total: memo.total, maintenant: L.maintenant() });
-  const jouees = questions.slice(0, memo.total).map(q => q.texte);
+  const vues = [...Salon.dejaVues(s, memo.themes.flatMap(t => (QUESTIONS[t] ?? []).map(q => q[0]))), ...memo.vues], questions = Moteur.tirer(QUESTIONS, memo.themes, vues, memo.total + Moteur.RESERVE);
+  if (memo.vous && s.joueurs.length > 2) Moteur.melanger(questions, memo.total, SUR_VOUS, memo.vues, s.joueurs);
+  const p = Moteur.creer({ gens: s.joueurs, questions, total: memo.total, duree: memo.duree, maintenant: L.maintenant() });
+  const jouees = questions.slice(0, memo.total).map(q => q.cle ?? q.texte);
   memo.vues = [...memo.vues.filter(q => !jouees.includes(q)), ...jouees]; garder();
   arbitre = p.arbitre; publier(p.etat);
 }
 // Change l'état puis l'envoie. agir reçoit une copie : rien ne bouge si elle renvoie false.
 async function changer(agir) {
-  for (let i = 0; i < 60 && s?.estHote && !secret(); i++) await pause(150);
-  const a = secret(); if (!a) return; const e = structuredClone(E()); if (agir(e, a, L.maintenant()) !== false) return publier(e);
+  for (let i = 0; i < 60 && s?.estHote && !secret(); i++) await dormir(150);
+  const a = secret(); if (!a) return; const e = structuredClone(E()); if (agir(e, a, heure()) !== false) return publier(e);
 }
 const presents = () => s.joueurs.map(j => j.id);
 async function recevoir({ de, type, data }) {
@@ -104,9 +119,9 @@ async function recevoir({ de, type, data }) {
 }
 let verifie = 0;
 function verifier() {
-  const e = E(); if (!s?.estHote || e?.phase !== "question" || !s.joueurs.some(j => j.moi) || Date.now() < verifie) return;
+  const e = E(); if (!s?.estHote || e?.phase !== "question" || e.pause || !s.joueurs.some(j => j.moi) || Date.now() < verifie) return;
   // Trois secondes de plus que le chrono : le temps que les derniers curseurs arrivent tout seuls.
-  if (Moteur.complet(e, presents()) || L.maintenant() > e.fin + 3000) { verifie = Date.now() + 2000; changer((x, a, m) => x.tour === e.tour ? Moteur.reveler(x, a, m + 500) : false); }
+  if (Moteur.complet(e, presents()) || heure() > e.fin + 3000) { verifie = Date.now() + 2000; changer((x, a, m) => x.tour === e.tour ? Moteur.reveler(x, a, m + 500) : false); }
 }
 
 /* ---- Écrans */
@@ -115,17 +130,18 @@ const attente = e => e.revele.t0 + (L.lienTV === "absente" ? 1500 : Moteur.rythm
 function suivre() {
   if (!s || s.phase !== "jeu") return;
   const e = E(); if (!e?.phase) { if (s.estHote && s.joueurs.some(j => j.moi)) demarrer(); return; }
-  const secretTV = e.phase === "revele" && L.maintenant() < attente(e), c = [e.id, e.tour, e.phase, secretTV].join();
+  Aides.pause({ oui: e.pause, hote: s.estHote, reprendre: () => changer(x => Moteur.reprendre(x, L.maintenant())) });
+  const secretTV = e.phase === "revele" && heure() < attente(e), c = [e.id, e.tour, e.phase, secretTV].join();
   if (c === cle) { if (e.phase === "question") pied(); return; }
   cle = c; if (fenetre.open) fenetre.close(); Sons.commun(e.phase === "question" ? "nouvelle" : secretTV ? "suspense" : e.phase === "fin" ? null : "revele");
   if (e.phase === "question") question(e); else if (e.phase === "fin") fin(e); else if (secretTV) regarder(e); else resultat(e);
 }
 // Le chrono, l'envoi automatique du curseur à la fin du temps, et la fin du suspense.
 function tic() {
-  const e = E(); if (!s || s.phase !== "jeu" || !e?.phase) return;
+  const e = E(); if (!s || s.phase !== "jeu" || !e?.phase || e.pause) return;
   if (e.phase === "revele") return suivre(); if (e.phase !== "question") return;
-  const reste = e.fin - L.maintenant(), barre = scene.querySelector(".temps");
-  if (barre) { barre.firstChild.style.transform = `scaleX(${Math.max(0, Math.min(1, reste / Moteur.DUREE))})`; barre.classList.toggle("vite", reste < 10000); Sons.decompte(cle, Math.ceil(reste / 1000)); }
+  const reste = e.fin - heure(), barre = scene.querySelector(".temps");
+  if (barre) { barre.firstChild.style.transform = `scaleX(${Math.max(0, Math.min(1, reste / 1000 / e.duree))})`; barre.classList.toggle("vite", reste < 10000); document.body.classList.toggle("presse", reste < 10000 && !maReponse(e) && !e.faits.includes(s.moi)); Sons.decompte(cle, Math.ceil(reste / 1000)); }
   if (reste <= 0 && valeur !== null && !maReponse(e)) envoyer();
   // La réponse n'est pas arrivée chez l'hôte (coupure) : on la renvoie.
   const r = maReponse(e); if (r && !e.faits.includes(s.moi) && Date.now() - envoi > 4000) transmettre(r);
@@ -135,9 +151,11 @@ const entete = e => `Question ${e.numero} sur ${e.total}`;
 const maReponse = e => memo.rep?.id === e.id && memo.rep.tour === e.tour ? memo.rep : null;
 
 function question(e) {
-  zoneBas = el("div", { class: "bas" }); valeur = maReponse(e)?.valeur ?? null;
-  montrer(entete(e), el("div", { class: "temps" }, el("i")), el("div", { class: "enonce" }, objet(e.q.theme), e.double && el("span", { class: "double" }, "Points doublés"), el("h2", {}, insecable(e.q.texte).split(" ").flatMap(m => [el("span", { class: "mot" }, m), " "]))), curseur(e), zoneBas);
+  zoneBas = el("div", { class: "bas" }); valeur = maReponse(e)?.valeur ?? null; sur = false; const q = e.q, moi = q.sur === s.moi;
+  montrer(entete(e), el("div", { class: "temps" }, el("i")), el("div", { class: "enonce" }, vue(q), e.double && el("span", { class: "double" }, "Points doublés"), q.sur && el("span", { class: "double toi" }, moi ? "Question sur toi : réponds la vérité" : `C'est ${fiche(q.sur).pseudo} qui le dit`), el("h2", {}, insecable(moi ? q.toi : q.texte).split(" ").flatMap(m => [el("span", { class: "mot" }, m), " "]))), curseur(e), zoneBas);
   pied(); tic();
+  if (e.annule?.tour === e.tour) signaler(`${fiche(e.annule.qui).pseudo} n'a pas répondu : question annulée.`);
+  else Aides.astuce("plusproche.curseur", "Fais glisser le rond, puis affine avec les deux boutons.") || !moi && e.numero > 1 && Aides.astuce("plusproche.sur", "« Je suis sûr » double tes points. Si tu n'en marques pas, tu en perds 2.");
 }
 function curseur(e) {
   const q = e.q, n = Math.round((q.max - q.min) / q.pas), fige = () => maReponse(e) || E()?.tour !== e.tour || e.faits.includes(s.moi);
@@ -164,10 +182,10 @@ function curseur(e) {
   dessiner();
   return el("div", { class: "reglage" }, lu, c, el("div", { class: "bouts" }, el("span", {}, Moteur.mesure(q.min, q)), cran("−", -1, "Un peu moins"), cran("+", 1, "Un peu plus"), el("span", {}, Moteur.mesure(q.max, q))));
 }
-function transmettre({ tour, valeur }) { envoi = Date.now(); L.envoyer("hote", "reponse", { tour, valeur }); }
+function transmettre({ tour, valeur, sur }) { envoi = Date.now(); L.envoyer("hote", "reponse", { tour, valeur, sur: !!sur }); }
 function envoyer() {
   const e = E(); if (valeur === null || maReponse(e)) return;
-  Sons.jouer("envoye"); memo.rep = { id: e.id, tour: e.tour, valeur }; garder(); transmettre(memo.rep); pied();
+  Sons.jouer("envoye"); memo.rep = { id: e.id, tour: e.tour, valeur, sur: sur && e.q.sur !== s.moi }; document.body.classList.remove("presse"); garder(); transmettre(memo.rep); pied();
 }
 function pied() {
   const e = E(); if (!zoneBas?.isConnected || !e?.phase) return;
@@ -175,22 +193,23 @@ function pied() {
   const fait = maReponse(e) || e.faits.includes(s.moi), attendus = s.joueurs.filter(j => !e.faits.includes(j.id) && !(j.moi && fait) && e.gens.some(g => g.id === j.id));
   scene.querySelector(".reglage")?.classList.toggle("fige", !!fait);
   zoneBas.replaceChildren(...[
-    fait ? el("p", { role: "status" }, attendus.length > 3 ? `C'est noté ! Il manque ${attendus.length} réponses.` : attendus.length ? `C'est noté ! On attend ${liste(attendus.map(j => j.pseudo))}.` : "C'est noté !")
+    !fait && valeur !== null && e.q.sur !== s.moi && el("button", { type: "button", class: "bascule sur", role: "switch", "aria-checked": String(sur), onclick() { sur = !sur; Sons.jouer("tic"); pied(); } }, el("span", {}, el("b", {}, "Je suis sûr"), el("small", {}, `Points doublés, ou ${e.double ? 4 : 2} de moins`)), el("i")),
+    fait ? el("p", { role: "status" }, (maReponse(e)?.sur ? "Tu es sûr de toi. " : "") + (attendus.length > 3 ? `C'est noté ! Il manque ${attendus.length} réponses.` : attendus.length ? `C'est noté ! On attend ${liste(attendus.map(j => j.pseudo))}.` : "C'est noté !"))
       : bouton(valeur === null ? "Déplace le curseur" : "Valider", envoyer, "fort", { disabled: valeur === null }),
     s.estHote && !e.faits.length && !fait && bouton("Changer de question", () => changer((x, a, m) => x.tour === e.tour ? Moteur.suivante(x, a, m, true) : false), "lien")].filter(Boolean));
 }
 
 function regarder(e) {
-  const r = e.revele.rep[s.moi]; zoneBas = null;
-  montrer(entete(e), el("div", { class: "vide" }, objet(e.q.theme), el("p", { class: "doux" }, r ? "Tu as répondu" : "Tu n'as pas répondu à temps."), r && el("b", {}, Moteur.mesure(r.valeur, e.q)), el("p", {}, L.lienTV === "absente" ? "Et la bonne réponse est…" : "Regarde la TV !")));
+  const r = e.revele.rep[s.moi], moi = e.q.sur === s.moi; zoneBas = null;
+  montrer(entete(e), el("div", { class: "vide" }, vue(e.q), el("p", { class: "doux" }, moi ? "Ils ont tous répondu." : r ? r.sur ? "Tu es sûr de toi" : "Tu as répondu" : "Tu n'as pas répondu à temps."), r && el("b", {}, Moteur.mesure(r.valeur, e.q)), el("p", {}, L.lienTV === "absente" ? "Et la bonne réponse est…" : "Regarde la TV !")));
 }
 function resultat(e) {
   const r = e.revele, q = e.q, moi = r.rep[s.moi], ids = Object.keys(r.rep).sort((a, b) => r.rep[a].ecart - r.rep[b].ecart);
-  if (moi?.gain) Sons.jouer("piece", { dans: .3 });
+  if (moi?.gain > 0) Sons.jouer("piece", { dans: .3 });
   zoneBas = el("div", { class: "bas" });
-  montrer(entete(e), el("p", { class: "centre doux" }, insecable(q.texte)), el("div", { class: "bonne" }, el("b", {}, Moteur.mesure(r.bonne, q)), el("span", {}, insecable(r.info))),
-    el("p", { class: "moi" + (moi?.gain ? " oui" : "") }, !moi ? "Tu n'as pas répondu à temps" : moi.gain ? `${moi.pile ? "Pile dessus" : ieme(moi.rang + 1)} ! +${points(moi.gain)}` : `${ieme(moi.rang + 1)}, pas de point cette fois`),
-    ids.length > 0 && el("ul", { class: "liste resultats" }, ids.map(id => el("li", { class: r.rep[id].rang ? "" : "premier" }, avatar(id), el("div", {}, el("b", {}, nom(id)), el("small", {}, `${Moteur.mesure(r.rep[id].valeur, q)}, ${Moteur.ecartTexte(r.rep[id], q)}`)), el("strong", {}, r.rep[id].gain ? "+" + r.rep[id].gain : "0")))), zoneBas);
+  montrer(entete(e), el("p", { class: "centre doux" }, insecable(q.texte)), el("div", { class: "bonne" }, el("b", {}, Moteur.mesure(r.bonne, q)), el("span", {}, q.sur ? `C'est ${q.sur === s.moi ? "toi" : fiche(q.sur).pseudo} qui le dit.` : insecable(r.info))),
+    el("p", { class: "moi" + (moi?.gain > 0 || q.sur === s.moi ? " oui" : moi?.gain < 0 ? " non" : "") }, q.sur === s.moi ? "Question sur toi : +2 points" : moi?.gain < 0 ? `Trop sûr de toi : −${points(-moi.gain)}` : !moi ? "Tu n'as pas répondu à temps" : moi.gain ? `${moi.pile ? "Pile dessus" : ieme(moi.rang + 1)} ! +${points(moi.gain)}` : `${ieme(moi.rang + 1)}, pas de point cette fois`),
+    ids.length > 0 && el("ul", { class: "liste resultats" }, ids.map(id => el("li", { class: r.rep[id].rang ? "" : "premier" }, avatar(id), el("div", {}, el("b", {}, nom(id)), el("small", {}, `${Moteur.mesure(r.rep[id].valeur, q)}, ${Moteur.ecartTexte(r.rep[id], q)}${r.rep[id].sur ? ", misé" : ""}`)), el("strong", {}, r.rep[id].gain > 0 ? "+" + r.rep[id].gain : r.rep[id].gain < 0 ? "−" + -r.rep[id].gain : "0")))), zoneBas);
   pied();
 }
 function piedResultat(e) {

@@ -13,6 +13,7 @@ const Accueil = (() => {
   addEventListener("pagereveal", e => {
     if (!e.viewTransition) return;
     const c = document.documentElement.classList; c.add("arrive"); document.querySelector(".ac-objet")?.classList.add("deja");
+    e.viewTransition.ready.catch(() => {}); // page changée avant la fin du mouvement
     e.viewTransition.finished.finally(() => setTimeout(() => c.remove("arrive"), 700)).catch(() => {});
   });
   const TEL = (x, y, l, h, o = 1) => `<rect x="${x}" y="${y}" width="${l}" height="${h}" rx="2.4" fill="#fff" fill-opacity="${o}"/>`;
@@ -58,6 +59,8 @@ const Accueil = (() => {
     cadre.append(v); if (fin) { cadre.append(fin); v.addEventListener("ended", () => (fin.decode ? fin.decode() : Promise.resolve()).then(() => fin.classList.add("vu")).catch(() => {}), { once: true }); }
   }
   function studio({ teinte, photo, film, nom, phrase, detail, boutons = [], liens = [] }) {
+    // Les scènes sont calculées dans le style de départ : avec un autre style 3D (Profil), la photo reste seule.
+    try { const s = localStorage.getItem("longduzeub.style3d"); if (s && s !== "laque") film = null; } catch {}
     // Sur un écran large, une scène a sa propre image, qui remplit tout l'écran : aucun bord ne se voit.
     const large = film && matchMedia("(min-aspect-ratio:3/4)").matches; if (large) { film = { ...film, src: film.src + "-large" }; photo = film.src + (film.net ? "-debut.jpg" : ".jpg"); } else if (film) film = { ...film, net: false };
     const image = faire("img"); image.src = photo; image.alt = ""; image.draggable = false;

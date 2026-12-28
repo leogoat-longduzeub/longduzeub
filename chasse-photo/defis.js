@@ -38,6 +38,16 @@ un objet qui n'a rien à faire là
 quelque chose de rouge, de bleu et de vert sur la même photo
 quelque chose qui tient en équilibre par miracle
 le dessous de quelque chose
+la chose la plus poussiéreuse que tu trouves
+un objet qui a l'air triste
+quelque chose qui ne sert qu'une fois par an
+le meilleur objet pour se défendre contre un zombie
+un objet qui pourrait être une arme de superhéros
+la plus belle étiquette que tu trouves
+quelque chose qui a exactement ton âge, ou presque
+un objet posé là où il ne devrait pas être
+deux objets qui ont l'air amoureux
+l'objet que tu offrirais à ton pire ennemi
 `),
 "Mises en scène": enLignes(`
 la pochette de ton premier album
@@ -76,6 +86,18 @@ une dispute avec un meuble
 le moment où tu comprends que tu as oublié le gâteau au four
 un sportif juste avant l'exploit
 la carte de vœux la plus triste du monde
+la photo de profil d'une application de rencontre ratée
+un astronaute avec du matériel de cuisine
+la bande-annonce d'une comédie romantique
+un vampire au petit-déjeuner
+un touriste qui rate tout
+un agent secret très peu discret
+la photo d'identité d'un méchant de film
+un documentaire animalier sur un humain
+un tuto que personne n'a demandé
+un duel de western avec des objets du quotidien
+la une d'un journal à scandale
+un dieu grec du XXIe siècle
 `),
 "Défis créatifs": enLignes(`
 un visage fabriqué avec des objets
@@ -112,6 +134,18 @@ quelque chose de luxueux qui a l'air très banal
 un personnage de dessin animé, sans dessiner
 une œuvre d'art contemporain et son étiquette
 une planète inconnue
+une photo coupée en deux par une ligne parfaite
+un monstre fait uniquement avec des mains
+la gravité qui ne marche plus
+quelque chose de minuscule qui a l'air géant
+la couleur rouge, partout
+une photo prise à travers quelque chose
+un portrait sans montrer de visage
+le chaos parfaitement rangé
+le bruit
+une histoire complète en une seule image
+un motif qui se répète
+la pire publicité pour cette pièce
 `),
 "Soirée": enLignes(`
 la personne la plus fatiguée du groupe, à son insu
@@ -146,6 +180,16 @@ ce qui reste à manger, version grand restaurant
 quelqu'un qui fait semblant d'écouter
 le mode avion d'un être humain
 ton crush secret représenté par un objet
+la tête de quelqu'un qui n'a pas compris la blague
+le futur souvenir le plus gênant de la soirée
+la personne la plus élégante malgré elle
+un trophée remis à quelqu'un qui ne le mérite pas
+la danse de la victoire de quelqu'un d'autre
+le portrait le plus sérieux possible de ton voisin
+un selfie où personne ne regarde l'appareil
+une excuse bidon mise en image
+le méchant de l'histoire de ce soir
+quelqu'un qui vient d'apprendre une grande nouvelle
 `),
 "Dehors": enLignes(`
 un panneau qui te parle
@@ -178,5 +222,57 @@ la feuille la plus parfaite
 quelque chose qui reflète le ciel
 un trésor trouvé par terre
 la rue comme dans un film de mafieux
+une ombre plus belle que son objet
+une couleur qui ne va avec rien autour
+une trace laissée par quelqu'un
+un endroit où pourrait commencer un film d'horreur
+le ciel, avec quelque chose de surprenant dedans
+un panneau qui dit la vérité
+la plus petite plante qui se bat pour vivre
+un objet perdu qui attend son maître
+`),
+"En équipe": enLignes(`
+une pyramide humaine, sans danger
+l'affiche d'un film qui n'existe pas
+une photo de groupe volontairement floue
+la pochette d'album d'un groupe qui se déteste
+un animal formé avec plusieurs personnes
+une lettre de l'alphabet écrite avec vos corps
+une famille du siècle dernier
+des touristes complètement perdus
+une équipe de sport qui vient de perdre
+un orchestre sans aucun instrument
+des statues au musée et leur gardien
+une machine faite de personnes
+le braquage le plus raté de l'histoire
+un seul monstre à plusieurs têtes
+une scène de film que tout le monde reconnaît
+des collègues qui se détestent à la photo d'entreprise
+un ascenseur en panne depuis trois heures
+une photo de mariage qui tourne mal
+des inconnus dans le même bus
+un repas de famille très gênant
+une équipe de superhéros au chômage
+un secret qui passe d'oreille en oreille
+des naufragés sur une île minuscule
+les pieds de toute l'équipe, sans aucun visage
+une ombre faite à plusieurs
+un défilé de mode avec ce que vous trouvez
+des astronautes en apesanteur
+une photo où quelqu'un a l'air minuscule
+le portrait officiel d'une secte sympathique
+la même grimace, tous ensemble
+une bagarre générale, mais au ralenti
+le plus long bras du monde
+un train humain avec son contrôleur
+une réunion de crise pour un sujet ridicule
+la finale d'un sport qui n'existe pas
+un tableau de la Renaissance avec tout le monde dedans
+un groupe de rock juste avant la séparation
+une évacuation d'urgence très mal organisée
 `),
 };
+// Pour ces défis, on joue par équipes de deux à quatre, avec une seule photo par équipe.
+const EN_EQUIPE = new Set(DEFIS["En équipe"]);
+// Avec les votes par catégorie, chacun donne une voix dans chacune.
+const CATEGORIES = ["La plus drôle", "La plus belle", "La plus gênante"];

@@ -15,3 +15,6 @@
 - L'appli garde l'ancienne version un moment (`sw.js`) : recharger une ou deux fois.
 
 Voir [[Architecture]] et [[Journal]].
+
+## Reprendre une nouvelle version de l'original
+L'original (`yoloz-ai/longduzeub`) est public : on peut le lire, pas y écrire. Dernière reprise : son commit `3f08010`. Pour la suivante, appliquer sur la copie ce qui a changé entre ce commit et le nouveau, garder `reglages.js`, `CLAUDE.md` et les lignes `film:` des `jeu.js`, puis noter ici le nouveau commit.

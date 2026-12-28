@@ -62,3 +62,10 @@
 .re-sec{position:absolute;left:0;bottom:0;height:12px;background:#ffc93c;width:100%;-webkit-transform-origin:0 0;transform-origin:0 0}
 @media(prefers-reduced-motion:reduce){.re *{-webkit-animation:none!important;animation:none!important}.re-confetti{display:none}}
 .re-code{margin-top:4px;font-size:150px;line-height:1.05;font-weight:800;letter-spacing:.06em;color:#ffc93c}
+
+.re-jeton b{font-size:31px;line-height:36px}.re-sec.vite{background:#ff3d55!important;-webkit-animation:re-vite .4s infinite alternate;animation:re-vite .4s infinite alternate}
+@-webkit-keyframes re-vite{to{opacity:.35}}@keyframes re-vite{to{opacity:.35}}
+.re-pause{position:absolute;left:0;right:0;top:0;bottom:0;background:rgba(21,15,6,.88);font-size:46px}.re-pause b{display:block;margin-top:290px;font-size:190px;line-height:220px;font-weight:800}
+.re-surprise{position:absolute;left:0;right:0;top:-24px;font-size:46px;line-height:52px;font-weight:800;color:#ffc93c}
+.re-duel{position:absolute;top:30px;width:520px;-webkit-animation:re-pop .5s both;animation:re-pop .5s both}.re-duel b{display:block;margin-top:14px;font-size:72px;line-height:84px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.re-duel span:last-child{display:block;font-size:44px;line-height:60px;color:#ffc93c}
+.re-contre{position:absolute;left:650px;width:300px;top:100px;font-size:64px;color:#d5cabb}

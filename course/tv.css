@@ -58,3 +58,9 @@
 .centre .enjeu+.grille{margin-top:2.4rem}
 .ligne .court{width:14rem}.ligne .t{position:absolute;right:8.4rem;font-weight:600;font-size:2.4rem;line-height:7.6rem;color:#d4d5d8}
 #folie b,#folie span{overflow:hidden;white-space:nowrap}
+#pause{display:none;position:absolute;left:0;right:0;top:0;bottom:0;background:rgba(18,20,23,.8);text-align:center}#pause b{display:block;margin-top:18rem;font-weight:800;font-size:11rem;line-height:13rem}#pause span{font-weight:600;font-size:2.8rem;color:#d4d5d8}
+#photo{display:none;position:absolute;left:50%;bottom:2rem;width:46rem;margin-left:-23rem;padding:1rem 1rem .9rem;border-radius:2rem;background:#fff;color:#18191c;text-align:center;-webkit-animation:photo .4s cubic-bezier(.3,1.4,.5,1) both;animation:photo .4s cubic-bezier(.3,1.4,.5,1) both}
+#tv #photo canvas{position:static;display:block;width:44rem;height:24.75rem;border-radius:1.2rem}#photo b{display:block;margin-top:.6rem;font-weight:800;font-size:2.8rem;line-height:3.4rem}#photo span{font-weight:600;font-size:2.2rem;line-height:2.8rem}
+@-webkit-keyframes photo{from{-webkit-transform:translateY(30rem) rotate(-4deg)}}
+@keyframes photo{from{transform:translateY(30rem) rotate(-4deg)}}
+.ligne .court{width:13rem}.ligne .t{right:9.4rem}

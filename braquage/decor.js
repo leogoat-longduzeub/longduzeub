@@ -160,8 +160,8 @@ var Decor = (function () {
     },
     rangee: function (c) {
       var s = rect(0, 250, 1000, 34, 12, 'fill="url(#d-acier)"') + rect(0, 276, 1000, 14, 7, 'fill="#0d0e20"'), i, x;
-      for (i = 0; i < c.l.length; i++) { x = 62.5 + i * 125; s += place(x, 252, 1.22, objet(c.l[i], c.forme)) + rond(x, 342, 38, 'fill="url(#d-acier)"') + texte(x, 360, i + 1, 50, C + 'font-weight="800"'); }
-      return { l: 1000, h: 390, svg: s };
+      for (i = 0; i < c.l.length; i++) { x = 62.5 + i * 125; s += place(x, 252, 1.22, objet(c.l[i], c.forme)) + rond(x, 342, 38, 'fill="url(#d-acier)"') + texte(x, 360, i + 1, 50, C + 'font-weight="800"') + texte(x, 416, c.l[i].c, 34, C + 'font-weight="600"'); }
+      return { l: 1000, h: 430, svg: s };
     },
     places: function (c, o, e) {
       var u = univers(e), n = c.lieux.length, pas = 1000 / n, s = "", i, k, x, l, li;
@@ -217,6 +217,14 @@ var Decor = (function () {
       }
       if (c.ecart != null) s += texte(500, 130 + lig * 260, "Raté, " + String(c.ecart).replace(".", ",") + " s d'écart. Recommencez !", 42, MIL + 'fill="#ff9a9f" font-weight="600"');
       return { l: 1000, h: 60 + lig * 260 + (c.ecart != null ? 100 : 0), svg: s };
+    },
+    immobile: function (c, o, e) {
+      var u = univers(e), n = 0, k = 0, i, s, tous = c.depuis != null; for (i = 0; i < e.gens.length; i++) if (!e.gens[i].parti) { n++; if (c.tenus[e.gens[i].id]) k++; }
+      s = rond(500, 210, 190, 'fill="url(#d-halo)" opacity="' + (tous ? 1 : .4) + '"') + image(u.fige, 500, 200, 280);
+      for (i = 0; i < n; i++) s += rond(500 + (i - (n - 1) / 2) * 62, 400, 22, i < k ? 'fill="#3fd08b"' : 'fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="5"');
+      if (tous) s += rect(150, 450, 700, 26, 13, 'fill="#ffffff2e"') + '<g transform="translate(150 450)"><rect class="compteur" width="700" height="26" rx="13" fill="#3fd08b" style="-webkit-animation-duration:' + c.dure + 's;animation-duration:' + c.dure + 's"/></g>';
+      else s += texte(500, 480, k + " sur " + n + " en place", 46, MIL + 'fill="#fff" font-weight="600"');
+      return { l: 1000, h: 510, svg: s };
     },
     coffre: function (c, o, e) {
       var u = univers(e);

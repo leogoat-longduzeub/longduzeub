@@ -74,3 +74,20 @@ button.tete{cursor:pointer}button.tete:active{transform:scale(.96)}
 .nom{flex:1;font-weight:600;overflow-wrap:anywhere}
 .oter{width:44px;height:44px;margin-right:-8px;border:0;background:none;color:var(--doux);font-size:26px;line-height:1;cursor:pointer}
 .bas .btn:not(.lien)+.btn:not(.lien){margin-top:6px}
+/* Peu de joueurs : de plus grandes photos, pour remplir l'écran */
+.grille:not(:has(.tete:nth-child(7))) .tete{padding:18px 6px 14px}.grille:not(:has(.tete:nth-child(7))) .tete .av{width:min(96px,100%)}.grille:not(:has(.tete:nth-child(7))) .rond{font-size:38px}.grille:not(:has(.tete:nth-child(7))) .tete b{font-size:17px}
+#scene:has(>.grille:not(.suspense)){justify-content:space-evenly}
+/* Deviner ses voix */
+.devinette{display:flex;align-items:center;gap:8px;min-height:64px;padding:10px 12px 10px 16px;border-radius:20px;background:var(--carte)}
+.devinette span{flex:1}.devinette b{display:block;font-weight:600}.devinette small{color:var(--doux);font-size:14px}
+.devinette button{width:44px;height:44px;border:0;border-radius:14px;background:var(--actif);color:#fff;font-size:24px;line-height:1;cursor:pointer}.devinette output{width:30px;font-size:24px;font-weight:700;text-align:center}
+/* Défends-toi */
+.compte{align-self:center;font-size:72px;line-height:1;font-weight:700;font-variant-numeric:tabular-nums}.compte.urgent{color:#ff8a8a}
+.temps-ecoule:after{content:"";position:fixed;z-index:70;inset:0;pointer-events:none;background:#7fe3ef;animation:eclair 1.5s both}
+@keyframes eclair{0%,40%,80%{opacity:0}20%,60%{opacity:.6}100%{opacity:0}}
+/* Nos portraits */
+.portraits li{align-items:flex-start;background:var(--actif)}.portraits div{flex:1;min-width:0}.portraits b,.portraits strong,.portraits small{display:block;overflow-wrap:anywhere}.portraits strong{font-size:19px;line-height:1.25;font-weight:600;color:var(--clair)}.portraits small{color:var(--doux);font-size:14px;line-height:1.35}
+.final em{display:block;font-style:normal;color:var(--clair);font-size:15px;line-height:1.3}
+
+/* La bulle de conseil passe au-dessus des boutons du bas */
+body>.aide-bulle{bottom:calc(140px + var(--bas))}

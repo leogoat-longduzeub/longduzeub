@@ -7,8 +7,8 @@ body{background:#26140d;background:radial-gradient(circle at 50% 35%,#422011,#20
 #ordre .c{text-align:center}
 .gros{font-weight:800}.moyen{font-weight:600}.gris{color:#d4c0b8}.or{color:#febca1}
 /* Une couleur et une lettre par élément, les mêmes sur la TV et sur les téléphones. */
-.e0{background:#e8436a}.e1{background:#e08a12}.e2{background:#1fa863}.e3{background:#2b7fe0}.e4{background:#8b52e0}
-.tuile{border-radius:30px;box-shadow:inset 0 3px 0 rgba(255,255,255,.4),0 12px 0 rgba(0,0,0,.28)}
+.e0{background:#e8436a}.e1{background:#e08a12}.e2{background:#1fa863}.e3{background:#2b7fe0}.e4{background:#8b52e0}.e5{background:#1192a1}.e6{background:#66758c}.e7{background:#7d8c14}
+.tuile{border-radius:30px;-webkit-transition:left .45s cubic-bezier(.2,.8,.3,1);transition:left .45s cubic-bezier(.2,.8,.3,1);box-shadow:inset 0 3px 0 rgba(255,255,255,.4),0 12px 0 rgba(0,0,0,.28)}
 .photo{opacity:0;border-radius:22px;-webkit-transition:opacity .3s;transition:opacity .3s}.photo.prete{opacity:1}
 .fond .photo{border-radius:16px}
 .tuile .lettre{left:-10px;top:-14px;width:76px;height:76px;border-radius:24px;background:#26140d;box-shadow:0 0 0 5px #fff;text-align:center;font-size:52px;line-height:76px;font-weight:800}
@@ -53,4 +53,11 @@ body{background:#26140d;background:radial-gradient(circle at 50% 35%,#422011,#20
 .rang.premier{background:#7a3a1a}
 .marche{border-radius:26px 26px 0 0;text-align:center;font-weight:800}
 .m0{background:#d9a03a}.m1{color:#362117;background:#cfd3dd}.m2{background:#b7703f}
-@media(prefers-reduced-motion:reduce){#ordre *{-webkit-animation:none!important;animation:none!important;-webkit-transition:none!important;transition:none!important}}
+.jauge{border-radius:35px;background:#522612;overflow:hidden}.plein{background:#febca1}.but{border-radius:4px;background:#fff}
+.pause{background:rgba(24,10,5,.93)}
+/* Fin du temps : le bord rougit et bat */
+#ordre:after{content:"";position:absolute;left:0;top:0;right:0;bottom:0;opacity:0;pointer-events:none;box-shadow:inset 0 0 0 10px #ff5d7a,inset 0 0 160px 30px #c2203a}
+#ordre.presse:after{-webkit-animation:alarme 1s infinite;animation:alarme 1s infinite}
+@-webkit-keyframes alarme{0%,100%{opacity:.3}30%{opacity:.85}}
+@keyframes alarme{0%,100%{opacity:.3}30%{opacity:.85}}
+@media(prefers-reduced-motion:reduce){#ordre *,#ordre:after{-webkit-animation:none!important;animation:none!important;-webkit-transition:none!important;transition:none!important}}
