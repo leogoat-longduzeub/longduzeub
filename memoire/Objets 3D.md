@@ -12,6 +12,16 @@ convert out/undercover.png -quality 88 -interlace Plane undercover.jpg
 - L'objet est dans la moitié haute ; le sol vide en bas laisse la place au texte.
 - Couleurs du menu : champ `teinte` de `jeux.js`. Voir [[Style studio]].
 
+## Le tour de l'objet, à la souris
+Un film d'une seconde par jeu, `commun/tours/<jeu>.webm`, même cadrage que la photo. `index.html` le pose sur la photo pendant le tour.
+
+```bash
+python tour.py undercover            # 32 images, 80 s par jeu ; sans nom : les 15 jeux, 20 min
+bash film.sh /chemin/commun/tours undercover
+```
+
+Nouvelle photo d'un jeu = refaire aussi son film, sinon l'image saute au début du tour.
+
 ## Personnages, petits objets et village
 `source/objets-3d/personnages.py` et `village.py` se servent de `studio.py`.
 

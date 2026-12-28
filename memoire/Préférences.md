@@ -9,7 +9,7 @@
 ## Ce qui a été refusé
 - Trois maquettes « affiche », « cartes » et « cahier » : trop plates, amateur, couleurs et polices ratées, pas assez jeu vidéo
 - Tout ce qui « fait IA » : même dégradé partout, écrans identiques, dessins simplistes
-- Pour les icônes : un son long avec une note par jeu, puis des petits « tics » secs
+- Pour les icônes : un son long avec une note par jeu, puis des petits « tics » secs ; la carte entière qui tourne (c'est l'objet dedans qui doit tourner)
 
 ## Usage
 - Explications courtes, mots simples, sans jargon (« mettre en ligne » a dû être expliqué). Il veut voir les changements directement dans l'appli.
