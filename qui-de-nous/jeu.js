@@ -38,7 +38,7 @@ function montrer(nom, ...contenu) { titre.textContent = nom; scene.replaceChildr
 let retour = null; // ce que fait la flèche hors partie (null : retour au menu)
 function accueil() {
   retour = null; const gardee = Locale.lire();
-  montrer("Qui de nous ?", Accueil.creer({ teinte: "#125a62", photo: "../commun/photos/qui-de-nous.jpg", nom: "Qui de nous ?", phrase: "Une question, un vote secret, un coupable.", detail: `De ${MIN} à ${MAX} joueurs`,
+  montrer("Qui de nous ?", Accueil.creer({ teinte: "#125a62", photo: "../commun/photos/qui-de-nous.jpg", film: { src: "../commun/scenes/qui-de-nous", bruits: [[.2, "glisse"], [1.14, "revele"], [1.52, "ressort"]] }, nom: "Qui de nous ?", phrase: "Une question, un vote secret, un coupable.", detail: `De ${MIN} à ${MAX} joueurs`,
     boutons: [gardee && { icone: "reprendre", texte: "Reprendre la partie", detail: "Là où vous en étiez", action: () => jouerLocal(gardee), fort: true },
       { icone: "chacun", texte: "Un téléphone chacun", detail: "Ensemble ou à distance", action: jouer, fort: !gardee }, { icone: "seul", texte: "Un seul téléphone", detail: "On se le passe", action: preparerLocal }, Essai.bouton()],
     liens: [{ texte: "Comment jouer", action: regles }, { texte: "Nos questions", action: () => maison() }] }));
