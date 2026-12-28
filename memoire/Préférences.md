@@ -13,5 +13,6 @@
 
 ## Usage
 - Explications courtes, mots simples, sans jargon (« mettre en ligne » a dû être expliqué). Il veut voir les changements directement dans l'appli.
+- Après chaque changement publié, toujours redonner le lien de l'appli (il ne change pas).
 - Tenir ces notes à jour et courtes, pour économiser les tokens.
 - On joue entre amis, dans la même pièce. Il faut Internet pour les parties à plusieurs téléphones.
