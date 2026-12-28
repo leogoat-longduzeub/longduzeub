@@ -20,7 +20,7 @@ var Sons = (function () {
   var BOUCLES = { "menu": 47.7218, "undercover": 72.8564, "fugitif": 78.5261, "loup-nuit": 66.3997, "loup-jour": 49.9514, "mission-secrete": 48, "qui-de-nous": 66.2727, "braquage": 48, "chasse-photo": 54, "tueur": 51, "petit-bac": 46.3637, "bon-ordre": 48.6588, "rafale": 50, "plus-proche": 59.6114, "tanks": 54, "course": 54.8562, "dessin": 72 };
   // Les bruitages de chaque page, chargés d'avance. Un autre se charge la première fois qu'on le demande.
   var DE_BASE = "clic retour ouvrir pop niveau", FIN = " victoire defaite", BRUITS = {
-    "undercover": "glisse cartes carte papier urgent gong revele suspense bon faux" + FIN, "fugitif": "glisse ressort bon faux alerte cloche piece bonus nouvelle explosion depart" + FIN,
+    "undercover": "glisse cartes carte papier urgent gong revele suspense bon faux" + FIN, "fugitif": "sirene glisse ressort bon faux alerte cloche piece bonus nouvelle explosion depart" + FIN,
     "loup-garou": "cartes carte loup gong cloche oiseau grillons urgent papier" + FIN, "mission-secrete": "papier bon faux nouvelle" + FIN, "qui-de-nous": "glisse ressort envoye suspense revele cloche applaudir" + FIN,
     "braquage": "bon faux coffre piece alerte urgent papier elan" + FIN, "chasse-photo": "photo envoye urgent cloche revele applaudir" + FIN, "tueur": "carte lame impact gong nouvelle" + FIN,
     "petit-bac": "brique suspense depart crayon urgent cloche bon faux envoye" + FIN, "bon-ordre": "elan brique carte envoye urgent revele suspense faux piece applaudir" + FIN, "rafale": "tonnerre compte depart bon faux envoye revele applaudir" + FIN,
