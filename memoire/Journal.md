@@ -5,6 +5,7 @@
 - GitHub Pages activé avec la branche `gh-pages`, copie de `main`. Pour mettre à jour la version en ligne, il faut envoyer `main` sur `gh-pages`. Firebase reste à faire.
 - Menu : à la souris, l'icône d'un jeu grossit avec un son doux. Rien ne change au doigt. Le navigateur bloque le son jusqu'au premier clic. En ligne.
 - Le son des icônes a déplu : remplacé par `effleure.mp3` (refait par `source/sons/effleure.py`), choisi à l'oreille par l'utilisateur.
+- À la souris, l'icône fait aussi un tour complet sur elle-même.
 - Notes rangées, nouvelle note [[Mise en ligne]].
 
 ## 2026-12-27
