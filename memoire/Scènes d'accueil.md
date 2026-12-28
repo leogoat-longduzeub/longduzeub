@@ -4,7 +4,7 @@ Demande du 2026-12-28 : au clic sur un jeu, son objet joue une petite scène de 
 
 | Jeu | Scène demandée | État |
 |---|---|---|
-| Tanks | cible qui bouge, tir, tremblement, trappe dorée et vapeur, obus et fumée, ralenti | en cours |
+| Tanks | cible qui bouge, tir, tremblement, trappe dorée et vapeur, obus et fumée, ralenti | fait |
 | Undercover | les lunettes baissent, ombre d'un personnage malicieux, on ne voit que les yeux, clin d'œil | en cours |
 | Chasse photo | l'appareil prend une photo : clic, flash | en cours |
 | Braquage | le coffre s'entrouvre sur des pièces d'or | en cours |
