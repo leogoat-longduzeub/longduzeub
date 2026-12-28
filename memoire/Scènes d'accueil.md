@@ -27,3 +27,5 @@ Demande du 2026-12-28 : au clic sur un jeu, son objet joue une petite scène de 
 **Netteté** (demandé le 2026-12-28 : flou, surtout sur ordinateur) : la première et la dernière image de chaque scène sont refaites pour l'ordinateur à la qualité de la photo du jeu, pas en 4K. Le téléphone reste comme il est : l'utilisateur le trouve bien. `source/objets-3d/nettes.sh` puis `nettes.py`, et `net: true` dans `film` du jeu. Le mouvement reste en plus petite qualité.
 
 **Fugitif** (choisi le 2026-12-28) : la planque. Une lumière cherche, l'épingle s'enfonce dans le sol, ressort pour regarder, et la lumière revient d'un coup sur elle. **Le bon ordre** : les anneaux sautent, retombent dans le désordre, puis se rangent du plus grand au plus petit ; arrêt quand la boule se pose. Scripts faits, calcul en cours, pas encore en ligne.
+
+**Haute résolution : plus tard, sur le PC de l'utilisateur** (décidé le 2026-12-28 ; il a une RTX 3070 Ti). À faire là-bas : les images nettes (`nettes.sh`) et, si possible, tout le mouvement en net. Si le PC ne suffit pas, le faire dans le cloud. En attendant, les scènes sortent en qualité normale.
