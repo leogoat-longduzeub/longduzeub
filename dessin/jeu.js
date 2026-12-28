@@ -25,7 +25,7 @@ function montrer(nom, classe, ...contenu) { titre.textContent = nom; page.classN
 
 /* ---------- Accueil ---------- */
 function accueil() {
-  montrer(NOM, "libre", Accueil.creer({ teinte: "#33457f", photo: "../commun/photos/dessin.jpg", nom: "Dessin en direct", phrase: "Tu dessines ici, tout le monde le voit sur la TV.", detail: `De ${MIN} à ${MAX} joueurs, avec une TV`,
+  montrer(NOM, "libre", Accueil.creer({ teinte: "#33457f", photo: "../commun/photos/dessin.jpg", film: { src: "../commun/scenes/dessin", bruits: [[.46, "crayon"], [1.0, "pop"], [1.2, "crayon"], [1.72, "pop"]] }, nom: "Dessin en direct", phrase: "Tu dessines ici, tout le monde le voit sur la TV.", detail: `De ${MIN} à ${MAX} joueurs, avec une TV`,
     boutons: [{ icone: "chacun", texte: "Jouer", detail: "Un téléphone chacun", action: jouer, fort: true }, Essai.bouton({ tv: true })],
     liens: [{ texte: "Comment jouer", action: regles }] }));
 }

@@ -3,6 +3,7 @@
 ## 2026-12-28
 - [[Scènes d'accueil]] : Undercover, Loup-garou, Braquage, Chasse photo, Mission secrète, Tueur, Rafale et Le plus proche gagne jouent leur scène au clic.
 - Scène de Qui de nous : l'or passe du faux coupable au vrai.
+- Scène de Dessin : le crayon trace deux cercles fermés, un point vers le bas dans chacun.
 - Scènes corrigées pour le téléphone : elles attendaient un chargement que l'iPhone ne fait pas seul.
 - Le propriétaire de la copie confirme que l'appli est à lui : la question de la licence ne bloque plus la mise en ligne. Restent GitHub Pages et le projet Firebase (voir `MISE-EN-LIGNE.md`).
 - GitHub Pages activé avec la branche `gh-pages`, copie de `main`. Pour mettre à jour la version en ligne, il faut envoyer `main` sur `gh-pages`. Firebase reste à faire.

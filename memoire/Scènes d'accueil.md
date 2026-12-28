@@ -14,7 +14,7 @@ Demande du 2026-12-28 : au clic sur un jeu, son objet joue une petite scène de 
 | Rafale | l'éclair frétille, mini-éclairs bleus | fait |
 | Le plus proche gagne | la cible recule, 3 fléchettes : une loin, une plus près, une au centre sur l'or, avec un « ting » | fait |
 | Qui de nous | le pion en or a l'air coupable, les autres se penchent pour l'observer ; l'or passe en cachette sur un de ceux qui cherchaient ; les deux autres sursautent ; ralenti comme le tank | fait |
-| Dessin | le crayon dessine deux gros cercles fermés avec un simple point décentré vers le bas dans chacun, sans sourire | en cours |
+| Dessin | le crayon dessine deux gros cercles fermés avec un simple point décentré vers le bas dans chacun, sans sourire | fait |
 | Petit bac | la vue recule ; les cubes roulent sur le côté, face par face ; A et B servent, C s'en va ; d'autres arrivent et écrivent LONG DU ZEUB, comme le nom de l'appli | en cours |
 | Fugitif | pas encore évoqué | à demander |
 | Bon ordre, Course | « on y reviendra plus tard » | en attente |
