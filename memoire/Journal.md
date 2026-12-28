@@ -6,6 +6,7 @@
 - Menu : à la souris, l'icône d'un jeu grossit avec un son doux. Rien ne change au doigt. Le navigateur bloque le son jusqu'au premier clic. En ligne.
 - Le son des icônes a déplu : remplacé par `effleure.mp3` (refait par `source/sons/effleure.py`), choisi à l'oreille par l'utilisateur.
 - À la souris, l'objet 3D fait un tour sur lui-même (la carte entière qui tourne a été refusée).
+- Son des icônes remplacé par `fontaine.mp3` (`source/sons/fontaine.py`), mélodie originale : celles de Nintendo ne sont pas reprises, l'appli est publique.
 - Notes rangées, nouvelle note [[Mise en ligne]].
 
 ## 2026-12-27
