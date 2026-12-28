@@ -22,6 +22,16 @@ bash film.sh /chemin/commun/tours undercover
 
 Nouvelle photo d'un jeu = refaire aussi son film, sinon l'image saute au début du tour.
 
+## Les scènes d'accueil (essai : Tanks)
+À l'ouverture d'un jeu, l'objet joue une petite scène de jouet, passe au ralenti et **se fige en pleine action**. `Accueil.creer({ film: { src, bruits } })` dans `commun/accueil.js`. La première image est la photo du jeu.
+
+```bash
+python tank_tire.py 600 16            # 163 images à 60 par seconde, environ 25 min
+python scene.py out/tank-tire ../../commun/photos/tanks.jpg ../../commun/scenes/tanks
+```
+
+Si l'essai plaît, en faire une par jeu.
+
 ## Personnages, petits objets et village
 `source/objets-3d/personnages.py` et `village.py` se servent de `studio.py`.
 

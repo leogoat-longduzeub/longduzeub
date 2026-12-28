@@ -8,6 +8,8 @@
 - À la souris, l'objet 3D fait un tour sur lui-même (la carte entière qui tourne a été refusée).
 - Son des icônes remplacé par `fontaine.mp3` (`source/sons/fontaine.py`), mélodie originale : celles de Nintendo ne sont pas reprises, l'appli est publique.
 - Harpe retirée à la demande de l'utilisateur, retour à `effleure.mp3`.
+- Rotation des objets passée à 60 images par seconde.
+- Essai d'une scène d'accueil animée pour les Tanks (tir, vapeur, ralenti, arrêt en pleine action). Voir [[Objets 3D]].
 - Notes rangées, nouvelle note [[Mise en ligne]].
 
 ## 2026-12-27

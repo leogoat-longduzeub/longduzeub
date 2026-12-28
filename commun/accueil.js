@@ -3,6 +3,7 @@
 //     boutons: [{ icone: "chacun" | "seul" | "robot" | "reprendre", texte, detail, action, fort: true }],
 //     liens: [{ texte: "Comment jouer", action }] })   -> élément à placer sous l'en-tête
 //   Avec `photo` et `nom` (style studio, voir studio.css) : la photo remplit l'écran et les boutons sont dans un panneau.
+//   `film: { src: "…/tanks", bruits: [[1.0, "tir"]] }` : une petite scène jouée une fois sur la photo, puis figée sur sa dernière image (.mp4 et .webm).
 //   Accueil.regles(["Étape 1", "Étape 2"])             -> liste numérotée pour la fenêtre « Comment jouer »
 // Le logo vient de logo.svg ; ses groupes class="g-…" s'animent (voir accueil.css).
 const Accueil = (() => {
@@ -39,11 +40,23 @@ const Accueil = (() => {
   }
   const liensDe = liens => liens.filter(Boolean).map(l => { const e = faire("button", "", l.texte); e.onclick = () => l.action(); return e; });
 
-  function studio({ teinte, photo, nom, phrase, detail, boutons = [], liens = [] }) {
+  const vus = new Set();
+  // La scène commence comme la photo et finit figée en pleine action. Au retour d'une partie, on montre directement la fin.
+  function jouerFilm(cadre, { src, bruits = [] }) {
+    if (calme.matches) return; const v = faire("video"); v.muted = true; v.playsInline = true; v.preload = "auto"; v.disablePictureInPicture = true; v.setAttribute("aria-hidden", "true"); v.tabIndex = -1;
+    for (const t of ["webm", "mp4"]) { const s = faire("source"); s.src = `${src}.${t}`; s.type = "video/" + t; v.append(s); }
+    const deja = vus.has(src), reste = [...bruits]; vus.add(src);
+    v.addEventListener("loadeddata", () => { if (deja) v.currentTime = Math.max(0, v.duration - .01); else setTimeout(() => v.play().catch(() => {}), 720); }, { once: true });
+    v.addEventListener(deja ? "seeked" : "playing", () => v.classList.add("vu"), { once: true });
+    if (!deja) (function suivre() { if (!v.isConnected && v.currentTime) return; while (reste.length && v.currentTime >= reste[0][0]) Sons.jouer(reste.shift()[1], { volume: .7 }); if (reste.length) requestAnimationFrame(suivre); })();
+    cadre.append(v);
+  }
+  function studio({ teinte, photo, film, nom, phrase, detail, boutons = [], liens = [] }) {
     const image = faire("img"); image.src = photo; image.alt = ""; image.draggable = false;
     const prise = faire("div", "ac-prise", faire("h2", "", nom), faire("p", "ac-phrase", phrase)); if (detail) prise.append(faire("p", "ac-detail", detail));
     const panneau = faire("div", "ac-panneau", prise, faire("div", "ac-boutons", ...boutonsDe(boutons, e => e)), faire("div", "ac-liens", ...liensDe(liens)));
     const racine = faire("div", "ac ac-studio", faire("div", "ac-photo entre", image), panneau); racine.style.setProperty("--ac", teinte); racine.style.setProperty("--photo", `url("${new URL(photo, location.href).href}")`);
+    if (film) jouerFilm(racine.firstChild, film);
     // Tirer le panneau vers le bas ramène au menu.
     let y0 = null, t0 = 0, dy = 0;
     prise.addEventListener("pointerdown", e => { if (!e.isPrimary) return; y0 = e.clientY; t0 = e.timeStamp; dy = 0; prise.setPointerCapture(e.pointerId); });
