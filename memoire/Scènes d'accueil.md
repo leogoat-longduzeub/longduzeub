@@ -15,3 +15,5 @@ Demande du 2026-12-28 : au clic sur un jeu, son objet joue une petite scène de 
 | Le plus proche gagne | la cible recule, 3 fléchettes : une loin, une plus près, une au centre sur l'or, avec un « ting » | fait |
 | Fugitif | pas encore évoqué | à demander |
 | Qui de nous, Petit bac, Bon ordre, Course, Dessin | « on y reviendra plus tard » | en attente |
+
+**Sur iPhone** (signalé le 2026-12-28 : « elle marche pas sur téléphone ») : une vidéo n'est pas chargée avant `play()`, donc ne jamais attendre `loadeddata` pour la lancer. En économie d'énergie, elle part au premier toucher. Avec « Réduire les animations », seule la photo s'affiche. Correction testée en imitant l'iPhone, pas encore confirmée sur un vrai.

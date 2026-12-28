@@ -43,11 +43,14 @@ const Accueil = (() => {
   const vus = new Set();
   // La scène commence comme la photo et finit figée en pleine action. Au retour d'une partie, on montre directement la fin.
   function jouerFilm(cadre, { src, bruits = [] }) {
-    if (calme.matches) return; const v = faire("video"); v.muted = true; v.playsInline = true; v.preload = "auto"; v.disablePictureInPicture = true; v.setAttribute("aria-hidden", "true"); v.tabIndex = -1;
-    for (const t of ["webm", "mp4"]) { const s = faire("source"); s.src = `${src}.${t}`; s.type = "video/" + t; v.append(s); }
-    const deja = vus.has(src), reste = [...bruits]; vus.add(src);
-    v.addEventListener("loadeddata", () => { if (deja) v.currentTime = Math.max(0, v.duration - .01); else setTimeout(() => v.play().catch(() => {}), 720); }, { once: true });
-    v.addEventListener(deja ? "seeked" : "playing", () => v.classList.add("vu"), { once: true });
+    if (calme.matches) return; const v = faire("video"); v.muted = true; v.setAttribute("muted", ""); v.playsInline = true; v.preload = "auto"; v.disablePictureInPicture = true; v.setAttribute("aria-hidden", "true"); v.tabIndex = -1;
+    for (const t of ["mp4", "webm"]) { const s = faire("source"); s.src = `${src}.${t}`; s.type = "video/" + t; v.append(s); }
+    const deja = vus.has(src), reste = [...bruits];
+    // L'iPhone ne charge rien avant play() : ne jamais attendre le chargement. En économie d'énergie il refuse de démarrer seul : la scène part au premier toucher.
+    const lancer = () => { if (v.isConnected) v.play().catch(e => { if (e.name === "NotAllowedError") for (const g of ["touchend", "click"]) addEventListener(g, lancer, { once: true, capture: true }); }); };
+    setTimeout(lancer, deja ? 0 : 720);
+    v.addEventListener("playing", () => { vus.add(src); for (const g of ["touchend", "click"]) removeEventListener(g, lancer, true); if (deja) v.currentTime = Math.max(0, v.duration - .01); else v.classList.add("vu"); }, { once: true });
+    if (deja) v.addEventListener("seeked", () => v.classList.add("vu"), { once: true });
     if (!deja) (function suivre() { if (!v.isConnected && v.currentTime) return; while (reste.length && v.currentTime >= reste[0][0]) Sons.jouer(reste.shift()[1], { volume: .7 }); if (reste.length) requestAnimationFrame(suivre); })();
     cadre.append(v);
   }
