@@ -3,7 +3,7 @@
 ## État
 - En ligne avec GitHub Pages, qui lit la branche **`gh-pages`** (dossier racine). Dépôt public.
 - L'appli est à l'utilisateur, il l'a confirmé le 2026-12-28 : ne plus poser la question de la licence.
-- `reglages.js` est à `null` : pas encore de parties à plusieurs téléphones ni sur la TV. Prochaine étape : le projet Firebase, étapes dans `MISE-EN-LIGNE.md`.
+- `reglages.js` pointe vers le projet Firebase de la copie (connexion anonyme, Firestore, règles de `firestore.rules` publiées). Parties à plusieurs téléphones et TV actives depuis le 2026-12-28. Si `firestore.rules` change, l'utilisateur doit recoller le texte dans la console Firebase, onglet Règles, puis publier.
 
 ## Mettre à jour l'appli
 1. Travailler et tester sur une branche.

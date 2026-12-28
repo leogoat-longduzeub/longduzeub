@@ -28,5 +28,5 @@ graphify callers NOM                  # ou def, callees, importers FICHIER
 ## Copie séparée
 
 - Ce dossier est une copie de https://yoloz-ai.github.io/longduzeub/. Elle ne doit jamais écrire dans la base Firebase de l'original.
-- `reglages.js` est à `null` tant que la copie n'a pas son propre projet Firebase. Les parties à plusieurs téléphones ne marchent donc pas encore. Étapes : `MISE-EN-LIGNE.md`.
+- `reglages.js` contient le projet Firebase propre à la copie : les parties à plusieurs téléphones et la TV marchent. Ne jamais y mettre celui de l'original.
 - L'utilisateur a confirmé que l'appli est à lui : la mise en ligne est permise.
