@@ -2,6 +2,7 @@
 
 ## 2026-12-28
 - Le propriétaire de la copie confirme que l'appli est à lui : la question de la licence ne bloque plus la mise en ligne. Restent GitHub Pages et le projet Firebase (voir `MISE-EN-LIGNE.md`).
+- GitHub Pages activé avec la branche `gh-pages`, copie de `main`. Pour mettre à jour la version en ligne, il faut envoyer `main` sur `gh-pages`. Firebase reste à faire.
 
 ## 2026-12-27
 - L'app a une copie sur un second compte GitHub, à une nouvelle adresse. L'ancienne reste en ligne, sans changement.
