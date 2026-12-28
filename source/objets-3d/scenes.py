@@ -443,8 +443,12 @@ class Fugitif:
     def monte(c):
         studio.fugitif(c); O = list(studio.O); E = O[-1]; P.update(E=E, rot=E.rotation_euler.copy(), loc=E.location.copy(), petit=O[3], grand=O[4], feux=None)
         P["pin"] = pivot("épingle", (0, 0, 0), E, O[:3])
-        bpy.ops.mesh.primitive_circle_add(vertices=96, radius=.90, fill_type="NGON", location=(0, 0, .02)); t = bpy.context.object; t.data.materials.append(mat("#1a0a05", .9)); t.parent = E; P["trou"] = t
+        bpy.ops.mesh.primitive_circle_add(vertices=96, radius=1.06, fill_type="NGON", location=(0, 0, .02)); t = bpy.context.object; t.data.materials.append(mat("#1a0a05", .9)); t.parent = E; P["trou"] = t
         li = bpy.data.lights.new("projecteur", "SPOT"); li.color = studio.lin("#fff1cf")[:3]; li.spot_size = R(23); li.spot_blend = .22; li.shadow_soft_size = .06; li.energy = 0; q = bpy.data.objects.new("projecteur", li); bpy.context.collection.objects.link(q); P["spot"] = q
+        P["police"] = []     # deux gyrophares en haut : rouge à gauche, bleu à droite
+        for h, x in (("#ff1a1a", -1), ("#1f4dff", 1)):
+            li = bpy.data.lights.new("gyrophare", "SPOT"); li.color = studio.lin(h)[:3]; li.spot_size = R(95); li.spot_blend = 1; li.shadow_soft_size = .25; li.energy = 0; q = bpy.data.objects.new("gyrophare", li); bpy.context.collection.objects.link(q)
+            q.location = (3.1 * x, -1.6, 4.6); q.rotation_euler = (Vector((.5 * x, .5, .6)) - q.location).to_track_quat("-Z", "Y").to_euler(); P["police"].append((li, halo(h if x < 0 else "#4f70ff", .9), halo("#ffd9d9" if x < 0 else "#d5e2ff", .3), x))
     def pose(s, t):
         if P["feux"] is None: P["feux"] = [(l, l.energy) for l in bpy.data.lights if l.type == "AREA"]; P["fond"] = bpy.context.scene.world.node_tree.nodes["Background"].inputs[1]; P["fond0"] = P["fond"].default_value
         T = Fugitif.T; f = max(0, s - T); nuit = doux(s, .06, .46)
@@ -452,12 +456,15 @@ class Fugitif:
         P["fond"].default_value = P["fond0"] * (1 - .55 * nuit)
         # la lumière : passe de gauche à droite, puis revient d'un coup
         x = -5.2 + 10.0 * doux(s, .10, 1.50) if s < 1.86 else 4.8 * (1 - rebond(s, 1.86, .22, 5, .75)); y = -.25 + .55 * sin(s * 5) * (s < 1.86); q = P["spot"]; q.location = (.35 * x - .8, -4.6, 7.2); q.rotation_euler = (Vector((x, y, .55 * doux(s, 1.90, T))) - q.location).to_track_quat("-Z", "Y").to_euler(); q.data.energy = 3300 * doux(s, .08, .30)
+        # la police : rouge, bleu, rouge, bleu (deux éclats par seconde et par couleur, pas plus : au-delà de trois, c'est dangereux pour les yeux) ; les deux restent allumés à la fin
+        for li, h1, h2, x in P["police"]:
+            e = max(0, sin(2 * pi * (2 * t + (.5 if x > 0 else 0)))) ** .6; e = e + (1 - e) * doux(t, 2.70, 2.95); e *= doux(s, .10, .30); li.energy = (1500 if x < 0 else 5200) * e; l = Vector((1.0 * x, .9, 3.2)); h1(1.5 * e, l, (.95 + .25 * e) * (1 if x < 0 else .8)); h2(2.2 * e, l + Vector((0, -.05, 0)), .30)
         # l'épingle : sursaut, plongeon, coup d'œil, prise
         cache = doux(s, .56, .86); oeil = doux(s, 1.42, 1.80); pris = 1 - exp(-f / .05) if f else 0; elan = .16 * sin(pi * doux(s, .40, .58)); z = elan - 2.12 * cache + .86 * oeil + .74 * pris
         regard = R(-34) * doux(s, .28, .42) * (1 - cache) + R(38) * doux(s, 1.46, 1.64) * (1 - doux(s, 1.72, 1.92)) - R(30) * doux(s, 1.72, 1.92) * (1 - pris); peur = R(3.5) * sin(s * 62) * (doux(s, .34, .42) * (1 - cache) + exp(-f * 3) * (f > 0))
-        pin = P["pin"]; pin.location = (0, 0, z); pin.rotation_euler = (R(-5) * pris, P["rot"].y * -cache * (1 - .4 * pris) + peur, regard); k = 1 + .10 * elan / .16 - .10 * cache * (1 - cache) * 4 + .12 * exp(-f * 9) * (f > 0); pin.scale = (1 / math.sqrt(k), 1 / math.sqrt(k), k)
+        pin = P["pin"]; pin.location = (0, 0, z); pin.rotation_euler = (R(-5) * pris, peur, regard); k = 1 + .10 * elan / .16 - .10 * cache * (1 - cache) * 4 + .12 * exp(-f * 9) * (f > 0); pin.scale = (1 / math.sqrt(k), 1 / math.sqrt(k), k)
         # le sol s'ouvre : les deux cercles s'écartent
-        o = doux(s, .46, .62); P["E"].rotation_euler.y = P["rot"].y * (1 - o); P["E"].location.z = P["loc"].z * (1 - o); P["trou"].scale = (max(.001, o),) * 3; montrer(P["trou"], o > .01); a = 1 + .72 * o; b = 1 + .34 * o; P["petit"].scale = (a, a, 1); P["grand"].scale = (b, b, 1)
+        o = doux(s, .46, .62); P["E"].rotation_euler.y = P["rot"].y * (1 - o); P["E"].location.z = P["loc"].z * (1 - o); P["trou"].scale = (max(.001, o),) * 3; montrer(P["trou"], o > .01); a = 1 + 1.02 * o; b = 1 + .44 * o; P["petit"].scale = (a, a, 1); P["grand"].scale = (b, b, 1)
 
 # ---------- Bon ordre : les anneaux sautent, retombent dans le désordre, puis ressautent et se rangent du plus grand au plus petit ----------
 @scene("bon-ordre", 3.2, 2.40, .12)
