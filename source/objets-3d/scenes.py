@@ -436,6 +436,60 @@ class Course:
         E.location = P["loc"] + Vector((x * (1 - k) + .03 * tr * sin(f * 95), -2.65 * k, .36 * k + .015 * glisse * sin(s * 131) + .05 * tr * sin(f * 80)))
         e = R(.5) * tr; camera((.10 * tr * sin(f * 75), -9.4, 2.9 + .08 * tr * sin(f * 92 + 1)), (.10 * tr * sin(f * 60), 0, 1.35 + .10 * tr * cos(f * 83)))
 
+# ---------- Fugitif : une lumière de police cherche, l'épingle se cache dans le sol, ressort pour regarder… et la lumière revient sur elle ----------
+@scene("fugitif", 3.0, 2.12, .11)
+class Fugitif:
+    T = 2.06     # prise !
+    def monte(c):
+        studio.fugitif(c); O = list(studio.O); E = O[-1]; P.update(E=E, rot=E.rotation_euler.copy(), loc=E.location.copy(), petit=O[3], grand=O[4], feux=None)
+        P["pin"] = pivot("épingle", (0, 0, 0), E, O[:3])
+        bpy.ops.mesh.primitive_circle_add(vertices=96, radius=.90, fill_type="NGON", location=(0, 0, .02)); t = bpy.context.object; t.data.materials.append(mat("#1a0a05", .9)); t.parent = E; P["trou"] = t
+        li = bpy.data.lights.new("projecteur", "SPOT"); li.color = studio.lin("#fff1cf")[:3]; li.spot_size = R(23); li.spot_blend = .22; li.shadow_soft_size = .06; li.energy = 0; q = bpy.data.objects.new("projecteur", li); bpy.context.collection.objects.link(q); P["spot"] = q
+    def pose(s, t):
+        if P["feux"] is None: P["feux"] = [(l, l.energy) for l in bpy.data.lights if l.type == "AREA"]; P["fond"] = bpy.context.scene.world.node_tree.nodes["Background"].inputs[1]; P["fond0"] = P["fond"].default_value
+        T = Fugitif.T; f = max(0, s - T); nuit = doux(s, .06, .46)
+        for l, e in P["feux"]: l.energy = e * (1 - .72 * nuit)
+        P["fond"].default_value = P["fond0"] * (1 - .55 * nuit)
+        # la lumière : passe de gauche à droite, puis revient d'un coup
+        x = -5.2 + 10.0 * doux(s, .10, 1.50) if s < 1.86 else 4.8 * (1 - rebond(s, 1.86, .22, 5, .75)); y = -.25 + .55 * sin(s * 5) * (s < 1.86); q = P["spot"]; q.location = (.35 * x - .8, -4.6, 7.2); q.rotation_euler = (Vector((x, y, .55 * doux(s, 1.90, T))) - q.location).to_track_quat("-Z", "Y").to_euler(); q.data.energy = 3300 * doux(s, .08, .30)
+        # l'épingle : sursaut, plongeon, coup d'œil, prise
+        cache = doux(s, .56, .86); oeil = doux(s, 1.42, 1.80); pris = 1 - exp(-f / .05) if f else 0; elan = .16 * sin(pi * doux(s, .40, .58)); z = elan - 2.12 * cache + .86 * oeil + .74 * pris
+        regard = R(-34) * doux(s, .28, .42) * (1 - cache) + R(38) * doux(s, 1.46, 1.64) * (1 - doux(s, 1.72, 1.92)) - R(30) * doux(s, 1.72, 1.92) * (1 - pris); peur = R(3.5) * sin(s * 62) * (doux(s, .34, .42) * (1 - cache) + exp(-f * 3) * (f > 0))
+        pin = P["pin"]; pin.location = (0, 0, z); pin.rotation_euler = (R(-5) * pris, P["rot"].y * -cache * (1 - .4 * pris) + peur, regard); k = 1 + .10 * elan / .16 - .10 * cache * (1 - cache) * 4 + .12 * exp(-f * 9) * (f > 0); pin.scale = (1 / math.sqrt(k), 1 / math.sqrt(k), k)
+        # le sol s'ouvre : les deux cercles s'écartent
+        o = doux(s, .46, .62); P["E"].rotation_euler.y = P["rot"].y * (1 - o); P["E"].location.z = P["loc"].z * (1 - o); P["trou"].scale = (max(.001, o),) * 3; montrer(P["trou"], o > .01); a = 1 + .72 * o; b = 1 + .34 * o; P["petit"].scale = (a, a, 1); P["grand"].scale = (b, b, 1)
+
+# ---------- Bon ordre : les anneaux sautent, retombent dans le désordre, puis ressautent et se rangent du plus grand au plus petit ----------
+@scene("bon-ordre", 3.2, 2.40, .12)
+class Ordre:
+    FAUX = [3, 0, 4, 1, 2]                      # du bas vers le haut
+    POSE1 = [.86, .94, 1.02, 1.10, 1.18]        # quand chaque étage se remplit
+    POSE2 = [1.84, 1.94, 2.04, 2.14, 2.24]
+    def monte(c):
+        studio.ordre(c); O = list(studio.O); P.update(E=O[-1], rot=O[-1].rotation_euler.copy(), an=[(o, o.location.copy()) for o in O[2:7]], boule=O[7], b0=O[7].location.copy())
+        P["ray"] = rayons(10, "#fff0b8", 12, .62, .018, 4); P["halo"] = halo("#ffd36a", .9)
+    def pose(s, t):
+        r = [.25 - .018 * i for i in range(5)]; z = .15; faux = {}
+        for e, i in enumerate(Ordre.FAUX): faux[i] = (z + r[i], e); z += 1.82 * r[i]
+        haut = z + .24; chocs = 0
+        def vol(d, a, z0, z1, cote, i):      # monte le long du bâton, s'écarte une fois en l'air, redescend
+            v = max(0, min(1, (s - d) / (a - d))); e = doux(v, .26, .48) * (1 - doux(v, .56, .78)); h = 1.95 + .10 * i
+            return Vector((cote[0] * e, cote[1] * e, z0 + (z1 - z0) * v + 4 * h * v * (1 - v))), 2 * pi * doux(v, .28, .76)
+        for i, (o, l) in enumerate(P["an"]):
+            zf, e = faux[i]; d1 = .12 + .05 * (4 - i); a1 = Ordre.POSE1[e]; d2 = 1.34 + .045 * (4 - e); a2 = Ordre.POSE2[i]; w = 2 * pi * i / 5 + .5; cote = (.95 * cos(w), .75 * sin(w))
+            if s < a1: p, g = vol(d1, a1, l.z, zf, cote, i); f = 9
+            elif s < d2: p, g = Vector((0, 0, zf)), 0; f = s - a1
+            elif s < a2: p, g = vol(d2, a2, zf, l.z, (-cote[0], cote[1]), i); f = 9
+            else: p, g = Vector((0, 0, l.z)), 0; f = s - a2
+            au = 1 - doux(s, d1, d1 + .1) if s < a1 else doux(s, a2 - .1, a2); o.location = Vector((l.x * au, 0, 0)) + p; o.rotation_euler = (g, 0, 0); k = 1 - .22 * exp(-f * 18) * cos(f * 45); o.scale = (1 / math.sqrt(k), 1 / math.sqrt(k), k); chocs += exp(-f * 14) * sin(f * 50) * (-1) ** i
+        b = P["b0"]; T = 2.40
+        if s < 1.28: p, _ = vol(.10, 1.28, b.z, haut, (0, -.5), 5)
+        elif s < 1.32: p = Vector((0, 0, haut))
+        else: p, _ = vol(1.32, T, haut, b.z, (.3, -.6), 7)
+        f = max(0, s - T); P["boule"].location = p + Vector((0, 0, .10 * abs(sin(f * 15)) * exp(-f * 8))); k = 1 - .25 * exp(-f * 16) * cos(f * 40) if f else 1; P["boule"].scale = (1 / math.sqrt(k), 1 / math.sqrt(k), k)
+        tangue = R(7) * sin((s - 1.10) * 17) * doux(s, 1.0, 1.14) * (1 - doux(s, 1.26, 1.40)); P["E"].rotation_euler = (P["rot"].x, P["rot"].y + tangue + R(1.6) * chocs, 0)
+        l = monde(P["E"], (0, 0, b.z)); q = P["ray"]; c = bpy.context.scene.camera.location; q.location = l + (c - l).normalized() * -.1; k = exp(-f / .5) if f else 0; q.scale = (max(.001, (1 - exp(-f / .05)) * (.55 + .45 * k)),) * 3; [montrer(o, f > 0) for o in famille(q)]; P["halo"](.7 * k * (1 - exp(-f / .04)), l + Vector((0, .4, 0)), .9)
+
 if __name__ == "__main__":
     large = "large" in sys.argv; nom, larg, qual = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]); g = next(x for x in studio.G if x[0] == nom); S, duree, cle, lent = SCENES[nom]
     studio.render(nom, S.monte, g[2], g[3], 40, 87, 1)
