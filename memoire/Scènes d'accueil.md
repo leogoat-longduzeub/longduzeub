@@ -17,8 +17,8 @@ Demande du 2026-12-28 : au clic sur un jeu, son objet joue une petite scène de 
 | Dessin | le crayon dessine deux gros cercles fermés avec un simple point décentré vers le bas dans chacun, sans sourire | fait |
 | Petit bac | la vue recule ; les cubes roulent sur le côté, face par face ; A et B servent, C s'en va ; d'autres arrivent et écrivent LONG DU ZEUB, comme le nom de l'appli | en ligne |
 | Course | coup de volant à gauche, à droite, pneus qui crissent, puis gros choc : le volant part en arrière (vers le joueur) | en cours |
-| Fugitif | pas encore évoqué | à demander |
-| Bon ordre | « on y reviendra plus tard » | en attente |
+| Fugitif | la planque : une lumière cherche, l'épingle se cache dans le sol, ressort regarder, et la lumière revient sur elle | en ligne |
+| Bon ordre | les anneaux sautent, retombent dans le désordre, puis se rangent du plus grand au plus petit | en cours |
 
 **Sur iPhone** (signalé le 2026-12-28 : « elle marche pas sur téléphone ») : une vidéo n'est pas chargée avant `play()`, donc ne jamais attendre `loadeddata` pour la lancer. En économie d'énergie, elle part au premier toucher. Avec « Réduire les animations », seule la photo s'affiche. Correction testée en imitant l'iPhone, pas encore confirmée sur un vrai.
 

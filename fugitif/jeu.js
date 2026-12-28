@@ -125,7 +125,7 @@ $("retouraccueil").onclick = accueillir;
 $("rejoindre").onsubmit = e => { e.preventDefault(); if (!$("code").value.trim()) { $("mot").textContent = "Entre le code donné par l'hôte."; $("code").focus(); return; } connecter(() => Salon.rejoindre($("code").value, "fugitif", 16)); };
 $("creer").onclick = () => connecter(() => Salon.creer("fugitif"));
 function optionsAccueil() { if (!s) reglages = reglagesDe(lire(MES_REGLAGES, {}).mode ?? "cavale"); ouvrirOptions(); }
-$("accueil").lastElementChild.replaceWith(Accueil.creer({ teinte: "#b5451f", photo: "../commun/photos/fugitif.jpg", nom: "Fugitif", phrase: "Un cache-cache grandeur nature, dehors, sur une vraie carte.", detail: "De 2 à 16 joueurs",
+$("accueil").lastElementChild.replaceWith(Accueil.creer({ teinte: "#b5451f", photo: "../commun/photos/fugitif.jpg", film: { src: "../commun/scenes/fugitif", bruits: [[.4, "pop"], [.6, "glisse"], [1.48, "ressort"], [2.04, "alerte"]] }, nom: "Fugitif", phrase: "Un cache-cache grandeur nature, dehors, sur une vraie carte.", detail: "De 2 à 16 joueurs",
   boutons: [{ icone: "chacun", texte: "Un téléphone chacun", detail: "Dehors, avec tes amis", action: () => ouvrirConnexion(), fort: true }, { icone: "robot", texte: "Essayer avec des bots", detail: "Seul, rien n'est compté", action: () => entrer(salonEntrainement()) }],
   liens: [{ texte: "Comment jouer", action: aide }, { texte: "Options", action: optionsAccueil }] }));
 
