@@ -68,7 +68,8 @@ def scene(c):
     for o in studio.O[n:]: o.parent = F
     li = bpy.data.lights.new("l", "POINT"); li.color = (1, .62, .25); li.shadow_soft_size = .25; lo = bpy.data.objects.new("l", li); bpy.context.collection.objects.link(lo); P.update(F=F, li=li, lo=lo)
 
-VISE, PENTE = R(22), R(1.5)
+VISE, PENTE = R(35), R(13)
+GAUCHE = .26                                                    # le tank se décale un peu pour laisser voir la cible
 def chemin(f): return 1.1 * (1 - exp(-f / .07))+ .32 * f      # distance de l'obus : il jaillit, puis plane
 def depart(d):                                                  # l'instant où il passe à la distance d
     a, b = 0, 3
@@ -82,7 +83,7 @@ def pose(t):
     secousse = exp(-5 * f) if tir else 0; tasse = doux(s, .84, TIR) * (0 if tir else 1)
     dirh = rot.z + VISE; recul = (.20 * (1 - exp(-f / .025)) * exp(-3.2 * f)) if tir else -.03 * tasse
     trem = secousse * .035
-    P["E"].location = loc + Vector((-cos(dirh) * recul + trem * sin(f * 95), -sin(dirh) * recul + trem * .6 * sin(f * 120 + 1), .03 * abs(sin(f * 38)) * secousse * tir - .02 * tasse))
+    P["E"].location = loc + Vector((-GAUCHE * doux(s, .1, .7), 0, 0)) + Vector((-cos(dirh) * recul + trem * sin(f * 95), -sin(dirh) * recul + trem * .6 * sin(f * 120 + 1), .03 * abs(sin(f * 38)) * secousse * tir - .02 * tasse))
     P["E"].rotation_euler = Euler((rot.x + R(2.2) * secousse * sin(f * 60), rot.y - R(7.5) * (1 - exp(-f / .03)) * exp(-4 * f) * cos(f * 17) * tir + R(1.2) * tasse, rot.z + R(1.2) * secousse * sin(f * 75)))
     P["T"].rotation_euler.z = vise; P["B"].rotation_euler.y = -PENTE * doux(s, .5, .8)
     P["B"].location = Vector((.35 - (.30 * (1 - exp(-f / .015)) * exp(-5 * f) if tir else 0), 0, .1))
@@ -94,7 +95,7 @@ def pose(t):
     # cible
     g = rebond(s, .08, .38, 5, 1.5) if s > .08 else 0; K, H = P["K"], P["H"]
     cote = Vector((-d0.y, d0.x, 0)).normalized(); glisse = .30 * sin((s - TIR) * 4.2) * doux(s, .25, .6)
-    centre = m0 + d0 * 3.0; K.location = Vector((centre.x, centre.y, 0)) + cote * glisse; K.scale = (max(g, .001),) * 3; K.rotation_euler.z = math.atan2(d0.y, d0.x)
+    centre = m0 + d0 * 2.75; K.location = Vector((centre.x, centre.y, 0)) + cote * glisse; K.scale = (max(g, .001),) * 3; K.rotation_euler.z = math.atan2(d0.y, d0.x)
     for o in famille(K): montrer(o, s > .08)
     q = R(11) * sin(s * 13) * exp(-.9 * max(0, s - .3)); H.location = Vector((0, 0, centre.z - 1.02 + .03 * sin(s * 19))); H.rotation_euler = Euler((q, q * .4, 0))
     bout = H.location + H.rotation_euler.to_matrix() @ Vector((.02, 0, .42))
@@ -109,7 +110,7 @@ def pose(t):
         if ok: r = (.04 + .11 * (1 - exp(-age / .16))) * z * (1 - .30 * min(1, dep / 1.6)); o.scale = (r,) * 3; o.location = m0 + d0 * dep + lat * a * .11 * (.3 + age * 4) + haut * (b * .09 * (.3 + age * 4) + .22 * age)
     for o, an, ray, av, z in P["bouche"]:
         ok = f > .004; montrer(o, ok)
-        if ok: e = 1 - exp(-f / .07); r = (.05 + .19 * (1 - exp(-f / .10))) * z * (1.1 - .45 * ray); o.scale = (r,) * 3; o.location = m0 + d0 * (.40 * av * e - .05) + (lat * cos(an) + haut * sin(an)) * .40 * ray * e + haut * .25 * f
+        if ok: e = 1 - exp(-f / .07); r = (.045 + .145 * (1 - exp(-f / .10))) * z * (1.1 - .45 * ray); o.scale = (r,) * 3; o.location = m0 + d0 * (.40 * av * e - .05) + (lat * cos(an) + haut * sin(an)) * .32 * ray * e + haut * .25 * f
     # vapeur : un jet qui monte de la trappe
     trou = P["T"].matrix_world @ Vector((-.15, 0, .44))
     for o, ret, an, ray, z in P["vapeur"]:
@@ -118,21 +119,20 @@ def pose(t):
     ec = tir and f < .05; F = P["F"]; F.location = m0; F.rotation_euler = d0.to_track_quat("X", "Z").to_euler(); F.scale = (.7 + 9 * max(0, f),) * 3
     for o in famille(F): montrer(o, ec)
     P["lo"].location = m0 + d0 * .25; P["li"].energy = 260 * exp(-f / .045) if tir else 0
-    # caméra : la photo, puis un pas en arrière vers la cible
-    u = doux(s, .02, .72); cam = bpy.context.scene.camera; p = Vector((0, -9.4, 2.9)).lerp(Vector((.46, -12.5, 3.72)), u); v = Vector((0, 0, 1.35)).lerp(Vector((.70, 0, 1.30)), u); p += (v - p).normalized() * .25 * doux(t, TIR + .1, DUREE)
-    cam.location = p; cam.rotation_euler = (v - p).to_track_quat("-Z", "Y").to_euler()
     return s, f
 
 if __name__ == "__main__":
-    larg, qual = int(sys.argv[1]), int(sys.argv[2]); g = next(x for x in studio.G if x[0] == "tanks")
+    large = "large" in sys.argv; larg, qual = int(sys.argv[1]), int(sys.argv[2]); g = next(x for x in studio.G if x[0] == "tanks")
     # monter la scène de studio.py, puis l'animer
     def monte(c): scene(c); [montrer(o, False) for k in ("bouche", "trainee", "vapeur") for o, *_ in P[k]]
     studio.render("tanks", monte, g[2], g[3], 40, 87, 1)
-    T, B = P["T"], P["B"]; T.rotation_euler.z = VISE; B.rotation_euler.y = -PENTE; bpy.context.view_layer.update()
+    T, B = P["T"], P["B"]; P["E"].location.x -= GAUCHE; T.rotation_euler.z = VISE; B.rotation_euler.y = -PENTE; bpy.context.view_layer.update()
     m0 = B.matrix_world @ Vector((1.40, 0, .075)); a0 = B.matrix_world @ Vector((.2, 0, -.05)); P["tir0"] = (m0, (m0 - a0).normalized())
     s = bpy.context.scene; r = s.render; r.resolution_x, r.resolution_y, s.cycles.samples = larg, round(larg * 1495 / 690), qual
     r.use_border = r.use_crop_to_border = True; r.use_persistent_data = False
     r.border_min_x, r.border_max_x, r.border_min_y, r.border_max_y = 0, 1, 1 - BAS, 1
-    n = round(FPS * DUREE) + 1; d = studio.W + "out/tank-tire/"; os.makedirs(d, exist_ok=True)
-    for k in ([int(x) for x in sys.argv[3].split(",")] if len(sys.argv) > 3 else range(n)):
+    if large: r.resolution_x, r.resolution_y, r.use_border = round(larg * 2.2), larg, False; ob = s.camera.data; q = 2.2 * 1495 / 690; ob.sensor_width *= q; ob.shift_x /= q; ob.shift_y /= q; next(o for o in bpy.data.objects if o.type == "MESH" and o.data.name.startswith("bg")).scale.x = 1.6   # toute la largeur d'un écran d'ordinateur, en petit
+    n = round(FPS * DUREE) + 1; d = studio.W + ("out/tank-large/" if large else "out/tank-tire/"); os.makedirs(d, exist_ok=True)
+    for k in ([int(x) for x in sys.argv[3].split(",")] if len(sys.argv) > 3 and sys.argv[3] != "large" else range(n)):
+        if os.path.exists(f"{d}{k:03d}.png"): continue
         a = pose(k / FPS); r.filepath = f"{d}{k:03d}.png"; bpy.ops.render.render(write_still=True); print("IMAGE", k, "/", n, "scene %.3f tir %.3f" % a, flush=True)

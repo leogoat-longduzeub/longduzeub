@@ -294,7 +294,7 @@ class Proche:
         P["halo"] = halo("#ffd36a", .9); P["ray"] = rayons(10, "#fff0b8", 12, 1.0, .022, 4); P["lampe"] = lampe("#ffcf6a", .2)
     def pose(s, t):
         E = P["E"]; r = doux(s, .22, .88); choc = sum(exp(-(s - a) * 9) * sin((s - a) * 55) for a, *_ in Proche.TIRS if s > a)
-        E.location = melange(P["loc"], (.02, 3.1, 1.95), r); E.rotation_euler = Euler((P["rot"].x + R(3) * r + R(2.4) * choc, 0, P["rot"].z + R(17) * r))
+        E.location = melange(P["loc"], (.02, 1.5, 1.62), r); E.rotation_euler = Euler((P["rot"].x + R(3) * r + R(2.4) * choc, 0, P["rot"].z + R(17) * r))
         u = doux(s, .02, .36); P["F"].location = P["f0"] + Vector((-1.6 * u, -3.6 * u, 1.5 * u)); [montrer(o, u < .98) for o in famille(P["F"])]
         for (e, q), (a, (x, z), (dx, dz)) in zip(P["darts"], Proche.TIRS):
             v = (s - (a - .30)) / .30; [montrer(o, v > 0) for o in q]
@@ -304,11 +304,12 @@ class Proche:
         f = s - 1.92; k = exp(-f / .55) if f > 0 else 0; l = monde(E, (0, -.42, 0)); P["halo"](.8 * k, l, .55 + .5 * (1 - exp(-max(0, f) / .05))); P["lampe"](60 * k, l + Vector((0, -.4, 0))); q = P["ray"]; q.location = l; q.scale = (max(.001, (1 - exp(-max(0, f) / .06)) * (.45 + .55 * k)),) * 3; q.rotation_euler.y = .5 * max(0, f); [montrer(o, f > 0) for o in famille(q)]
 
 if __name__ == "__main__":
-    nom, larg, qual = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]); g = next(x for x in studio.G if x[0] == nom); S, duree, cle, lent = SCENES[nom]
+    large = "large" in sys.argv; nom, larg, qual = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]); g = next(x for x in studio.G if x[0] == nom); S, duree, cle, lent = SCENES[nom]
     studio.render(nom, S.monte, g[2], g[3], 40, 87, 1)
     s = bpy.context.scene; r = s.render; r.resolution_x, r.resolution_y, s.cycles.samples = larg, round(larg * 1495 / 690), qual
     s.cycles.transparent_max_bounces = 24; r.use_border = r.use_crop_to_border = True; r.border_min_x, r.border_max_x, r.border_min_y, r.border_max_y = 0, 1, 1 - BAS, 1
-    n = round(FPS * duree) + 1; d = studio.W + f"out/scene-{nom}/"; os.makedirs(d, exist_ok=True)
-    for k in ([int(x) if int(x) >= 0 else n - 1 for x in sys.argv[4].split(",")] if len(sys.argv) > 4 else range(n)):
+    if large: r.resolution_x, r.resolution_y, r.use_border = round(larg * 2.2), larg, False; ob = s.camera.data; q = 2.2 * 1495 / 690; ob.sensor_width *= q; ob.shift_x /= q; ob.shift_y /= q; next(o for o in bpy.data.objects if o.type == "MESH" and o.data.name.startswith("bg")).scale.x = 1.6
+    n = round(FPS * duree) + 1; d = studio.W + f"out/{'large' if large else 'scene'}-{nom}/"; os.makedirs(d, exist_ok=True)
+    for k in ([int(x) if int(x) >= 0 else n - 1 for x in sys.argv[4].split(",")] if len(sys.argv) > 4 and sys.argv[4] != "large" else range(n)):
         if os.path.exists(f"{d}{k:03d}.png"): continue   # reprise après une coupure
         t = k / FPS; S.pose(temps(t, duree, cle, lent), t); r.filepath = f"{d}{k:03d}.png"; bpy.ops.render.render(write_still=True); print("IMAGE", nom, k, "/", n, flush=True)

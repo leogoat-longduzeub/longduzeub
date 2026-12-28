@@ -16,3 +16,4 @@
 - Après chaque changement publié, toujours redonner le lien de l'appli (il ne change pas).
 - Tenir ces notes à jour et courtes, pour économiser les tokens.
 - On joue entre amis, dans la même pièce. Il faut Internet pour les parties à plusieurs téléphones.
+- **Scènes d'accueil** : l'objet garde sa **taille réelle** (pas de recul de la caméra) et on ne doit voir **aucun bord de film** : sur ordinateur, l'image remplit tout l'écran.

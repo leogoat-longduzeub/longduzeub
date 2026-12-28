@@ -41,5 +41,6 @@ main.page:has(.ac-photo) .haut h1{opacity:0}
 @keyframes ac-recule{from{transform:none}}
 @media(max-height:700px){.ac-panneau{margin-top:96px}.ac-prise{padding-bottom:12px}.ac-studio .ac-btn{min-height:58px}}
 /* Tablette, ordinateur, téléphone couché : l'objet reste entier, le panneau au milieu */
-@media(min-aspect-ratio:3/4){.ac-photo::before{content:"";position:absolute;inset:-60px;background:var(--photo,none) 2% 0/2000% 100%;filter:blur(40px)}.ac-photo img,.ac-photo video{left:50%;width:auto;aspect-ratio:690/1495;translate:-50%;-webkit-mask:linear-gradient(90deg,#0000,#000 18% 82%,#0000);mask:linear-gradient(90deg,#0000,#000 18% 82%,#0000)}.ac-panneau{border-radius:32px;margin-bottom:16px}}
+.ac-photo.large img,.ac-photo.large video{left:50%;width:auto;height:100%;aspect-ratio:11/5;max-width:none;translate:-50%}
+@media(min-aspect-ratio:3/4){.ac-photo::before{content:"";position:absolute;inset:-60px;background:var(--photo,none) 2% 0/2000% 100%;filter:blur(40px)}.ac-photo:not(.large) img,.ac-photo:not(.large) video{left:50%;width:auto;aspect-ratio:690/1495;translate:-50%;-webkit-mask:linear-gradient(90deg,#0000,#000 18% 82%,#0000);mask:linear-gradient(90deg,#0000,#000 18% 82%,#0000)}.ac-photo.large img,.ac-photo.large video{-webkit-mask:linear-gradient(90deg,#0000,#000 6% 94%,#0000);mask:linear-gradient(90deg,#0000,#000 6% 94%,#0000)}.ac-panneau{border-radius:32px;margin-bottom:16px}}
 @media(prefers-reduced-motion:reduce){.ac-panneau,.ac-photo.entre img{animation:none;transition:none}}

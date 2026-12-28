@@ -26,8 +26,10 @@ Nouvelle photo d'un jeu = refaire aussi son film, sinon l'image saute au début 
 À l'ouverture d'un jeu, l'objet joue une petite scène de jouet, passe au ralenti et **se fige en pleine action**. `Accueil.creer({ film: { src, bruits } })` dans `commun/accueil.js`. La première image est la photo du jeu.
 
 ```bash
-python tank_tire.py 600 16            # 163 images à 60 par seconde, environ 25 min
-python scene.py out/tank-tire ../../commun/photos/tanks.jpg ../../commun/scenes/tanks
+python tank_tire.py 540 12            # le centre net (téléphone)
+python tank_tire.py 300 10 large      # tout l'écran d'un ordinateur, en petit
+python scene.py out/tank-tire out/tank-large ../../commun/photos/tanks.jpg ../../commun/scenes/tanks
+# les autres jeux : python scenes.py JEU 540 12, puis python scenes.py JEU 300 10 large (dossiers out/scene-JEU et out/large-JEU)
 ```
 
 Si l'essai plaît, en faire une par jeu.

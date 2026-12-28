@@ -52,10 +52,12 @@ const Accueil = (() => {
     cadre.append(v);
   }
   function studio({ teinte, photo, film, nom, phrase, detail, boutons = [], liens = [] }) {
+    // Sur un écran large, une scène a sa propre image, qui remplit tout l'écran : aucun bord ne se voit.
+    const large = film && matchMedia("(min-aspect-ratio:3/4)").matches; if (large) { film = { ...film, src: film.src + "-large" }; photo = film.src + ".jpg"; }
     const image = faire("img"); image.src = photo; image.alt = ""; image.draggable = false;
     const prise = faire("div", "ac-prise", faire("h2", "", nom), faire("p", "ac-phrase", phrase)); if (detail) prise.append(faire("p", "ac-detail", detail));
     const panneau = faire("div", "ac-panneau", prise, faire("div", "ac-boutons", ...boutonsDe(boutons, e => e)), faire("div", "ac-liens", ...liensDe(liens)));
-    const racine = faire("div", "ac ac-studio", faire("div", "ac-photo entre", image), panneau); racine.style.setProperty("--ac", teinte); racine.style.setProperty("--photo", `url("${new URL(photo, location.href).href}")`);
+    const racine = faire("div", "ac ac-studio", faire("div", "ac-photo entre" + (large ? " large" : ""), image), panneau); racine.style.setProperty("--ac", teinte); racine.style.setProperty("--photo", `url("${new URL(photo, location.href).href}")`);
     if (film) jouerFilm(racine.firstChild, film);
     // Tirer le panneau vers le bas ramène au menu.
     let y0 = null, t0 = 0, dy = 0;
