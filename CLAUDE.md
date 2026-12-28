@@ -21,7 +21,7 @@ graphify callers NOM                  # ou def, callees, importers FICHIER
 
 ## Règles
 
-- Travaille sur une branche. `main` est la version en ligne : n'y fusionne qu'avec un accord clair.
+- Travaille sur une branche. La version en ligne est `gh-pages`, toujours identique à `main` : n'y envoie rien sans un accord clair. Voir `memoire/Mise en ligne.md`.
 - `commun/` sert à tous les jeux : après y avoir touché, ouvre les 15 jeux.
 - Pour voir l'app : `python3 -m http.server`, puis une page de 390 × 844.
 
@@ -29,4 +29,4 @@ graphify callers NOM                  # ou def, callees, importers FICHIER
 
 - Ce dossier est une copie de https://yoloz-ai.github.io/longduzeub/. Elle ne doit jamais écrire dans la base Firebase de l'original.
 - `reglages.js` est à `null` tant que la copie n'a pas son propre projet Firebase. Les parties à plusieurs téléphones ne marchent donc pas encore. Étapes : `MISE-EN-LIGNE.md`.
-- Le projet d'origine n'a pas de licence. Avant toute mise en ligne, demander à l'utilisateur si l'appli est à lui ou si l'auteur est d'accord.
+- L'utilisateur a confirmé que l'appli est à lui : la mise en ligne est permise.
