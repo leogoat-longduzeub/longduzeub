@@ -7,6 +7,7 @@
 - Le son des icônes a déplu : remplacé par `effleure.mp3` (refait par `source/sons/effleure.py`), choisi à l'oreille par l'utilisateur.
 - À la souris, l'objet 3D fait un tour sur lui-même (la carte entière qui tourne a été refusée).
 - Son des icônes remplacé par `fontaine.mp3` (`source/sons/fontaine.py`), mélodie originale : celles de Nintendo ne sont pas reprises, l'appli est publique.
+- Harpe retirée à la demande de l'utilisateur, retour à `effleure.mp3`.
 - Notes rangées, nouvelle note [[Mise en ligne]].
 
 ## 2026-12-27

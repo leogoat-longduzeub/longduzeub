@@ -25,7 +25,7 @@ var Sons = (function () {
     "braquage": "bon faux coffre alerte urgent papier elan" + FIN, "chasse-photo": "photo envoye urgent cloche revele applaudir" + FIN, "tueur": "carte lame gong nouvelle" + FIN,
     "petit-bac": "suspense depart crayon urgent cloche bon faux envoye" + FIN, "bon-ordre": "carte envoye urgent revele suspense faux piece applaudir" + FIN, "rafale": "compte depart bon faux envoye revele applaudir" + FIN,
     "plus-proche": "tic envoye urgent suspense revele piece applaudir" + FIN, "tanks": "tir impact brique explosion largage bonus compte depart cloche applaudir" + FIN,
-    "course": "compte depart klaxon glisse elan ressort bonus tonnerre explosion cloche applaudir" + FIN, "dessin": "crayon buzz bon faux urgent cloche applaudir revele" + FIN, "tv": "pop depart", "menu": "fontaine piece" };
+    "course": "compte depart klaxon glisse elan ressort bonus tonnerre explosion cloche applaudir" + FIN, "dessin": "crayon buzz bon faux urgent cloche applaudir revele" + FIN, "tv": "pop depart", "menu": "effleure piece" };
 
   var racine = (function () { var l = document.getElementsByTagName("script"), i, s; for (i = l.length - 1; i >= 0; i--) { s = l[i].src || ""; if (/\/commun\/sons\.js/.test(s)) return s.replace(/sons\.js.*$/, "sons/"); } return "../commun/sons/"; })();
   var bouts = location.pathname.split("/"), page = BRUITS[bouts[bouts.length - 2]] ? bouts[bouts.length - 2] : "menu", ecranTV = page === "tv" || /\/tv(\.html)?$/.test(location.pathname);
@@ -84,11 +84,9 @@ var Sons = (function () {
   }
 
   /* ---------- Bruitages ---------- */
-  var seuls = {};
-  function lancer(b, o, nom) {
+  function lancer(b, o) {
     if (!marche() || voix > 14) return; var s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = b; if (o.vitesse) s.playbackRate.value = o.vitesse; g.gain.value = o.volume || 1;
     s.connect(g); g.connect(sortieB); voix++; s.onended = function () { voix--; try { g.disconnect(); } catch (e) { rien(); } }; s.start(ctx.currentTime + (o.dans || 0));
-    if (o.seul) { var v = seuls[nom]; seuls[nom] = { g: g, s: s }; if (v) { glisser(v.g.gain, 0, .3); try { v.s.stop(ctx.currentTime + .35); } catch (e) { rien(); } } }
   }
   // Les bruits répétés souvent changent un peu de hauteur à chaque fois. Les bonnes réponses d'affilée montent d'un ton, jusqu'à la première erreur.
   var VARIES = { "carte": 1, "tir": 1, "impact": 1, "brique": 1, "envoye": 1, "pop": 1, "crayon": 1, "clic": 1 }, serie = 0, serieT = 0;
@@ -102,10 +100,10 @@ var Sons = (function () {
   // Une révélation s'entend mieux si la musique s'efface juste autour.
   var creux = 0;
   function effacer() { if (!ctx || bas || creux) return; glisser(sortieM.gain, VOLUME.musique * choix.vm * .12, .05); creux = setTimeout(function () { creux = 0; regler(1.2); }, 1700); }
-  // options : { volume, vitesse, dans (secondes), force, seul (vrai : le même bruit déjà en cours s'efface en fondu) }
+  // options : { volume, vitesse, dans (secondes), force }
   function jouer(nom, o) {
     var t = +new Date(), c = "bruits/" + nom; o = o || {}; if (nom && !(derniers[nom] && t - derniers[nom] < 45)) vibrer(nom, o); if (!nom || muet && !o.force || !choix.bruits || !marche() || document.hidden || derniers[nom] && t - derniers[nom] < 45) return;
-    derniers[nom] = dernierSon = t; if (nom === "revele") effacer(); o = nuance(nom, o, t); charger(c, function (b) { if (b && +new Date() - t < 300) lancer(b, o, nom); });
+    derniers[nom] = dernierSon = t; if (nom === "revele") effacer(); o = nuance(nom, o, t); charger(c, function (b) { if (b && +new Date() - t < 300) lancer(b, o); });
   }
   function commun(nom, o) { if (!telePresente || ecranTV) jouer(nom, o); }
   function scene(cle, nom, o) { var d = String(cle).split("|")[0]; if (scenes[d] === cle) return false; scenes[d] = cle; if (nom) commun(nom, o); return true; }
