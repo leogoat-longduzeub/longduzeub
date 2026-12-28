@@ -43,7 +43,7 @@ main{width:100%;margin:0 auto;padding:calc(16px + var(--haut)) max(16px,env(safe
 #socle{position:absolute;z-index:2;inset:auto 0 0;padding-bottom:max(var(--bas),16px)}
 #jouer{width:calc(100% - 48px);min-height:58px;margin:0 24px 22px;border-radius:29px;font-size:18px}
 #jouer:not([href]){opacity:.5}
-#puces{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;padding:4px calc(50% - 26px)}
+#puces{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;margin:-10px 0;padding:14px calc(50% - 26px)}
 .puce{flex:none;position:relative;width:52px;height:52px;padding:0;border:0;border-radius:16px;overflow:hidden;background:var(--c);opacity:.62;transform:scale(.86);transition:transform .35s var(--ease),opacity .25s;cursor:pointer;touch-action:pan-x}
 .puce img,.tuile img{position:absolute;left:0;top:0;width:100%;height:auto;transform-origin:50% 0;pointer-events:none}
 .puce img{transform:scale(1.06) translateY(-9%)}
@@ -69,6 +69,13 @@ main{width:100%;margin:0 auto;padding:calc(16px + var(--haut)) max(16px,env(safe
 .tuile.tire{animation:tire .5s var(--ease)}@keyframes tire{50%{transform:scale(1.08)}}
 .tuile b{position:absolute;z-index:1;left:16px;right:12px;bottom:14px;font-weight:600;font-size:18px;line-height:1.1;letter-spacing:-.02em}
 @media(max-height:720px){.jeu::after{inset:30% 0 0}.texte{bottom:calc(180px + max(var(--bas),16px))}.texte h2{font-size:36px}.texte small{display:none}#jouer{margin-bottom:14px}}
+/* À la souris, l'icône d'un jeu grossit, et son objet un peu plus encore */
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+.tuile{isolation:isolate;transition:transform .45s var(--ease),box-shadow .45s var(--ease)}.tuile img{transition:transform .7s var(--ease)}
+.tuile:hover{z-index:2;transform:scale(1.07);box-shadow:0 18px 44px rgb(0 0 0/.6),0 0 0 2px #ffffff59}.tuile:hover img{transform:translateY(-6%) scale(1.09)}.tuile:hover img.logo{transform:scale(1.09)}
+.tuile:active{transform:scale(1.02);transition-duration:.12s}
+.puce:hover{z-index:2;opacity:1;transform:scale(1.2)}
+}
 /* Tablette, ordinateur, téléphone couché : tous les jeux d'un coup */
 @media(min-width:700px),(orientation:landscape){#pages,#socle{display:none}#tous{opacity:1;visibility:visible;transform:none;padding-top:calc(72px + var(--haut));transition:none}#tous header,#b-tous{display:none}#entete{background:linear-gradient(#0b0b0d 70%,transparent);z-index:7}#liste{max-width:1100px;margin:0 auto;grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}}
 /* Onglets */
@@ -237,12 +244,15 @@ function lancer(e,j){
   if(!j.page||e.metaKey||e.ctrlKey||e.shiftKey||e.button)return;
   Sons.entrer(j.page);if(self===top){e.preventDefault();Cadre.ouvrir(j.page)}
 }
+const NOTES=[1,9/8,5/4,3/2,5/3,3/2,5/4,9/8];
 JEUX.forEach((j,i)=>{
   pages.append(teindre(faire('article','jeu',image(j,i>1),faire('div','texte',faire('h2','',j.nom),faire('p','',j.phrase||''),faire('small','',j.page?(j.joueurs||'')+(j.seul?', même sans réseau':''):'À venir'))),j));
   const p=teindre(faire('button','puce',image(j)),j);p.setAttribute('aria-label',j.nom);p.onclick=()=>aller(i);puces.append(p);
   const t=teindre(faire(j.page?'a':'button','tuile',image(j),faire('b','',j.nom,faire('small','',j.page?`${j.min} à ${j.max}${j.tv?', avec TV':''}`:'À venir'))),j);if(j.page)t.href=j.page;
   t.onclick=e=>{if(large.matches)return lancer(e,j);if(e.metaKey||e.ctrlKey||e.shiftKey)return;e.preventDefault();aller(i,false);voirTous(false)};
   $('liste').append(faire('li','',t));
+  // À la souris seulement : un son doux, avec une note par jeu qui monte puis redescend.
+  for(const e of [p,t])e.addEventListener('pointerenter',v=>{if(v.pointerType==='mouse'&&!v.buttons)Sons.jouer('survol',{volume:.45,vitesse:NOTES[i%NOTES.length]})});
 });
 // Filtres : combien on est, avec ou sans TV. « Au hasard » tire parmi ce qui reste affiché.
 let combien=0,sansTV=false,seul=false;
