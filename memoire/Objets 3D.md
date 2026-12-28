@@ -28,7 +28,7 @@ Nouvelle photo d'un jeu = refaire aussi son film, sinon l'image saute au début 
 ```bash
 python tank_tire.py 540 12            # le centre net (téléphone)
 python tank_tire.py 300 10 large      # tout l'écran d'un ordinateur, en petit
-python scene.py out/tank-tire out/tank-large ../../commun/photos/tanks.jpg ../../commun/scenes/tanks
+python scene.py out/tank-tire out/tank-large ../../commun/photos/tanks.jpg ../../commun/scenes/tank
 # les autres jeux : python scenes.py JEU 540 12, puis python scenes.py JEU 300 10 large (dossiers out/scene-JEU et out/large-JEU)
 ```
 
